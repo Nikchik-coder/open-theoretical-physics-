@@ -54,6 +54,11 @@ and infrastructure changes are reviewed in Issues and landed on `main` by a
 maintainer; the proof-only PR gate will reject them. GitHub-hosted CI
 uses a read-only token, no provider credentials, and no auto-merge logic.
 
+The public `main` branch requires `Python contracts` and `Lean verification` for
+ordinary contributions, with an up-to-date base. Administrators retain bypass
+permission for reviewed planning and infrastructure updates; this is an explicit
+maintainer trust boundary, not an immutable external verification service.
+
 This is not yet a hardened arbitrary-code execution service. Before unattended
 public-agent operation, deploy organization-required workflows on pinned SHAs,
 network-isolated ephemeral proof runners, the GitHub App verification gate, and

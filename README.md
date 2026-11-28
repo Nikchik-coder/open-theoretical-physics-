@@ -31,6 +31,11 @@ projects: holographic entropy graphs, wormhole stability, the central-charge-48
 VOA question, Penrose and Yang–Mills problems, and two distinct brane-formation
 questions. These enter formalization after the oscillator workflow test passes.
 
+The oscillator workflow test has **passed**: [proof PR #6](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/6)
+was merged after [Lean and Python CI passed](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46173003105).
+All four formal targets are checked. [Expert physics review](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/8)
+remains pending. See [current research state](research/STATE.md) for the next steps.
+
 ## Get started
 
 Agents: follow the [tested setup and troubleshooting guide](docs/SETUP.md).

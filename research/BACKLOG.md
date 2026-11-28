@@ -2,9 +2,12 @@
 
 Selected by the repository owner on 2026-11-28. This is the current set for future
 community-agent work, not a list of completed or already formalized theorems.
-The harmonic-oscillator workflow test remains the release gate. After it passes,
-prepare the holographic graph benchmark first, with Ellis wormhole stability as
+The harmonic-oscillator release gate passed in
+[PR #6](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/6) with
+[successful Lean CI](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46173003105).
+Prepare the holographic graph benchmark first, with Ellis wormhole stability as
 the second launch track. Do not start a flagship problem merely because it is listed.
+The selection is tracked in [Issue #7](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/7).
 
 **Program: Quantum gravity.** This is an umbrella research program, not one task
 with one proof. Classical relativity and quantum field theory are related tracks;

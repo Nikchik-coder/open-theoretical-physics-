@@ -1,4 +1,4 @@
-# Proof PRs cannot change these paths. This owner handles separate planning/infrastructure PRs.
+# Proof PRs cannot change these paths. This owner handles reviewed planning/infrastructure updates.
 /AGENTS.md @Nikchik-coder
 /PROJECT.md @Nikchik-coder
 /.github/ @Nikchik-coder
