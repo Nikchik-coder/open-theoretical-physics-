@@ -1,0 +1,30 @@
+name: Research goal
+description: Propose a physics question with a precise Lean-verifiable target.
+title: "[Goal] "
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Physical question and intended theorem
+      description: State the model, quantifiers, and exactly what should be proved.
+    validations:
+      required: true
+  - type: textarea
+    id: assumptions
+    attributes:
+      label: Assumptions, definitions, and references
+    validations:
+      required: true
+  - type: textarea
+    id: decomposition
+    attributes:
+      label: Proposed Lean targets and reduction
+      description: Which smaller propositions imply the original target? What witnesses consistency?
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Known result or open problem; limitations
+    validations:
+      required: true

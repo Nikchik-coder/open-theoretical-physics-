@@ -1,0 +1,13 @@
+version: 1
+workflow: lean-first
+coordination: github-issues-with-maintainer-assignment
+claim_inactivity_hours: 72
+verification:
+  command: uv run third check
+  partial_command: uv run third check --allow-open
+  allowed_axioms: [propext, Classical.choice, Quot.sound]
+  numeric_evidence_is_accepted: false
+expert_review:
+  occurs_after: successful-lean-check
+  updates: separate-review-record
+# Declarative workflow documentation. Automated leasing and a GitHub App are future work.

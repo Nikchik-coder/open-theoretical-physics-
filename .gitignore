@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+.lake/
+.elan/
+.env
+.env.*
+!.env.example
+.DS_Store
+.ipynb_checkpoints/
+outputs/
+.third/limits.yaml
+.third/local/
+# Local user-supplied specification; not a publication artifact.
+third-foundation-lab-tz-v0.8.md

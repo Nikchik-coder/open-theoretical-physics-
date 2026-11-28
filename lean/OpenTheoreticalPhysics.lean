@@ -1,0 +1,3 @@
+import OpenTheoreticalPhysics.Statements.HarmonicOscillator
+import OpenTheoreticalPhysics.Reductions.HarmonicOscillator
+import OpenTheoreticalPhysics.Proofs.HarmonicOscillator.Witness

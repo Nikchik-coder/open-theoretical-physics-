@@ -1,0 +1,132 @@
+{
+  "schema_version": "lean-project/1",
+  "id": "harmonic-oscillator",
+  "title": "Conservation of energy in an ideal harmonic oscillator",
+  "question": "Does every differentiable motion satisfying Newton and Hooke conserve E = m v²/2 + k x²/2 at any two real times?",
+  "classification": "known-result",
+  "goal_task": "energy-conservation",
+  "assumptions": [
+    {
+      "id": "constant-positive-parameters",
+      "description": "Real mass m > 0 and spring stiffness k > 0, constant in time, in consistent units.",
+      "lean_location": "OpenTheoreticalPhysics.HarmonicOscillator.Parameters"
+    },
+    {
+      "id": "differentiable-motion",
+      "description": "Position and velocity are differentiable for all real times; x prime equals velocity.",
+      "lean_location": "OpenTheoreticalPhysics.HarmonicOscillator.Motion"
+    },
+    {
+      "id": "newton-hooke",
+      "description": "Mass times acceleration equals minus stiffness times position; no driving or damping.",
+      "lean_location": "OpenTheoreticalPhysics.HarmonicOscillator.Motion.force_law"
+    }
+  ],
+  "pinned_files": [
+    {
+      "path": "lean/OpenTheoreticalPhysics/Models/HarmonicOscillator.lean",
+      "sha256": "bec83ef4ce4b3f5a967c4d8e4cb9c3e6239fb2a4aa9d4f016adb3dc738ce2460"
+    },
+    {
+      "path": "lean/OpenTheoreticalPhysics/Statements/HarmonicOscillator.lean",
+      "sha256": "f85264627d6c745a6b2925983074e8f74d011d41b0dadebcbd3396a76edac545"
+    },
+    {
+      "path": "lean/lean-toolchain",
+      "sha256": "42779d67b81608af8a12aa4328d2ab47ca201925b3b2bd68369587b5340bb434"
+    },
+    {
+      "path": "lean/lakefile.toml",
+      "sha256": "caa3c7e610132e07e2d0840d93f37445988367f60103016fa48dc8c4898f2acc"
+    },
+    {
+      "path": "lean/lake-manifest.json",
+      "sha256": "093d5254c7a4c9138716c2dbf459df6c904b17aa8802bc76e2d53ed8ba464388"
+    }
+  ],
+  "witness_module": "OpenTheoreticalPhysics.Proofs.HarmonicOscillator.Witness",
+  "tasks": [
+    {
+      "id": "energy-derivative",
+      "title": "Differentiate kinetic and potential energy",
+      "kind": "proof",
+      "target": "OpenTheoreticalPhysics.HarmonicOscillator.EnergyDerivative",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.HarmonicOscillator.EnergyDerivative",
+      "proof_declaration": "OpenTheoreticalPhysics.HarmonicOscillator.energy_hasDerivAt",
+      "depends_on": [],
+      "assumptions": [
+        "constant-positive-parameters",
+        "differentiable-motion",
+        "newton-hooke"
+      ],
+      "acceptance_criteria": [
+        "Compile against the pinned target without changing its hypotheses.",
+        "Pass the exact-target guard and transitive axiom audit.",
+        "Use only propext, Classical.choice, and Quot.sound; no unfinished proofs."
+      ]
+    },
+    {
+      "id": "force-cancellation",
+      "title": "Apply Newton and Hooke to cancel the energy rate",
+      "kind": "proof",
+      "target": "OpenTheoreticalPhysics.HarmonicOscillator.ForceCancellation",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.HarmonicOscillator.ForceCancellation",
+      "proof_declaration": "OpenTheoreticalPhysics.HarmonicOscillator.energy_rate_eq_zero",
+      "depends_on": [],
+      "assumptions": [
+        "constant-positive-parameters",
+        "differentiable-motion",
+        "newton-hooke"
+      ],
+      "acceptance_criteria": [
+        "Compile against the pinned target without changing its hypotheses.",
+        "Pass the exact-target guard and transitive axiom audit.",
+        "Use only propext, Classical.choice, and Quot.sound; no unfinished proofs."
+      ]
+    },
+    {
+      "id": "conservation-reduction",
+      "title": "Show the two obligations imply the original target",
+      "kind": "reduction",
+      "target": "OpenTheoreticalPhysics.HarmonicOscillator.ConservationReduction",
+      "proof_module": "OpenTheoreticalPhysics.Reductions.HarmonicOscillator",
+      "proof_declaration": "OpenTheoreticalPhysics.HarmonicOscillator.conservation_of_steps",
+      "depends_on": [],
+      "assumptions": [
+        "constant-positive-parameters",
+        "differentiable-motion",
+        "newton-hooke"
+      ],
+      "acceptance_criteria": [
+        "Compile against the pinned target without changing its hypotheses.",
+        "Pass the exact-target guard and transitive axiom audit.",
+        "Use only propext, Classical.choice, and Quot.sound; no unfinished proofs."
+      ]
+    },
+    {
+      "id": "energy-conservation",
+      "title": "Assemble the checked subproofs into the original theorem",
+      "kind": "assembly",
+      "target": "OpenTheoreticalPhysics.HarmonicOscillator.EnergyConservation",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.HarmonicOscillator.Conservation",
+      "proof_declaration": "OpenTheoreticalPhysics.HarmonicOscillator.energy_conserved",
+      "depends_on": [
+        "energy-derivative",
+        "force-cancellation",
+        "conservation-reduction"
+      ],
+      "assumptions": [
+        "constant-positive-parameters",
+        "differentiable-motion",
+        "newton-hooke"
+      ],
+      "acceptance_criteria": [
+        "Compile against the pinned target without changing its hypotheses.",
+        "Pass the exact-target guard and transitive axiom audit.",
+        "Use only propext, Classical.choice, and Quot.sound; no unfinished proofs."
+      ]
+    }
+  ],
+  "expert_review": "pending",
+  "expert_review_reference": null
+}

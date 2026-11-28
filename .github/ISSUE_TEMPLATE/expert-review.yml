@@ -1,0 +1,33 @@
+name: Expert review after Lean verification
+description: Assess the physics and scope of an already checked theorem.
+title: "[Expert review] "
+body:
+  - type: input
+    id: proof
+    attributes:
+      label: Proof PR and successful CI run
+    validations:
+      required: true
+  - type: textarea
+    id: interpretation
+    attributes:
+      label: Physical interpretation and hypothesis audit
+      description: Check units, idealizations, quantifiers, scope, and the non-vacuity witness.
+    validations:
+      required: true
+  - type: dropdown
+    id: decision
+    attributes:
+      label: Expert assessment
+      options:
+        - Unresolved
+        - Endorsed within the stated scope
+        - Challenged (explain below)
+    validations:
+      required: true
+  - type: textarea
+    id: reasoning
+    attributes:
+      label: Reasoning and remaining questions
+    validations:
+      required: true

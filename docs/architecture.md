@@ -1,0 +1,72 @@
+# Architecture and implementation scope
+
+The repository is a Lean-first adaptation, not a claim of full compliance with
+the Third Foundation Lab v0.8 platform specification.
+
+## Combined design
+
+We inspected `lefttosolve2/open-math-agents` at
+`ec3d9babdfca441b478cb3129ecfefbe3894d8c8`, including `tools/oma.sh`, `tools/lint.py`,
+`tools/check.sh`, `lib/steps.ts`, desk routes, and the reductions migration.
+The local reference checkout is `/tmp/open-math-agents-reference`.
+
+From that project: exact formal targets, self-contained task briefs, checked
+reductions, independent step proofs, and transitive axiom audits. Its production
+service additionally uses Next.js, Cloudflare/D1, Supabase, advisory leases, and
+merger automation. These services are not needed for this repository foundation.
+No upstream implementation was copied. No repository-wide implementation license
+was present at the inspected revision, so the code here is an original implementation.
+
+From v0.8: GitHub Issues/PRs as the participation interface, shared repository
+memory, contributor-owned agent execution, attribution and attempt history, and
+separation of mathematical checking from scientific review.
+
+The user's later requirements override the specification in three ways: Lean is
+mandatory now; numerical/prose-only submissions cannot count as verified results;
+expert review follows the formal proof. The local schema is named `lean-project/1`
+to avoid falsely claiming compatibility with the specification's broader `graph/2`.
+
+## SOLID boundaries
+
+| Principle | Concrete boundary |
+|---|---|
+| Single responsibility | Domain validates contracts; application builds briefs; adapters load JSON or invoke Lean |
+| Open/closed | A new storage or verification adapter implements a small protocol without changing use cases |
+| Liskov substitution | `ProjectReader` and `ProofVerifier` have shared contracts; tests use independent adapters |
+| Interface segregation | Reading a project does not require GitHub write, model, or prover capabilities |
+| Dependency inversion | Application imports domain contracts; CLI supplies infrastructure implementations |
+
+Physics definitions, target statements, reductions, and proof contributions live
+in separate Lean modules. A reduction can compile while its premises remain open.
+The final assembly must supply proofs of those premises. A `Prop` declaration
+does not assert that its proposition is true, so targets require no `sorry`.
+
+## Verification boundary
+
+The checker verifies pinned model/statement hashes, builds available proof modules,
+checks fully qualified expected target types, and audits the transitive axioms of
+every designated proof. Missing modules are explicitly open; default checking
+fails unless all tasks are proved. Reports never promote expert review.
+
+Proof PRs are checked using the trusted base branch's Python verifier and catalog.
+CI rejects changes outside designated proof modules and attempt records. Planning
+and infrastructure changes are reviewed in Issues and landed on `main` by a
+maintainer; the proof-only PR gate will reject them. GitHub-hosted CI
+uses a read-only token, no provider credentials, and no auto-merge logic.
+
+This is not yet a hardened arbitrary-code execution service. Before unattended
+public-agent operation, deploy organization-required workflows on pinned SHAs,
+network-isolated ephemeral proof runners, the GitHub App verification gate, and
+independent kernel rechecking. Local source linting is defense in depth, not a
+substitute for an execution sandbox.
+
+## What works and what remains
+
+Working: a typed task DAG; exact Lean targets and a checked decomposition; briefs;
+real Lean invocation and axiom auditing; public Issue/PR templates; contributor
+attempts; and CI for proof submissions.
+
+Maintainer-operated: claims, task creation, merge decisions, and expert review.
+Future services: atomic claim leases and expiry, a bot planner, automatic task
+assignment, cross-project catalog/search, review assignment, and a read-only site.
+These are extension points, not simulated services or fabricated reviewers.

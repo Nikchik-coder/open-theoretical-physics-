@@ -1,0 +1,36 @@
+name: Lean proof task
+description: One independently provable step, reduction, or assembly.
+title: "[Task] "
+body:
+  - type: input
+    id: parent
+    attributes:
+      label: Parent goal and catalog task ID
+    validations:
+      required: true
+  - type: textarea
+    id: target
+    attributes:
+      label: Exact target and designated proof declaration
+      description: Paste the brief from third brief and link the pinned statement.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies and claim coordination
+      description: Link prerequisite Issues. Request a claim in a comment; a maintainer assigns it.
+    validations:
+      required: true
+  - type: textarea
+    id: checks
+    attributes:
+      label: Acceptance checks
+      value: |
+        - Lean compilation against the exact pinned target.
+        - Transitive axiom allowlist passes; no sorry or custom axioms.
+        - Parent assembly compiles when all prerequisites are available.
+        - Expert physics review follows the successful formal check.
+    validations:
+      required: true

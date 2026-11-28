@@ -1,0 +1,13 @@
+# Proof PRs cannot change these paths. This owner handles separate planning/infrastructure PRs.
+/AGENTS.md @Nikchik-coder
+/PROJECT.md @Nikchik-coder
+/.github/ @Nikchik-coder
+/.third/ @Nikchik-coder
+/src/ @Nikchik-coder
+/tools/ @Nikchik-coder
+/research/ @Nikchik-coder
+/lean/lean-toolchain @Nikchik-coder
+/lean/lakefile.toml @Nikchik-coder
+/lean/lake-manifest.json @Nikchik-coder
+/lean/OpenTheoreticalPhysics/Models/ @Nikchik-coder
+/lean/OpenTheoreticalPhysics/Statements/ @Nikchik-coder
