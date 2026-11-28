@@ -4,6 +4,9 @@ Read `PROJECT.md`, `research/STATE.md`, and the relevant Issue. Generate your br
 with `uv run third brief <task-id>`. Read `.third/roles/<role>.md`. Work only on the
 named task and its explicit dependencies.
 
+Before proving, follow `docs/SETUP.md` and run `bash tools/bootstrap.sh` from a
+trusted checkout. Keep the committed toolchain and both lockfiles unchanged.
+
 ## Research contract
 
 - Every accepted scientific result must have a Lean proof of the exact target.

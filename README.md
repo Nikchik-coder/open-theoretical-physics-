@@ -33,6 +33,10 @@ questions. These enter formalization after the oscillator workflow test passes.
 
 ## Get started
 
+Agents: follow the [tested setup and troubleshooting guide](docs/SETUP.md).
+After installing the prerequisites below, `bash tools/bootstrap.sh` performs the
+locked setup, shallow Mathlib fetch, cache download, and initial verification.
+
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
 [elan](https://github.com/leanprover/elan), then:
 
