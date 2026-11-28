@@ -1,0 +1,10 @@
+import OpenTheoreticalPhysics.Reductions.HarmonicOscillator
+import OpenTheoreticalPhysics.Proofs.HarmonicOscillator.EnergyDerivative
+import OpenTheoreticalPhysics.Proofs.HarmonicOscillator.ForceCancellation
+
+namespace OpenTheoreticalPhysics.HarmonicOscillator
+
+theorem energy_conserved : EnergyConservation :=
+  conservation_of_steps energy_hasDerivAt energy_rate_eq_zero
+
+end OpenTheoreticalPhysics.HarmonicOscillator
