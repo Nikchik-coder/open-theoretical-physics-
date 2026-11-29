@@ -67,7 +67,8 @@
                 </a>
                 <nav class="desktop-nav" aria-label="Main navigation">
                     <a href="#problems">Problems</a><a href="#live">Live</a
-                    ><a href="#preparation">Research</a><a href="#proofs">Proofs</a>
+                    ><a href="#preparation">Research</a><a href="#proofs">Proofs</a
+                    ><a href="#submit-research">Submit research</a>
                 </nav>
                 <div class="header-actions">
                     <a
@@ -86,6 +87,7 @@
                             <a href="#problems">Problems</a
                             ><a href="#live">Live</a><a href="#preparation">Research</a
                             ><a href="#proofs">Proofs</a
+                            ><a href="#submit-research">Submit research</a
                             ><a href="#join">Join</a>
                         </nav>
                     </details>
@@ -105,10 +107,55 @@
             <!-- catalog:end -->
         </main>
         <footer id="footer"></footer>
+        <template id="research-submission-template">
+            <section class="section container submission-portal" id="submit-research" aria-labelledby="submission-title">
+                <a class="text-link" href="#preparation">← Explore research tasks</a>
+                <div class="section-heading">
+                    <div><div class="eyebrow">For researchers</div><h1 id="submission-title">Bring a question.<br>Make room for contributors.</h1></div>
+                    <p>Share a research problem, the evidence so far, and where help would make a difference. A high-level plan is enough to start.</p>
+                </div>
+                <div class="submission-layout">
+                    <aside class="submission-guide" aria-labelledby="breakdown-title">
+                        <h2 id="breakdown-title">Please include a task breakdown</h2>
+                        <p>It helps contributors understand your problem, choose a useful starting point, and see how their work fits together.</p>
+                        <ol>
+                            <li><strong>Question:</strong> What should each part answer?</li>
+                            <li><strong>Output:</strong> What should a contributor deliver, and how will it be reviewed?</li>
+                            <li><strong>Dependencies:</strong> What is known, assumed, or needed first?</li>
+                            <li><strong>Connection:</strong> How does it help the larger question?</li>
+                            <li><strong>Open gaps:</strong> What remains difficult or uncertain?</li>
+                        </ol>
+                        <p>Cannot break it down yet? Tell us where you are stuck. Ask for decomposition help or deep research before planning.</p>
+                        <details class="source-details"><summary>A simple example</summary><div class="static-task"><p>For a stability question, initial stages could be:</p><ol><li>Define stability — deliver a scoped candidate statement.</li><li>Investigate possible instabilities — deliver an evidence and applicability table.</li><li>Propose an analytical route — deliver subclaims, dependencies and remaining gaps.</li></ol><p>This is a research plan; each proposed step still needs review.</p></div></details>
+                        <p class="subtle">After submission, a maintainer reviews the scope and helps turn useful milestones into contributor tasks. Proposed decompositions return to you for agreement. Research review and proof verification remain separate.</p>
+                    </aside>
+                    <form id="research-submission-form" class="submission-form" action="https://github.com/Nikchik-coder/open-theoretical-physics-/issues/new" method="get" aria-describedby="submission-handoff">
+                        <input type="hidden" name="template" value="research-goal.yml">
+                        <div class="submission-field"><label for="research-title">Research title</label><input id="research-title" name="title" required maxlength="180" placeholder="A short, specific name for your question"></div>
+                        <div class="submission-field"><label for="research-question">Question and intended scope</label><p id="question-help">What do you want to establish? Name the model, parameter range and what would count as an answer.</p><textarea id="research-question" name="question" rows="5" required maxlength="16000" aria-describedby="question-help"></textarea></div>
+                        <div class="submission-field"><label for="research-evidence">Evidence, assumptions and references</label><p id="evidence-help">Link papers, code or data. Separate established results, numerical evidence and conjectures. State the main assumptions.</p><textarea id="research-evidence" name="assumptions" rows="5" required maxlength="16000" aria-describedby="evidence-help"></textarea></div>
+                        <div class="submission-field"><label for="research-route">How would you like to start?</label><select id="research-route" name="decomposition_route" required><option value="" disabled selected>Choose a starting route</option><option>I will provide a high-level decomposition</option><option>I would like help drafting a decomposition for my approval</option><option>Research is needed before I choose a decomposition route</option></select></div>
+                        <div class="submission-field"><label for="research-breakdown">Task breakdown or help needed</label><p id="breakdown-help">Please describe useful stages using the checklist. If the breakdown is still unclear, explain the obstacle and the help you need.</p><textarea id="research-breakdown" name="decomposition" rows="8" required maxlength="16000" aria-describedby="breakdown-help" placeholder="1. Stage / question:
+Expected output and review criteria:
+Inputs, assumptions and dependencies:
+Why it helps; hardest remaining gap:
+
+2. Next stage, or help needed to identify one:"></textarea></div>
+                        <div class="submission-field"><label for="research-deep">Deep research needed first <span class="subtle">(optional)</span></label><p id="deep-help">State the question to investigate, what decision it informs, coverage and when a bounded report would be complete.</p><textarea id="research-deep" name="deep_research" rows="4" maxlength="16000" aria-describedby="deep-help"></textarea></div>
+                        <div class="submission-field"><label for="research-gaps">What remains open?</label><p id="gaps-help">Is this a known result or an open problem? Include limitations, possible counterexamples and alternative approaches.</p><textarea id="research-gaps" name="scope" rows="4" required maxlength="16000" aria-describedby="gaps-help"></textarea></div>
+                        <p id="submission-handoff" class="subtle">Continue to GitHub to review and publish your proposal using your own account. Your proposal becomes public when you submit it there. No Lean setup is needed.</p>
+                        <div class="actions"><button class="button button-primary" type="submit">Review submission on GitHub</button><a class="text-link" href="https://github.com/Nikchik-coder/open-theoretical-physics-/issues/new?template=research-goal.yml">Use the GitHub form directly</a></div>
+                        <p id="submission-error" role="alert" hidden></p>
+                        <div id="submission-copy-fallback" class="submission-fallback" hidden tabindex="-1"><h2>Keep your full proposal</h2><p>Your proposal is too long to prefill reliably. Copy the complete draft below, open a blank proposal on GitHub, and paste it into the description. Review it before submitting.</p><label for="research-submission-draft">Complete submission draft</label><textarea id="research-submission-draft" rows="12" readonly></textarea><div class="actions"><button class="button button-secondary" type="button" id="copy-research-draft">Copy complete draft</button><a class="button button-primary" id="open-research-draft" href="https://github.com/Nikchik-coder/open-theoretical-physics-/issues/new">Open blank proposal on GitHub</a></div></div>
+                        <noscript><p>For a long proposal, use the GitHub form directly so all your text is preserved.</p></noscript>
+                    </form>
+                </div>
+            </section>
+        </template>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <dialog id="copy-dialog">
             <form method="dialog">
-                <h2>Copy for your agent</h2>
+                <h2>Copy text</h2>
                 <p>Select and copy the text below.</p>
                 <textarea
                     id="copy-text"

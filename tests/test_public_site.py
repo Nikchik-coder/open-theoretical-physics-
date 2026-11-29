@@ -1,4 +1,5 @@
 import copy
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,36 @@ from open_theoretical_physics.application import build_site_snapshot
 from open_theoretical_physics.catalog import load_catalog
 from open_theoretical_physics.coordination import CoordinatorConfig, TaskState, state_body
 from open_theoretical_physics.domain import checked_report_tasks
+
+
+class PortalParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.main = False
+        self.portal = False
+        self.forms = []
+        self.fields = {}
+        self.labels = set()
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if tag == "main":
+            self.main = True
+        if self.main and tag == "form" and attrs.get("id") == "research-submission-form":
+            self.portal = True
+            self.forms.append(attrs)
+        if self.portal and tag in {"input", "textarea", "select"}:
+            if attrs.get("name"):
+                self.fields[attrs["name"]] = attrs
+        if self.portal and tag == "label":
+            self.labels.add(attrs.get("for"))
+
+    def handle_endtag(self, tag):
+        if tag == "form":
+            self.portal = False
+        if tag == "main":
+            self.main = False
+
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLCHAIN = (ROOT / "lean/lean-toolchain").read_text().strip()
@@ -215,4 +246,48 @@ def test_static_page_escapes_titles_guidance_and_github_owners(projects):
 )
 def test_static_render_rejects_missing_duplicate_or_reversed_markers(projects, template):
     with pytest.raises(ValueError, match="catalog"):
+        render_static_index(template, snapshot(projects, None))
+
+
+def test_submission_portal_is_shared_accessible_and_usable_without_javascript(projects):
+    template = (ROOT / "web/index.html").read_text()
+    html = render_static_index(template, snapshot(projects, None))
+    parsed = PortalParser()
+    parsed.feed(html)
+    assert len(parsed.forms) == 1
+    assert parsed.forms[0]["method"] == "get"
+    assert parsed.forms[0]["action"] == (
+        "https://github.com/Nikchik-coder/open-theoretical-physics-/issues/new"
+    )
+    assert set(parsed.fields) == {
+        "template",
+        "title",
+        "question",
+        "assumptions",
+        "decomposition_route",
+        "decomposition",
+        "deep_research",
+        "scope",
+    }
+    for name, field in parsed.fields.items():
+        if name != "template":
+            assert field["id"] in parsed.labels
+            assert ("required" in field) == (name != "deep_research")
+    assert parsed.fields["template"]["value"] == "research-goal.yml"
+    portal = template.split('<template id="research-submission-template">')[1].split("</template>")[
+        0
+    ]
+    assert portal in html.split("<!-- catalog:end -->")[0]
+    assert template.count('href="#submit-research"') == 2  # Desktop and mobile.
+    assert "Please include a task breakdown" in portal
+    assert "choose a useful starting point" in portal
+    assert "Your proposal becomes public when you submit it there" in portal
+
+
+@pytest.mark.parametrize("malformed", ["duplicate", "unclosed"])
+def test_submission_template_rejects_broken_shared_portal(projects, malformed):
+    marker = '<template id="research-submission-template">'
+    template = "<!-- catalog:start --><!-- catalog:end -->" + marker
+    template += marker if malformed == "duplicate" else "<p>Unclosed</p>"
+    with pytest.raises(ValueError, match="research submission template"):
         render_static_index(template, snapshot(projects, None))

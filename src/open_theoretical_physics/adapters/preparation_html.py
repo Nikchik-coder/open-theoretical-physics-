@@ -108,12 +108,12 @@ def render_preparation(snapshot: dict) -> str:
         "<p>Author agreement confirms scope. Independent review grants contribution credit, "
         "including useful negative findings. Neither establishes a proof. "
         "Plain language, unknowns and alternative approaches are welcome.</p>"
-        f'<p><a href="{escape(repo)}/issues/new?template=research-goal.yml">'
+        '<p><a href="#submit-research">'
         "Submit a question or your plan</a> · "
         f'<a href="{escape(repo)}/blob/main/docs/RESEARCH.md#bring-a-research-question">'
         "Requirements and example</a></p></div>"
         + "".join(programs)
         + f'<p><a href="{escape(repo)}/blob/main/docs/RESEARCH.md">Preparation and review guide</a>'
-        f' · <a href="{escape(repo)}/issues/new?template=research-goal.yml">'
+        ' · <a href="#submit-research">'
         "Propose a research question</a></p></section>"
     )

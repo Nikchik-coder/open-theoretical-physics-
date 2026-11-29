@@ -47,8 +47,8 @@ body:
   - type: textarea
     id: decomposition
     attributes:
-      label: Next research milestone and proposed decomposition
-      description: For your own plan, list a few useful stages. For assisted planning, explain where you are stuck and what help you need. Unknowns are allowed; do not invent a breakdown.
+      label: Task breakdown or help needed
+      description: Please provide a high-level task breakdown so contributors can understand the problem and choose a starting point. For each stage, give its question, output, review criteria and dependencies. If you need help breaking it down, explain where you are stuck. Unknowns are welcome.
       placeholder: |
         For each proposed stage:
         - Question or subclaim:

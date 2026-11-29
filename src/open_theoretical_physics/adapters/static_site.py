@@ -157,4 +157,13 @@ def render_static_index(template: str, snapshot: dict) -> str:
     _, separator, after = remaining.partition(end)
     if not separator:
         raise ValueError("catalog markers are out of order")
-    return before + start + "\n" + render_static_catalog(snapshot) + "\n" + end + after
+    portal = ""
+    portal_marker = '<template id="research-submission-template">'
+    if portal_marker in template:
+        if template.count(portal_marker) != 1:
+            raise ValueError("index template must contain one research submission template")
+        _, _, portal_content = template.partition(portal_marker)
+        portal, separator, _ = portal_content.partition("</template>")
+        if not separator:
+            raise ValueError("research submission template is not closed")
+    return before + start + "\n" + render_static_catalog(snapshot) + portal + "\n" + end + after
