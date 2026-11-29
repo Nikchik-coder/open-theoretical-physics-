@@ -52,6 +52,15 @@ Run `uv run ruff check .`, `uv run ruff format --check .`, and `uv run pytest` f
 Python changes. Keep toolchain and dependency updates separate from proof PRs.
 Never collect model credentials or run permission-bypass modes on the host.
 
+## Owner-local deployment context
+
+Before website deployment work, read `.third/local/DEPLOYMENT.md` if present.
+It records the current hosting target, preview boundaries, and update procedure.
+`.third/local/public-preview.json` records the last deployed revision and file hashes.
+Both are gitignored owner-local records; they are not included in fresh clones or
+public site builds. Update these records when the deployment changes. If they are
+absent, obtain the intended target from the owner before publishing.
+
 ## Delegation budgets
 
 Delegate only when the user or applicable instructions request it. Every delegated

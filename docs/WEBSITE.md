@@ -54,9 +54,12 @@ Re-run the exporter after edits. Output in `web/dist/` is gitignored. Serve that
 directory, not the repository root. The local brandbook is gitignored and is not
 copied into the build.
 
-The generated folder is suitable for static hosting later. Hash-based project
-links work without server routing rules. A domain and publishing workflow can be
-added when the owner selects the hosting destination.
+The generated folder supports static hosting. Hash-based project links work
+without server routing rules. The owner's current temporary preview location and
+deployment procedure are recorded in `.third/local/DEPLOYMENT.md`, with the last
+deployed revision and hashes in `.third/local/public-preview.json`. These records
+are gitignored and available only in the owner's checkout; this guide does not
+configure a deployment. Read the local note before updating that preview.
 
 Geist and Geist Mono are bundled under their SIL Open Font Licenses in
 `web/assets/fonts/`. The site supports system, light, and dark themes and respects
