@@ -134,6 +134,27 @@ def main(argv: list[str] | None = None) -> int:
                                 "unresolved": [],
                                 "alternatives": [],
                                 "supersedes": [],
+                                **(
+                                    {
+                                        "research_report": {
+                                            "search_log": [],
+                                            "findings": [
+                                                {
+                                                    "statement": "",
+                                                    "evidence_kind": "open-question",
+                                                    "source_urls": [],
+                                                    "applicability": "",
+                                                    "limitations": "",
+                                                }
+                                            ],
+                                            "synthesis": "",
+                                            "recommendation": "",
+                                        }
+                                    }
+                                    if next(t for t in program.tasks if t.id == task_id).kind
+                                    == "deep-research"
+                                    else {}
+                                ),
                             },
                             indent=2,
                         )

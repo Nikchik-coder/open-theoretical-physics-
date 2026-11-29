@@ -10,7 +10,6 @@ from test_public_site import ROOT, report_for, snapshot
 
 from open_theoretical_physics.adapters.preparation_html import render_preparation
 from open_theoretical_physics.adapters.research_repository import (
-    load_research,
     research_records,
     validate_submission,
 )
@@ -28,8 +27,11 @@ from open_theoretical_physics.domain import ResearchProgram, ResearchSubmission
 
 check_preparation = runpy.run_path(str(ROOT / "tools/check_submission.py"))["check_preparation"]
 
-PROGRAMS = load_research(ROOT)
-PROGRAM = PROGRAMS["spinning-wormhole"]
+# Keep historical-contract regression fixtures stable as the live catalog evolves.
+PROGRAM = ResearchProgram.model_validate_json(
+    (ROOT / "research/programs/spinning-wormhole-v1.json").read_text()
+)
+PROGRAMS = {PROGRAM.id: PROGRAM}
 KEY = "spinning-wormhole:stability-contract"
 CONFIG = CoordinatorConfig(
     repository="owner/repo", operator="owner", projects=(), research_programs=(PROGRAM.id,)
@@ -40,6 +42,14 @@ CONFIG = CoordinatorConfig(
 def workspace(tmp_path):
     shutil.copytree(ROOT / "research/programs", tmp_path / "research/programs")
     shutil.copy(ROOT / "research/preparation.json", tmp_path / "research/preparation.json")
+    (tmp_path / "research/preparation.json").write_text(
+        json.dumps(
+            {
+                "schema_version": "research-preparation/1",
+                "programs": ["research/programs/spinning-wormhole-v1.json"],
+            }
+        )
+    )
     (tmp_path / ".third").mkdir()
     (tmp_path / ".third/coordinator.json").write_text(CONFIG.model_dump_json())
     return tmp_path

@@ -18,6 +18,12 @@ planning for author agreement. Agreement on an exact plan and independent resear
 review are separate. The existing wormhole v1 contract remains unchanged; there is
 no fabricated author approval, submitted plan or new scientific result.
 
+Issue #32 adds a distinct deep-research type for substantial investigation before
+planning. Wormhole contract v2 reuses the existing obstruction-audit task with a
+bounded brief and source-linked report requirements; v1 is preserved. The same
+task Issues remain, avoiding duplicate work. No research report or result is
+invented; the parent stability question remains open.
+
 Project: `harmonic-oscillator`, a known textbook result used for workflow testing.
 
 The authoritative task contracts and dependency graph are in `project.json`.

@@ -46,6 +46,22 @@ def preparation_brief(program: ResearchProgram, task_id: str) -> str:
             f"Dependencies: {', '.join(task.depends_on) or 'none'}",
             f"Milestone: {task.milestone}",
             f"Deliverable: {task.deliverable}",
+            *(
+                [
+                    "Deep research brief:",
+                    f"- Research question: {task.research_brief.question}",
+                    f"- Decision to inform: {task.research_brief.decision_to_inform}",
+                    "- Coverage:",
+                    *(f"  - {item}" for item in task.research_brief.search_scope),
+                    f"- Stopping rule: {task.research_brief.stopping_rule}",
+                    "Submit research_report: search_log, source-linked findings with evidence "
+                    "type, applicability and limitations, synthesis, and a recommendation.",
+                    "Document what was checked, excluded or inaccessible. A justified obstacle "
+                    "or unresolved question can complete the milestone; no proof is required.",
+                ]
+                if task.research_brief
+                else []
+            ),
             "Acceptance criteria:",
             *(f"- {item}" for item in task.acceptance_criteria),
             "Known evidence:",
