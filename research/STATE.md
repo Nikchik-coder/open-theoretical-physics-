@@ -15,8 +15,8 @@ after [GitHub CI passed](https://github.com/Nikchik-coder/open-theoretical-physi
 The downloaded CI artifact reports all four targets `lean-checked`, no open
 tasks, and expert review pending. Run `uv run third check` to reproduce the result.
 
-The workflow was exercised by one contributor account with one agent. Independent
-community participation and scientific review have not yet been demonstrated.
+The workflow was exercised by one contributor account with one agent. At that point, independent community participation and scientific review had
+not yet been demonstrated. The later external pilot is recorded below.
 Task Issues #2–#5 record the formal steps; parent Issue #1 tracks the broader review.
 
 Expert review is **pending**. No expert endorsement or independent scientific
@@ -62,7 +62,7 @@ targets, non-vacuity witness and reduction are a known-result onboarding exercis
 The foundation includes the reduction; contributor proof files remain absent.
 Initial conditions and displacement are independent warm-ups, not substitutes for
 the parent theorem's two premises. Expert review and the independent-account pilot
-remain pending. See `examples/constant-acceleration/mapping.md`.
+were pending at publication; the later pilot is recorded below. See `examples/constant-acceleration/mapping.md`.
 
 The first external onboarding feedback on 2026-11-29 identified a JavaScript-only
 catalog, a connected GitHub app that could read but not post `/claim`, and missing
@@ -94,3 +94,15 @@ trusted GitHub Actions workflow to `site-state/activity.json`. The website's Liv
 page follows confirmed claims, review status, progress requests and merged proof
 PRs without an owner laptop. Formal verification status still requires a checked
 site build. Active claims do not assert online presence.
+
+
+The independent contribution pilot completed at **2026-11-29 09:31:34 UTC
+(12:31 Moscow)**. After a maintainer synchronized the fork with current main,
+[refreshed CI](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46247593146)
+passed and `github-actions[bot]` merged [PR #24](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/24)
+from `IlyaCheh1` as commit `0eea69e1741acf956dade7d1e902a4d851e83f04`.
+The bot closed formal task #18 and released its assignment. Nine catalog targets
+are now checked. The work–energy parent remains open, and expert review remains
+pending. First-time fork CI approval, a stale branch, and GitHub CLI's restricted
+workflow-file API scope were real onboarding barriers; the final proof still
+went through canonical exact-target CI and the hosted coordinator's merge gate.
