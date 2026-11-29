@@ -5,7 +5,13 @@ from datetime import datetime
 from pathlib import Path
 
 from open_theoretical_physics.adapters.github import GitHub
-from open_theoretical_physics.coordination import CoordinatorConfig, command, expired, read_state
+from open_theoretical_physics.coordination import (
+    CoordinatorConfig,
+    command,
+    expired,
+    milestone_update,
+    read_state,
+)
 from open_theoretical_physics.coordinator import task_issues
 
 
@@ -42,10 +48,22 @@ class PublicGitHubSnapshot:
             if comment_id is None:
                 continue
             owner_comments = [
-                c["created_at"] for c in comments if c["user"]["login"] == state.owner
+                c["created_at"]
+                for c in comments
+                if c["user"]["login"] == state.owner
+                and (
+                    key.split(":")[0] not in self.config.research_programs
+                    or milestone_update(c["body"])
+                )
             ]
             claim_expired = bool(state.owner) and expired(
-                state, comments, datetime.fromisoformat(updated_at), self.config
+                state,
+                comments,
+                datetime.fromisoformat(updated_at),
+                self.config.research_policy()
+                if key.split(":")[0] in self.config.research_programs
+                else self.config,
+                milestones=key.split(":")[0] in self.config.research_programs,
             )
             tasks[key] = {
                 "issue": issue["number"],
@@ -76,7 +94,7 @@ class PublicGitHubSnapshot:
                         "at": comment["created_at"],
                     }
                 )
-            if state.accepted_pr:
+            if state.accepted_pr and key.split(":")[0] not in self.config.research_programs:
                 pulls.add(state.accepted_pr)
         activity = []
         for number in sorted(pulls, reverse=True):

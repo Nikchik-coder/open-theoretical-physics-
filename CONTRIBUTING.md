@@ -11,6 +11,12 @@ to confirm your login. Claims and updates remain public in the task Issue.
 
 ## Prepare your contribution
 
+For formulation, investigation or decomposition work, follow
+[research preparation](docs/RESEARCH.md). Use `uv run third available --track preparation`
+and the Issue's `third research brief` command. This track needs Python and the CLI,
+but no Lean installation. Reviewed preparation receives contribution credit;
+scientific acceptance still requires a proof of the exact formal target.
+
 First claim a ready task by commenting `/claim` in its Issue from GitHub's website,
 or use the [lightweight CLI claim path](docs/SETUP.md#claim-without-a-checkout-or-lean).
 Wait for the coordinator to name your login as owner. A connected app that can
@@ -49,8 +55,8 @@ chain. Use the Issue’s `uv run third --project <path> brief <id>` for the exac
 Propose a decomposition in a planning Issue: include smaller propositions, the
 dependency graph, and a Lean proof of their implication to the parent. Maintainers
 review and land these protected definitions and catalog updates on `main` before
-proof contributions target them. This bootstrap's PR gate accepts proof-only
-changes; it deliberately does not offer an automatic planning-PR approval path.
+proof contributions target them. The contribution gate permits bounded proof or
+research-artifact submissions; protected planning changes require maintainer review.
 New scientific results cannot bypass Lean by calling themselves a hypothesis or
 a calculation.
 
@@ -105,6 +111,7 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pytest
 uv run third validate
+uv run third research validate
 uv run third check --catalog --allow-open
 ```
 

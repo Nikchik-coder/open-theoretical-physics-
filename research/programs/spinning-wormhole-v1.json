@@ -1,0 +1,100 @@
+{
+  "schema_version": "research-program/1",
+  "id": "spinning-wormhole",
+  "version": 1,
+  "title": "Rotating Ellis–Bronnikov wormholes: formulate and test stability",
+  "question": "Does rotation remove growing physical perturbations of the asymmetric Einstein–phantom-scalar wormhole family, or only suppress their growth?",
+  "scope": "Research preparation for the four-dimensional family with η₀ = 2 and γ = −π. Fix the spin normalization and perturbation sector before proposing a theorem. Finite-time numerical observations, axisymmetric mode stability, bounded linear evolution and nonlinear stability are distinct claims.",
+  "known": [
+    "The numerical manuscript reports slower collapse and no detected growing areal-radius departure in selected high-spin evolutions over finite reliable intervals, including D90 through t = 150 at three resolutions.",
+    "The rotating backgrounds are constructed numerically. A small residual alone is not an existence theorem for an exact background.",
+    "The static Ellis radial-instability benchmark QG-003 is a possible prerequisite, with separate scope."
+  ],
+  "uncertainties": [
+    "Which precise stability statement is supported, and which physical perturbations and gauge equivalences belong in its definition?",
+    "Could slow or oscillatory growing modes, additional mode branches or nonaxisymmetric perturbations invalidate the conjecture?",
+    "What mathematical and Lean foundations are missing for background existence, the coupled perturbation operator and a useful reduction?"
+  ],
+  "sources": [
+    {
+      "title": "Rotation slows the instability of Ellis–Bronnikov wormholes",
+      "url": "https://arxiv.org/abs/2610.29941v2",
+      "version": "arXiv v2; numerical evidence, not a formal proof",
+      "relevance": "Motivating asymmetric family, numerical diagnostics and finite-time limitations."
+    },
+    {
+      "title": "Radial perturbations in slow rotation up to second order",
+      "url": "https://arxiv.org/abs/2403.08387v1",
+      "version": "arXiv v1 (2024)",
+      "relevance": "Perturbative radial-led modes; extrapolation beyond the approximation needs justification."
+    },
+    {
+      "title": "Exact Rotating Wormholes in Five Dimensions and Their Exceptional-Point Instability",
+      "url": "https://arxiv.org/abs/2610.38659v1",
+      "version": "arXiv v1 (2026); different dimensional model",
+      "relevance": "Reports an oscillatory continuation of growing modes; assess relevance without transferring conclusions to four dimensions."
+    },
+    {
+      "title": "A proof of Friedman's ergosphere instability for scalar waves",
+      "url": "https://arxiv.org/abs/1608.02035v1",
+      "version": "arXiv v1 (2016)",
+      "relevance": "Check all hypotheses and the distinction between scalar-wave and coupled Einstein–phantom perturbations before applying."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "stability-contract",
+      "title": "Define the rotating-wormhole stability claim",
+      "kind": "formulation",
+      "difficulty": "advanced",
+      "depends_on": [],
+      "reviewer": "Nikchik-coder",
+      "milestone": "Submit a scoped candidate statement and a list of undecided definitions within one bounded claim.",
+      "deliverable": "A versioned formulation comparing radial-led mode, axisymmetric mode, bounded linear and nonlinear stability, with the exact family and proposed spin range.",
+      "acceptance_criteria": [
+        "State the physical model, spin parameter, quantifiers and perturbation class explicitly.",
+        "Specify time convention, gauge equivalence, throat regularity and asymptotic conditions or mark each as unresolved.",
+        "Separate observed finite-time behavior from the proposed theorem; allow a counterexample or an obstruction as a useful outcome.",
+        "List existence/non-vacuity obligations, scope changes and reviewer questions; do not invent a Lean target or endorse stability."
+      ]
+    },
+    {
+      "id": "instability-obstructions",
+      "title": "Audit possible instabilities and competing explanations",
+      "kind": "investigation",
+      "difficulty": "advanced",
+      "depends_on": [],
+      "reviewer": "Nikchik-coder",
+      "milestone": "Produce a source-by-source obstruction audit with an explicit applicability table.",
+      "deliverable": "A literature and assumptions audit covering complex growing modes, slow growth, nonaxisymmetric sectors and ergoregion arguments.",
+      "acceptance_criteria": [
+        "Pin source versions and distinguish results from conjectures and numerical observations.",
+        "Check applicability to γ = −π in four dimensions; do not infer a result from another family.",
+        "Explain which observations cannot exclude each proposed instability.",
+        "Preserve negative findings and identify concrete next calculations or proof obligations."
+      ]
+    },
+    {
+      "id": "stability-decomposition",
+      "title": "Propose a useful route to a precise stability theorem or refutation",
+      "kind": "decomposition",
+      "difficulty": "advanced",
+      "depends_on": [
+        "stability-contract",
+        "instability-obstructions"
+      ],
+      "reviewer": "Nikchik-coder",
+      "milestone": "Submit one inspectable proposed reduction and compare at least one alternative route.",
+      "deliverable": "Explicit subclaims, assumptions, interfaces, dependency graph, remaining hard steps and an argument for sufficiency. The proposed graph remains unverified.",
+      "acceptance_criteria": [
+        "Use the reviewed formulation and obstruction audit; identify their versions.",
+        "State the background-existence and perturbation-equivalence obligations explicitly.",
+        "Separate a proof of mode exclusion from any stronger linear or nonlinear claim.",
+        "Explain why every child is useful; expose circularity, hidden parent assumptions and unresolved existence conditions.",
+        "Compare energy, spectral or rigorous numerical routes and inventory missing Lean foundations.",
+        "Identify the first reduction suitable for a future exact Lean target. No proposed edge is marked checked."
+      ]
+    }
+  ],
+  "scientific_status": "open"
+}

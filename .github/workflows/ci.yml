@@ -19,10 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.9.0"
           python-version: "3.12"
@@ -31,36 +31,46 @@ jobs:
       - run: uv run ruff format --check .
       - run: uv run pytest
       - run: uv run third validate
+      - run: uv run third research validate
 
   lean:
     name: Lean verification
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ github.event.pull_request.base.sha || github.sha }}
           path: trusted
           persist-credentials: false
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
         with:
           version: "0.9.0"
           python-version: "3.12"
       - name: Install trusted verifier
         run: uv sync --locked --project trusted
-      - name: Enforce proof-only changes
-        if: github.event_name == 'pull_request'
+      # Same-repository owner planning/infrastructure PRs require manual merge.
+      # The coordinator independently rejects them from proof auto-merging.
+      - name: Enforce contribution paths
+        if: >-
+          github.event_name == 'pull_request' &&
+          !(github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.user.login == github.repository_owner)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_BODY: ${{ github.event.pull_request.body }}
         run: >-
           uv run --project trusted python trusted/tools/check_submission.py
-          --candidate candidate --base "$BASE_SHA"
-      - uses: leanprover/lean-action@v1
+          --candidate candidate --base "$BASE_SHA" --author "$PR_AUTHOR" --pr-body "$PR_BODY"
+      - name: Install proof isolation
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
         with:
           lake-package-directory: candidate/lean
           auto-config: "false"
@@ -79,6 +89,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
           PR_NUMBER: ${{ github.event.pull_request.number || 0 }}
+          OTP_LEAN_ISOLATE: "1"
         run: >-
           uv run --project trusted third --root "$GITHUB_WORKSPACE/candidate" check
           --catalog --allow-open --approved-root "$GITHUB_WORKSPACE/trusted"
@@ -86,7 +97,21 @@ jobs:
           > lean-check.json
       - name: Show formal result
         run: cat lean-check.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: lean-check
           path: lean-check.json
+      - name: Build the verified public site from main
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OTP_LEAN_ISOLATE: "1"
+        run: uv run python tools/export_site.py --check --github --release --preview
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: verified-site
+          path: candidate/web/dist/
+          include-hidden-files: true
+          retention-days: 14

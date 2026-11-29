@@ -61,11 +61,19 @@ ordinary contributions, with an up-to-date base. Administrators retain bypass
 permission for reviewed planning and infrastructure updates; this is an explicit
 maintainer trust boundary, not an immutable external verification service.
 
-This is not yet a hardened arbitrary-code execution service. Before unattended
-public-agent operation, deploy organization-required workflows on pinned SHAs,
-network-isolated ephemeral proof runners, the GitHub App verification gate, and
-independent kernel rechecking. Local source linting is defense in depth, not a
-substitute for an execution sandbox.
+CI now pins action SHAs and executes Lean in a fail-closed Bubblewrap sandbox with
+no network, no inherited credentials, a minimal filesystem and resource limits.
+Local source linting is defense in depth. Independent kernel rechecking and
+organization-enforced required workflows remain future hardening; no scientific
+review or second-kernel assurance is implied. See `docs/DEPLOYMENT.md`.
+
+Research preparation has separate `research-program/1`, `research-submission/1`
+and `research-review/1` contracts in `domain.py`. Filesystem validation is in the
+research repository adapter; briefs and public projections are application use
+cases. The coordinator shares claim handling while keeping formal auto-merging
+restricted to proof projects. Hash-bound, attributed reviews on trusted main grant
+preparation credit; they cannot certify Lean targets or complete a parent question.
+See `docs/RESEARCH.md` for versioning, early review and alternative attempts.
 
 ## What works and what remains
 

@@ -6,6 +6,9 @@
     "entropy-graphs",
     "constant-acceleration"
   ],
+  "research_programs": ["spinning-wormhole"],
+  "research_inactivity_hours": 72,
+  "research_maximum_claim_hours": 336,
   "inactivity_hours": 24,
   "maximum_claim_hours": 72,
   "max_claims_per_user": 1,

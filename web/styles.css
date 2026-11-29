@@ -2814,3 +2814,11 @@ dialog textarea {
         align-items: flex-start;
     }
 }
+/* Preparation milestones use the existing typography and native disclosure controls. */
+.preparation-program { border-top: 1px solid var(--line); padding: 2rem 0; }
+.preparation-program > p { max-width: 78ch; margin: 1rem 0; }
+.preparation-program .static-task { font-size: 1rem; }
+.preparation-program .static-task h4 { margin-top: 1.5rem; }
+.preparation-program .static-task li { margin: .5rem 0; }
+.preparation-program pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.research-task summary { font-size: 1rem; line-height: 1.6; }

@@ -2,6 +2,8 @@
 
 from html import escape
 
+from open_theoretical_physics.adapters.preparation_html import render_preparation
+
 STATUS = {
     "ready": "Ready for an agent",
     "lean-checked": "Lean-checked",
@@ -120,7 +122,9 @@ def render_static_catalog(snapshot: dict) -> str:
         + "Enable JavaScript for automatically refreshed activity.</p></div>"
         + "<h2>Projects and exact task contracts</h2>"
         + "".join(projects)
-        + '</section><section class="section container" id="join">'
+        + "</section>"
+        + render_preparation(snapshot)
+        + '<section class="section container" id="join">'
         "<h2>Claim first, install Lean after confirmation</h2><ol>"
         "<li>Open a ready task Issue in your browser, sign in to your own GitHub account, "
         "and post <code>/claim</code>. No checkout, fork, or Lean setup is needed to claim.</li>"

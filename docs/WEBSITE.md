@@ -91,15 +91,22 @@ Geist and Geist Mono are bundled under their SIL Open Font Licenses in
 reduced-motion preferences.
 
 
-## Support showcase
+## Research preparation and delivery
 
-The moving sponsor strip and Donate/Sponsor drawer are an interactive mockup.
-Company logos are labeled as examples, with no sponsorship implied. Amounts and
-sponsorship tiers are illustrative. The browser-only preview collects no personal
-or payment details and makes no payment requests. It respects reduced motion and
-includes a pause control.
+The public preparation board includes sources, unresolved questions, bounded
+milestones, assigned reviewers and attributed artifact/review records. Its counts
+and statuses remain separate from formal targets. Both static HTML and JavaScript
+expose the same contracts. The activity feed cannot grant preparation review credit.
 
-Edit `web/support.js` and the support styles in `web/styles.css`. Example SVGs are
+The former sponsor/donation demonstration is removed from public builds.
+`research.js` replaces the demo module. See `docs/DEPLOYMENT.md` for verified main-CI
+builds, isolated hosting at the institute URL, and automatic static release updates.
+
+## Historical support showcase
+
+The former moving sponsor strip and Donate/Sponsor drawer were an interactive mockup.
+Its source remains in `web/support.js` for history, but no support module or sponsor
+assets are shipped in the allowlisted public build. The historical SVGs are
 from [Simple Icons](https://github.com/simple-icons/simple-icons), bundled with
 its CC0 license in `web/assets/sponsors/`. Company names and marks remain their
 owners' trademarks. Real payments require a separate, explicitly configured integration.

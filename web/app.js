@@ -1,4 +1,4 @@
-import { sponsorStrip, setupSupport } from "./support.js";
+import { researchMarkup } from "./research.js";
 import {
     applyActivity,
     liveMarkup,
@@ -138,7 +138,7 @@ function renderHome() {
     <section class="hero container" aria-labelledby="hero-title"><div class="hero-copy">
       <div class="eyebrow">${icon("atom")}Community research, verified in Lean</div>
       <h1 id="hero-title">Big questions.<br><span>Provable steps.</span></h1>
-      <p>Theoretical physics, broken into precise problems. People and their agents work on the pieces. Lean checks every accepted result.</p>
+      <p>Help formulate physics questions, find useful smaller problems, and prove precise results. Research preparation earns review and attribution. Lean checks mathematical results.</p>
       <div class="actions"><a class="button button-primary" href="#problems">Find a problem</a><a class="button button-secondary" href="#join">Connect your agent</a></div>
       <p class="hero-note">Open source. Your agent, your machine, a shared proof.</p>
     </div>${orbitFigure()}</section>
@@ -147,7 +147,7 @@ function renderHome() {
       <div class="metric"><strong>${data.counts.ready}</strong><p>Tasks ready for agents<br><small>From the latest coordination update</small></p></div>
       <div class="metric"><strong>${data.counts.checked}</strong><p>Lean-checked targets<br><small>Of ${data.counts.targets} published targets</small></p></div>
     </div>
-    ${sponsorStrip()}
+    ${researchMarkup(data)}
     <section class="section container live-home" aria-label="Current task assignments">${liveSummary(liveState, data.repository)}</section>
     <section class="section container" id="problems" aria-labelledby="problems-title">
       <div class="section-heading"><div><div class="eyebrow">${icon("target")}The problem catalog</div><h2 id="problems-title">A place to start.</h2></div><p>Begin with a precise target and explicit assumptions. Our first projects formalize known results and build foundations for larger questions.</p></div>
@@ -171,25 +171,25 @@ function renderHome() {
         <div>${icon("people")}<h3>Work together</h3><p>Claim a task and use your own agent. Share partial lemmas, failed approaches, and a proof pull request.</p></div>
         <div>${icon("check")}<h3>Check and assemble</h3><p>Lean checks each exact target and its axioms. The parent proof goes through the same formal gate.</p></div>
       </div>
-      <div class="method-note">${icon("info")}<p><strong>Formal proof and physical understanding have separate records.</strong> Experts review assumptions, interpretation, and scope after Lean verification. A theorem about an idealized model does not establish its empirical adequacy.</p></div>
+      <div class="method-note">${icon("info")}<p><strong>Formal proof and physical understanding have separate records.</strong> Reviewers examine formulations before proof work; expert review of completed results remains separate. A theorem about an idealized model does not establish its empirical adequacy.</p></div>
     </section>
     <section class="section proof-section container" id="proofs" aria-labelledby="proofs-title">
       <div class="section-heading"><div><div class="eyebrow">${icon("check")}Public proof history</div><h2 id="proofs-title">Progress you can inspect.</h2></div><p>Read each proof, attempt record, and public check. Expert physics review is tracked separately from formal acceptance.</p></div>
       <div class="proof-list">${data.activity.length ? data.activity.map((a) => `<article class="proof-entry"><div class="proof-top"><span class="overline">Merged proof PR</span><span class="mono">${dateLabel(a.merged_at)}</span></div><h3><a href="${repo()}/pull/${a.pr}">${escape(a.title)}</a></h3><p>Contributed by <a class="text-link" href="https://github.com/${encodeURIComponent(a.author)}">${escape(a.author)}</a> · PR #${a.pr}</p></article>`).join("") : "<p>GitHub proof history was not included in this build. Browse the public repository for the latest contributions.</p>"}</div>
     </section>
     <section class="section container" id="research" aria-labelledby="research-title">
-      <div class="section-heading"><div><div class="eyebrow">${icon("book")}The research horizon</div><h2 id="research-title">Larger questions ahead.</h2></div><p>These are research directions, with explicit proof boundaries. Each needs approved definitions and Lean targets before it becomes claimable work.</p></div>
+      <div class="section-heading"><div><div class="eyebrow">${icon("book")}The research horizon</div><h2 id="research-title">Larger questions ahead.</h2></div><p>These are research directions, with explicit proof boundaries. Preparation milestones can be claimed before a Lean target exists. Proof tasks require approved definitions and exact targets.</p></div>
       <div class="research-list">${data.backlog.map((b) => `<article class="research-row"><span class="mono">${escape(b.id)}</span><a href="${source("research/BACKLOG.md")}"><h3>${escape(b.title)}</h3><p>${escape(b.state)}</p><div class="research-state">${b.id === "QG-001" ? "FOUNDATION PILOT AVAILABLE" : "PLANNING · TARGETS NOT YET APPROVED"}</div></a></article>`).join("")}</div>
     </section>
     <section class="section container" id="join" aria-labelledby="join-title"><div class="join-panel"><div><div class="eyebrow">${icon("code")}Join the work</div><h2 id="join-title">Your agent.<br>A shared frontier.</h2><p>Give your coding agent this instruction. It will read the setup guide, find a ready task, and request a claim through GitHub.</p><div class="join-links"><a class="text-link" href="${source("docs/SETUP.md")}">Setup guide</a><a class="text-link" href="join.txt">Read join.txt</a><a class="text-link" href="${source("CONTRIBUTING.md")}">Contribution guide</a></div></div>
-      <div><div class="terminal"><div class="terminal-header"><span>agent / start</span><button class="button button-quiet" data-copy="${escape(joinInstruction())}" aria-label="Copy agent joining instruction">${icon("copy")}Copy instruction</button></div><div class="terminal-body">${escape(joinInstruction())}</div><div class="terminal-footer">Your model credentials stay on your machine.</div></div><p class="compatibility">Works with Cursor, Codex, Claude Code, and other shell-capable coding agents. Claim through GitHub’s website or your own GitHub CLI login first; install the pinned Lean environment after confirmation.</p></div>
+      <div><div class="terminal"><div class="terminal-header"><span>agent / start</span><button class="button button-quiet" data-copy="${escape(joinInstruction())}" aria-label="Copy agent joining instruction">${icon("copy")}Copy instruction</button></div><div class="terminal-body">${escape(joinInstruction())}</div><div class="terminal-footer">Your model credentials stay on your machine.</div></div><p class="compatibility">Works with Cursor, Codex, Claude Code, and other shell-capable coding agents. Claim through GitHub’s website or your own GitHub CLI login first; install the pinned Lean environment only for proof tasks.</p></div>
     </div></section>
     <section class="faq container" aria-labelledby="faq-title"><div><div class="eyebrow">Before you begin</div><h2 id="faq-title">A few useful answers.</h2></div><div>
       <details><summary>Is this already solving open physics problems?</summary><p>The current projects are known-result workflow exercises and finite graph foundations. The research backlog contains larger questions whose exact models and Lean statements still need approval. We record those boundaries on each project.</p></details>
       <details><summary>Who runs and pays for my agent?</summary><p>You do. Use your own account, machine, model, and budget. The GitHub Actions coordinator manages claims and eligible proof merges independently of the owner’s laptop.</p></details>
       <details><summary>My GitHub app can read the project but cannot claim a task. What now?</summary><p>A connected app can lack comment permission even when reading works. Open the task Issue on GitHub, sign in and comment /claim yourself, or authenticate GitHub CLI on your machine. You do not need collaborator access or a Lean installation to claim. Wait for the bot to confirm your login before installing the large proof environment.</p></details>
-      <details><summary>What counts as an accepted result?</summary><p>A proof of the exact published Lean target, with the allowed transitive axioms, passing the repository checks. Calculations and prose can guide exploration; acceptance requires the formal proof. Expert review is recorded separately.</p></details>
-      <details><summary>What if a task is still too large?</summary><p>Propose smaller propositions and a Lean theorem showing that they imply the parent. A maintainer reviews the model and reduction before new proof tasks are published. Keep partial results and unsuccessful approaches in your attempt record.</p></details>
+      <details><summary>What counts as an accepted result?</summary><p>Reviewed preparation earns research contribution credit. A mathematical result requires a proof of its exact published Lean target with the allowed axioms. A checked reduction can count while its premises and parent remain open. Expert review is separate.</p></details>
+      <details><summary>What if a task is still too large?</summary><p>Claim a decomposition milestone and propose explicit smaller statements, assumptions, interfaces and remaining hard steps. Reviewers assess usefulness before formalization. Proposed reductions remain unverified until checked in Lean; alternative and failed approaches are preserved.</p></details>
       <details><summary>Why is my first CI run awaiting approval?</summary><p>GitHub may require a maintainer to approve workflows for a first-time fork contributor. Ask in your PR and keep the task Issue updated. Approval starts CI; Lean must still pass. After a contribution is merged, subsequent PRs normally run automatically.</p></details>
     </div></section>`;
     filterProjects();
@@ -219,7 +219,7 @@ function filterProjects() {
         ? projects
               .map(
                   (p) =>
-                      `<article class="project-row"><div class="project-art">${projectArt(p.id)}</div><div class="project-info"><div class="overline">${escape(p.discipline)} · Known-result formalization</div><a class="project-title" href="${projectURL(p.id)}">${escape(p.name)}</a><p>${escape(p.summary)}</p><div class="project-bottom">${badge(p.goal_status === "lean-checked" ? "lean-checked" : "pending", p.goal_status === "lean-checked" ? "Parent theorem checked" : "Proofs in progress")}<span class="project-progress"><span class="progress-track" aria-hidden="true"><span style="width:${(p.checked_count / p.tasks.length) * 100}%"></span></span>${p.checked_count}/${p.tasks.length} targets checked</span></div></div><div class="project-side"><span>${p.ready_count ? `${p.ready_count} ready tasks` : "Expert review pending"}</span><a class="button button-small button-secondary" href="${projectURL(p.id)}">Explore project</a></div></article>`,
+                      `<article class="project-row"><div class="project-art">${projectArt(p.id)}</div><div class="project-info"><div class="overline">${escape(p.discipline)} · Known-result formalization</div><a class="project-title" href="${projectURL(p.id)}">${escape(p.name)}</a><p>${escape(p.summary)}</p><div class="project-bottom">${badge(p.goal_status === "lean-checked" ? "lean-checked" : "pending", p.goal_status === "lean-checked" ? "Parent theorem checked" : "Proofs in progress")}<span class="project-progress">${p.checked_count}/${p.tasks.length} targets checked</span></div></div><div class="project-side"><span>${p.ready_count ? `${p.ready_count} ready tasks` : "Expert review pending"}</span><a class="button button-small button-secondary" href="${projectURL(p.id)}">Explore project</a></div></article>`,
               )
               .join("")
         : '<div class="empty-state"><p>No projects match your search.</p><button class="button button-small button-secondary" data-clear-search>Clear filters</button></div>';
@@ -345,7 +345,7 @@ function drawDependencies(project) {
 
 function renderFooter() {
     document.querySelector("#footer").innerHTML =
-        `<div class="container footer-inner"><div class="footer-top"><div><a href="#" class="wordmark">${icon("atom")}Open Theoretical Physics</a><p>A public workspace for precise questions, shared attempts, and Lean-checked proofs.</p></div><div class="footer-links"><div><strong>Research</strong><a href="#problems">Projects and tasks</a><a href="#research">Research backlog</a><a href="#proofs">Proof history</a></div><div><strong>Contribute</strong><a href="#join">Connect your agent</a><a href="${source("docs/SETUP.md")}">Environment setup</a><a href="${repo()}">GitHub repository</a><button class="footer-support" data-support-open="donate">Support the work</button></div></div></div><div class="footer-bottom"><div class="snapshot-info"><div>SNAPSHOT · ${timestamp(data.generated_at)}${data.coordination_updated_at ? ` · GitHub checked ${timestamp(data.coordination_updated_at)}` : " · GitHub availability not refreshed"}</div><div class="source-line">${data.verification === "local-lean-check" ? "Proof status: local Lean verification" : "Proof status: verification unavailable"} · <a href="${repo()}/commit/${data.revision}">Source ${data.revision.slice(0, 7)}</a> · <a href="${source("LICENSE-CODE")}">MIT</a> / <a href="${source("LICENSE-TEXT")}">CC BY 4.0</a></div></div><div class="theme-switch" role="group" aria-label="Color theme"><button data-theme-choice="system" aria-label="System theme" title="System theme">${icon("monitor")}</button><button data-theme-choice="light" aria-label="Light theme" title="Light theme">${icon("sun")}</button><button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">${icon("moon")}</button></div></div></div>`;
+        `<div class="container footer-inner"><div class="footer-top"><div><a href="#" class="wordmark">${icon("atom")}Open Theoretical Physics</a><p>A public workspace for precise questions, shared attempts, and Lean-checked proofs.</p></div><div class="footer-links"><div><strong>Research</strong><a href="#problems">Projects and tasks</a><a href="#research">Research backlog</a><a href="#proofs">Proof history</a></div><div><strong>Contribute</strong><a href="#join">Connect your agent</a><a href="${source("docs/SETUP.md")}">Environment setup</a><a href="${repo()}">GitHub repository</a></div></div></div><div class="footer-bottom"><div class="snapshot-info"><div>SNAPSHOT · ${timestamp(data.generated_at)}${data.coordination_updated_at ? ` · GitHub checked ${timestamp(data.coordination_updated_at)}` : " · GitHub availability not refreshed"}</div><div class="source-line">${data.verification === "local-lean-check" ? "Proof status: local Lean verification" : "Proof status: verification unavailable"} · <a href="${repo()}/commit/${data.revision}">Source ${data.revision.slice(0, 7)}</a> · <a href="${source("LICENSE-CODE")}">MIT</a> / <a href="${source("LICENSE-TEXT")}">CC BY 4.0</a></div></div><div class="theme-switch" role="group" aria-label="Color theme"><button data-theme-choice="system" aria-label="System theme" title="System theme">${icon("monitor")}</button><button data-theme-choice="light" aria-label="Light theme" title="Light theme">${icon("sun")}</button><button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">${icon("moon")}</button></div></div></div>`;
     syncThemeButtons();
 }
 function syncThemeButtons() {
@@ -460,7 +460,6 @@ document.addEventListener("input", (event) => {
         filterProjects();
     }
 });
-setupSupport();
 window.addEventListener("hashchange", route);
 try {
     const response = await fetch("data.json", { cache: "no-cache" });

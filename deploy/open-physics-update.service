@@ -1,0 +1,23 @@
+[Unit]
+Description=Install the latest verified Open Theoretical Physics static release
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=openphysics
+Group=openphysics
+ExecStart=/usr/bin/python3 /usr/local/lib/open-physics/update_site.py --root /var/www/open-theoretical-physics
+TimeoutStartSec=180
+MemoryMax=256M
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/www/open-theoretical-physics
+

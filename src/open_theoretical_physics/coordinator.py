@@ -5,12 +5,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Protocol
 
-from open_theoretical_physics.application import task_brief
+from open_theoretical_physics.application import preparation_brief, task_brief
 from open_theoretical_physics.catalog import proof_path
 from open_theoretical_physics.coordination import (
     CoordinatorConfig,
     command,
     expired,
+    milestone_update,
     read_state,
     state_body,
     submission_tasks,
@@ -19,7 +20,12 @@ from open_theoretical_physics.coordination import (
     verified_task,
     writable_state_comment,
 )
-from open_theoretical_physics.domain import Project
+from open_theoretical_physics.domain import (
+    Project,
+    ResearchProgram,
+    ResearchSubmission,
+    validate_research_submission,
+)
 
 
 class CoordinationGateway(Protocol):
@@ -70,6 +76,22 @@ def issue_body(project: Project, task_id: str, project_path: str) -> str:
     )
 
 
+def preparation_issue_body(program: ResearchProgram, task_id: str) -> str:
+    return (
+        f"<!-- otp-task:{program.id}:{task_id} -->\n"
+        "Track: research preparation. Scientific question: open.\n\n"
+        + preparation_brief(program, task_id)
+        + f"\n\nLocal brief: `uv run third research brief {program.id}:{task_id}`\n\n"
+        "Comment `/claim` and wait for confirmed ownership. No Lean installation is required. "
+        "Post `/update` with Done / Next / Blocked / Files / Budget used at milestones. "
+        "Claims expire after 72 hours without a structured update, or 14 days total. "
+        "Submit a research artifact and an attempt record in a PR with `Refs #<issue>`. "
+        "The assigned reviewer evaluates usefulness, scope, assumptions and gaps. "
+        "Research submissions are never automatically merged or certified as proofs. "
+        "See `docs/RESEARCH.md`."
+    )
+
+
 class Coordinator:
     def __init__(
         self,
@@ -78,9 +100,15 @@ class Coordinator:
         projects: dict[str, Project],
         root: Path,
         base_sha: str,
+        research_programs: dict | None = None,
+        research_records: list[dict] | None = None,
     ) -> None:
         self.gh, self.config, self.root, self.base_sha = gateway, config, root, base_sha
         self.projects = {key: projects[key] for key in config.projects}
+        self.research = {key: (research_programs or {})[key] for key in config.research_programs}
+        if self.projects.keys() & self.research.keys():
+            raise ValueError("formal projects and research programs need distinct IDs")
+        self.records = research_records or []
 
     def cycle(self, now: datetime, *, apply: bool = False, merge: bool = False) -> list[str]:
         issues = task_issues(self.gh.issues(), self.config.operator)
@@ -90,6 +118,43 @@ class Coordinator:
             if pull.get("draft") or pull["base"]["ref"] != "main":
                 continue
             try:
+                files = self.gh.files(pull["number"])
+                artifacts = [f for f in files if f["filename"].startswith("research/submissions/")]
+                if artifacts:
+                    if len(artifacts) != 1 or any(f["status"] != "added" for f in files):
+                        continue
+                    artifact = artifacts[0]
+                    submission = ResearchSubmission.model_validate_json(
+                        self.gh.source(pull["head"]["sha"], artifact["filename"])
+                    )
+                    validate_research_submission(submission, self.research)
+                    key = f"{submission.program}:{submission.task}"
+                    if (
+                        key not in issues
+                        or submission.path != artifact["filename"]
+                        or submission.author != pull["user"]["login"]
+                        or not any(
+                            re.fullmatch(
+                                rf"attempts/{issues[key]['number']}-{re.escape(submission.author)}-"
+                                r"[0-9]+/result\.md",
+                                f["filename"],
+                            )
+                            for f in files
+                        )
+                        or any(
+                            f is not artifact
+                            and not re.fullmatch(
+                                rf"attempts/{issues[key]['number']}-{re.escape(submission.author)}-"
+                                r"[0-9]+/result\.md",
+                                f["filename"],
+                            )
+                            for f in files
+                        )
+                    ):
+                        continue
+                    validate_reference(pull["body"] or "", issues[key]["number"])
+                    pending.setdefault(key, set()).add(submission.author)
+                    continue
                 tasks = submission_tasks(
                     self.gh.files(pull["number"]),
                     self.projects,
@@ -108,10 +173,16 @@ class Coordinator:
                 pass
         snapshots = {}
         for key, issue in issues.items():
+            if key.split(":")[0] not in self.projects.keys() | self.research.keys():
+                continue
             comments = self.gh.comments(issue["number"])
             comment_id, state = read_state(key, comments, self.config)
             comment_id = writable_state_comment(comment_id, comments, self.config.writer)
-            if state.accepted_pr is not None and state.status != "accepted":
+            if (
+                key.split(":")[0] in self.projects
+                and state.accepted_pr is not None
+                and state.status != "accepted"
+            ):
                 previous_pr = self.gh.pull(state.accepted_pr)
                 if previous_pr.get("merged_at"):
                     if (
@@ -140,18 +211,50 @@ class Coordinator:
             snapshots[key] = [issue, comments, comment_id, state]
         actions = []
         completed = {
-            key for key, (_, _, _, state) in snapshots.items() if state.status == "accepted"
+            key
+            for key, (_, _, _, state) in snapshots.items()
+            if key.split(":")[0] in self.projects and state.status == "accepted"
         }
+        reviewed = {
+            f"{r['submission']['program']}:{r['submission']['task']}": r
+            for r in self.records
+            if r["review"]
+            and r["review"]["decision"] == "accepted"
+            and r["submission"]["program"] in self.research
+            and r["submission"]["program_version"]
+            == self.research[r["submission"]["program"]].version
+        }
+        completed.update(reviewed)
         # Only local, committed reductions are pre-completed at publication time.
-        for project in self.projects.values():
+        for project in (*self.projects.values(), *self.research.values()):
+            preparation = isinstance(project, ResearchProgram)
+            policy = self.config.research_policy() if preparation else self.config
             for task in project.ordered_tasks():
                 key = f"{project.id}:{task.id}"
                 if key not in snapshots:
                     continue
                 issue, comments, comment_id, state = snapshots[key]
+                if preparation:
+                    # Only reviewed, hash-bound artifacts on trusted main grant credit.
+                    if key in reviewed:
+                        state = state.model_copy(
+                            update={
+                                "status": "reviewed",
+                                "owner": None,
+                                "claimed_at": None,
+                                "research_submission": reviewed[key]["path"],
+                            }
+                        )
+                    elif state.status in {"accepted", "reviewed"}:
+                        state = state.model_copy(
+                            update={
+                                "status": "ready",
+                                "research_submission": None,
+                            }
+                        )
                 blocked = any(f"{project.id}:{dep}" not in completed for dep in task.depends_on)
                 message = "Available. Comment `/claim` to request this task."
-                if state.status != "accepted":
+                if state.status not in {"accepted", "reviewed"}:
                     state = state.model_copy(
                         update={
                             "status": "blocked"
@@ -161,7 +264,7 @@ class Coordinator:
                             else "ready"
                         }
                     )
-                    if expired(state, comments, now, self.config):
+                    if expired(state, comments, now, policy, milestones=preparation):
                         actions.append(f"expire #{issue['number']} ({state.owner})")
                         state = state.model_copy(
                             update={
@@ -173,7 +276,33 @@ class Coordinator:
                         message = "Previous claim expired. Partial work remains in the Issue/PR."
                     if not blocked and state.owner and state.owner in pending.get(key, set()):
                         state = state.model_copy(update={"status": "in-review"})
-                        message = "Owner's proof PR pending; the normal claim expiry still applies."
+                        message = (
+                            "Research PR awaiting assigned review; scientific question open."
+                            if preparation
+                            else "Owner's proof PR pending; the normal claim expiry still applies."
+                        )
+                    if (
+                        preparation
+                        and state.owner
+                        and any(
+                            r["submission"]["program"] == project.id
+                            and r["submission"]["program_version"] == project.version
+                            and r["submission"]["task"] == task.id
+                            and r["submission"]["author"] == state.owner
+                            and r["review"] is None
+                            for r in self.records
+                        )
+                    ):
+                        state = state.model_copy(update={"status": "in-review"})
+                        message = (
+                            "Research artifact awaiting assigned review; "
+                            "scientific question remains open."
+                        )
+                elif preparation:
+                    message = (
+                        "Research contribution reviewed. This is not Lean verification; "
+                        "the question remains open."
+                    )
                 for comment in sorted(comments, key=lambda c: (c["created_at"], c["id"])):
                     cmd = command(comment["body"])
                     if not cmd or comment["id"] in state.handled:
@@ -181,12 +310,12 @@ class Coordinator:
                     actor = comment["user"]["login"]
                     name, reason = cmd
                     active = sum(
-                        s[3].owner == actor and s[3].status != "accepted"
+                        s[3].owner == actor and s[3].status not in {"accepted", "reviewed"}
                         for k, s in snapshots.items()
                         if k != key
                     )
                     if name == "claim":
-                        if state.status in {"accepted", "blocked", "in-review"}:
+                        if state.status in {"accepted", "reviewed", "blocked", "in-review"}:
                             message = f"@{actor}: task is {state.status}; claim declined."
                         elif state.owner:
                             message = f"@{actor}: current owner is @{state.owner}; claim unchanged."
@@ -195,7 +324,7 @@ class Coordinator:
                         elif (
                             now
                             - datetime.fromisoformat(comment["created_at"].replace("Z", "+00:00"))
-                        ).total_seconds() >= self.config.inactivity_hours * 3600:
+                        ).total_seconds() >= policy.inactivity_hours * 3600:
                             message = f"@{actor}: old claim request expired; post a fresh `/claim`."
                         else:
                             state = state.model_copy(
@@ -218,7 +347,13 @@ class Coordinator:
                         )
                         message = f"@{actor} released this task: {reason or 'unspecified'}"
                     elif name == "update" and actor == state.owner:
-                        message = f"Progress update recorded for @{actor}; claim remains active."
+                        message = (
+                            "Research updates need Done: / Next: / Blocked: / Files: / "
+                            "Budget used: "
+                            "on separate lines; this comment does not extend the inactivity clock."
+                            if preparation and not milestone_update(comment["body"])
+                            else f"Progress update recorded for @{actor}; claim remains active."
+                        )
                     else:
                         message = f"@{actor}: only the claim owner can {name}."
                     actions.append(f"#{issue['number']} /{name}: {message}")
@@ -232,7 +367,7 @@ class Coordinator:
                         comment_id = result["id"]
                         snapshots[key][2] = comment_id
                 snapshots[key][3] = state
-                if state.status == "accepted":
+                if state.status in {"accepted", "reviewed"}:
                     completed.add(key)
                 if apply:
                     previous = read_state(key, comments, self.config)[1]
@@ -245,6 +380,17 @@ class Coordinator:
                     self.gh.project_status(issue, state.status, state.owner)
         for pull in pulls:
             try:
+                files = self.gh.files(pull["number"])
+                if any(f["filename"].startswith("research/submissions/") for f in files):
+                    if apply:
+                        self._feedback(
+                            pull["number"],
+                            "Research preparation submission: requires "
+                            "maintainer merge and assigned substantive review. "
+                            "Schema checks do not "
+                            "grant research credit or Lean status. See docs/RESEARCH.md.",
+                        )
+                    continue
                 result = self._proof(pull, issues, snapshots, completed, apply=apply, merge=merge)
                 actions.extend(result)
                 message = "\n".join(result) or (

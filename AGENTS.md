@@ -10,6 +10,13 @@ trusted checkout. Keep the committed toolchain and both lockfiles unchanged.
 
 ## Research contract
 
+- Research preparation is governed by `docs/RESEARCH.md`: claimable formulation,
+  investigation and decomposition milestones may precede a frozen Lean target.
+  Reviewed preparation earns research credit only. Proposed dependency edges are
+  unverified until their exact Lean reduction checks; the scientific question stays open.
+- Preserve published preparation contract versions and numbered attempts. Review
+  records require the assigned reviewer, an exact artifact hash and a real public review.
+
 - Every accepted scientific result must have a Lean proof of the exact target.
   Calculations, prose, and other agents' assertions are exploration only.
 - Keep models, definitions, quantifiers, and physical hypotheses unchanged in a

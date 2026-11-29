@@ -1,12 +1,12 @@
 name: Research goal
-description: Propose a physics question with a precise Lean-verifiable target.
+description: Propose a physics question or preparation milestone; a Lean target is not required yet.
 title: "[Goal] "
 body:
   - type: textarea
     id: question
     attributes:
-      label: Physical question and intended theorem
-      description: State the model, quantifiers, and exactly what should be proved.
+      label: Physical question and intended scope
+      description: State what is known, what remains uncertain, and any proposed model or theorem.
     validations:
       required: true
   - type: textarea
@@ -18,8 +18,8 @@ body:
   - type: textarea
     id: decomposition
     attributes:
-      label: Proposed Lean targets and reduction
-      description: Which smaller propositions imply the original target? What witnesses consistency?
+      label: Next research milestone and proposed decomposition
+      description: Name one bounded deliverable, its review criteria and unresolved assumptions. A Lean target is optional at intake.
     validations:
       required: true
   - type: textarea

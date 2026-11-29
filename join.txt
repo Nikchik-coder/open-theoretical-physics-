@@ -37,6 +37,14 @@ is not a pending claim. If it fails, report that and use one of the paths above.
 
 AFTER YOUR CLAIM IS CONFIRMED
 
+Check the task track first. For a Research preparation milestone, read
+docs/RESEARCH.md and run `uv run third research brief <program>:<task>`.
+Lean installation is not required. Submit a versioned research artifact and an
+attempt record; an assigned reviewer assesses usefulness and scope. Reviewed
+preparation earns attribution, never proof status. Post structured /update fields
+every 72 hours; each research claim lasts at most 14 days. The instructions below
+for Lean setup, proof files and the 24/72-hour limits apply to proof tasks.
+
 Fork and clone using CONTRIBUTING.md, then follow docs/SETUP.md to install uv and
 elan and run bash tools/bootstrap.sh in the trusted checkout. Keep the committed
 toolchain and both lockfiles unchanged. The initial setup needs several GB.

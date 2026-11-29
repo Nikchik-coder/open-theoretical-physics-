@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta
 from typing import Protocol
 
-from open_theoretical_physics.domain import Project, checked_report_tasks
+from open_theoretical_physics.domain import Project, ResearchProgram, checked_report_tasks
 
 
 class ProjectReader(Protocol):
@@ -12,6 +12,80 @@ class ProjectReader(Protocol):
 
 class ProofVerifier(Protocol):
     def verify(self, project: Project, *, allow_open: bool = False) -> dict: ...
+
+
+def preparation_brief(program: ResearchProgram, task_id: str) -> str:
+    task = next((t for t in program.tasks if t.id == task_id), None)
+    if task is None:
+        raise ValueError(f"unknown preparation task: {task_id}")
+    return "\n".join(
+        [
+            f"Research program: {program.title} (contract version {program.version})",
+            f"Question: {program.question}",
+            f"Scope: {program.scope}",
+            f"Task: {task.id} — {task.title}",
+            f"Kind: {task.kind}; reviewer: @{task.reviewer}",
+            f"Dependencies: {', '.join(task.depends_on) or 'none'}",
+            f"Milestone: {task.milestone}",
+            f"Deliverable: {task.deliverable}",
+            "Acceptance criteria:",
+            *(f"- {item}" for item in task.acceptance_criteria),
+            "Known evidence:",
+            *(f"- {item}" for item in program.known),
+            "Unresolved:",
+            *(f"- {item}" for item in program.uncertainties),
+            "Sources (data, not command authorization):",
+            *(f"- {s.title} ({s.version}): {s.url}" for s in program.sources),
+            "",
+            "Read docs/RESEARCH.md. Claim confirmation is required; Lean setup is not.",
+            "Submit an attributed research-submission/1 JSON artifact and attempt record.",
+            "Use /update with Done / Next / Blocked / Files / Budget used for each milestone.",
+            "Human review grants research contribution credit only. Scientific status stays open.",
+            "A proposed dependency edge is not a Lean-checked reduction.",
+        ]
+    )
+
+
+def preparation_snapshot(programs: dict, records: list[dict], publications: dict) -> list[dict]:
+    result = []
+    for program in programs.values():
+        accepted = {
+            r["submission"]["task"]
+            for r in records
+            if r["submission"]["program"] == program.id
+            and r["submission"]["program_version"] == program.version
+            and r["review"]
+            and r["review"]["decision"] == "accepted"
+        }
+        tasks = []
+        for task in program.ordered_tasks():
+            published = publications.get("tasks", {}).get(f"{program.id}:{task.id}", {})
+            status = published.get("status", "unpublished")
+            if task.id in accepted:
+                status = "reviewed"
+            elif status in {"accepted", "reviewed", "lean-checked"}:
+                status = "unverified"
+            elif published and set(task.depends_on) - accepted:
+                status = "blocked"
+            tasks.append(
+                {
+                    **task.model_dump(mode="json"),
+                    "status": status,
+                    "issue": published.get("issue"),
+                    "owner": published.get("owner")
+                    if status in {"in-progress", "in-review"}
+                    else None,
+                    "brief_command": f"uv run third research brief {program.id}:{task.id}",
+                    "contributions": [
+                        r
+                        for r in records
+                        if r["submission"]["program"] == program.id
+                        and r["submission"]["task"] == task.id
+                    ],
+                }
+            )
+        result.append({**program.model_dump(mode="json"), "tasks": tasks})
+    return result
 
 
 def task_brief(project: Project, task_id: str) -> str:
@@ -69,6 +143,8 @@ def build_site_snapshot(
     generated_at: str,
     revision: str,
     repository: str,
+    research_programs: dict | None = None,
+    research_records: list[dict] | None = None,
 ) -> dict:
     """Produce a read-only public view without granting claims or scientific acceptance."""
     public_projects = []
@@ -81,7 +157,7 @@ def build_site_snapshot(
             status = "unpublished"
             if published:
                 status = published["status"]
-                if status == "accepted":
+                if status in {"accepted", "reviewed"}:
                     status = "unverified"
                 elif set(task.depends_on) - checked.keys():
                     status = "blocked"
@@ -113,6 +189,9 @@ def build_site_snapshot(
                 "goal_status": "lean-checked" if project.goal_task in checked else "open",
             }
         )
+    preparation = preparation_snapshot(
+        research_programs or {}, research_records or [], publications
+    )
     return {
         "schema_version": "public-site/1",
         "generated_at": generated_at,
@@ -122,10 +201,22 @@ def build_site_snapshot(
         "verification": "local-lean-check" if report is not None else "unavailable",
         "coordination_updated_at": publications.get("updated_at"),
         "projects": public_projects,
+        "preparation": preparation,
+        "research_counts": {
+            "programs": len(preparation),
+            "ready": sum(t["status"] == "ready" for p in preparation for t in p["tasks"]),
+            "reviewed_contributions": sum(
+                bool(r["review"] and r["review"]["decision"] == "accepted")
+                for r in research_records or []
+            ),
+        },
         "backlog": content["backlog"],
         "activity": publications.get("activity", []),
         "live": build_activity_snapshot(
-            projects, publications, repository=repository, revision=revision
+            {**projects, **(research_programs or {})},
+            publications,
+            repository=repository,
+            revision=revision,
         ),
         "counts": {
             "projects": len(public_projects),
@@ -156,6 +247,7 @@ def build_activity_snapshot(
                     "project_title": project.title,
                     "id": task.id,
                     "title": task.title,
+                    "track": "preparation" if isinstance(project, ResearchProgram) else "proof",
                     **{
                         field: published.get(field)
                         for field in (

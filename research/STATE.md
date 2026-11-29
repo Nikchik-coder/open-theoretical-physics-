@@ -1,5 +1,18 @@
 # Research state
 
+Research preparation now has a separate versioned catalog in
+`research/preparation.json`. The spinning-wormhole pilot defines formulation,
+instability investigation and decomposition milestones. Numerical finite-time
+evidence is recorded as evidence only: no analytical stability result or useful
+mathematical reduction has been established here. There are no reviewed preparation
+artifacts yet. The research contract, contribution criteria and remaining gaps are
+in `research/programs/spinning-wormhole-v1.json` and `docs/RESEARCH.md`.
+
+Reviewed preparation can receive attribution and unlock its own dependent
+milestones. It cannot satisfy a formal proposition, grant Lean status or close a
+scientific question. The existing formal models, targets and pinned toolchain are
+unchanged by this infrastructure update, tracked in Issue #25.
+
 Project: `harmonic-oscillator`, a known textbook result used for workflow testing.
 
 The authoritative task contracts and dependency graph are in `project.json`.

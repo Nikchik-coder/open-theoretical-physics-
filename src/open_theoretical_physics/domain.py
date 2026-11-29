@@ -1,4 +1,4 @@
-"""Lean-only research contracts and task dependency rules, without I/O."""
+"""Formal targets and research preparation contracts, without I/O."""
 
 from typing import Annotated, Literal, Self
 
@@ -12,10 +12,172 @@ LeanName = Annotated[
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
 Texts = Annotated[tuple[Text, ...], Field(min_length=1)]
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
+SITE_FILES = frozenset(
+    {
+        "index.html",
+        "app.js",
+        "activity.js",
+        "research.js",
+        "styles.css",
+        "data.json",
+        "join.txt",
+        "assets/mark.svg",
+        "assets/fonts/geist.ttf",
+        "assets/fonts/geist-mono.ttf",
+        "assets/fonts/OFL-Geist.txt",
+        "assets/fonts/OFL-Geist-Mono.txt",
+        ".nojekyll",
+    }
+)
 
 
 class Record(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class SiteManifest(Record):
+    schema_version: Literal["site-release/1"]
+    repository: Text
+    revision: Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{40}$")]
+    files: dict[str, Sha256]
+
+    @model_validator(mode="after")
+    def check_files(self) -> Self:
+        if set(self.files) != SITE_FILES:
+            raise ValueError("site release must contain exactly the allowlisted static files")
+        return self
+
+
+Login = Annotated[Text, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9-]{0,38}$")]
+HttpsUrl = Annotated[Text, StringConstraints(pattern=r"^https://[^\s<>\"']+$")]
+
+
+def ordered_graph(items):
+    """Validate a finite dependency graph and return a stable topological order."""
+    remaining = {item.id: item for item in items}
+    if len(remaining) != len(items):
+        raise ValueError("duplicate task or step ID")
+    for item in items:
+        if set(item.depends_on) - remaining.keys():
+            raise ValueError(f"{item.id}: unknown dependency")
+        if len(set(item.depends_on)) != len(item.depends_on):
+            raise ValueError(f"{item.id}: duplicate dependency")
+    done, result = set(), []
+    while remaining:
+        ready = [item for item in remaining.values() if set(item.depends_on) <= done]
+        if not ready:
+            raise ValueError("task or step graph must be acyclic")
+        for item in ready:
+            result.append(item)
+            done.add(item.id)
+            del remaining[item.id]
+    return tuple(result)
+
+
+class ResearchSource(Record):
+    title: Text
+    url: HttpsUrl
+    version: Text
+    relevance: Text
+
+
+class PreparationTask(Record):
+    id: Identifier
+    title: Text
+    kind: Literal["formulation", "decomposition", "investigation", "reproduction"]
+    difficulty: Literal["starter", "standard", "advanced"] = "advanced"
+    depends_on: tuple[Identifier, ...] = ()
+    milestone: Text
+    deliverable: Text
+    acceptance_criteria: Texts
+    reviewer: Login
+
+
+class ResearchProgram(Record):
+    schema_version: Literal["research-program/1"]
+    id: Identifier
+    version: int = Field(ge=1)
+    title: Text
+    question: Text
+    scope: Text
+    known: Texts
+    uncertainties: Texts
+    sources: Annotated[tuple[ResearchSource, ...], Field(min_length=1)]
+    tasks: Annotated[tuple[PreparationTask, ...], Field(min_length=1)]
+    # Research preparation can never certify or resolve a scientific question.
+    scientific_status: Literal["open"] = "open"
+
+    @model_validator(mode="after")
+    def check_graph(self) -> Self:
+        ordered_graph(self.tasks)
+        return self
+
+    def ordered_tasks(self) -> tuple[PreparationTask, ...]:
+        return ordered_graph(self.tasks)
+
+
+class ProposedStep(Record):
+    id: Identifier
+    statement: Text
+    assumptions: tuple[Text, ...]
+    depends_on: tuple[Identifier, ...]
+    why_useful: Text
+    remaining_difficulty: Text
+
+
+class ResearchSubmission(Record):
+    schema_version: Literal["research-submission/1"]
+    program: Identifier
+    program_version: int = Field(ge=1)
+    task: Identifier
+    author: Login
+    attempt: int = Field(ge=1)
+    agent: Text
+    summary: Text
+    artifact: Text
+    assumptions: Texts
+    scope_changes: Text
+    sources: Annotated[tuple[ResearchSource, ...], Field(min_length=1)]
+    steps: tuple[ProposedStep, ...] = ()
+    unresolved: Texts
+    alternatives: Texts
+    supersedes: tuple[Text, ...] = ()
+
+    @model_validator(mode="after")
+    def check_steps(self) -> Self:
+        ordered_graph(self.steps)
+        return self
+
+    @property
+    def path(self) -> str:
+        return f"research/submissions/{self.program}/{self.task}/{self.author}-{self.attempt}.json"
+
+
+class ResearchReview(Record):
+    schema_version: Literal["research-review/1"]
+    submission: Text
+    submission_sha256: Sha256
+    reviewer: Login
+    decision: Literal["accepted", "changes-requested", "rejected", "superseded"]
+    reference: HttpsUrl
+    rationale: Text
+    scope_fidelity: Text
+    non_circularity: Text
+    assumptions_and_existence: Text
+    interfaces_and_dependencies: Text
+    usefulness: Text
+    remaining_gaps: Text
+
+
+def validate_research_submission(submission: ResearchSubmission, programs: dict) -> None:
+    program = programs.get(submission.program)
+    if program is None or submission.program_version != program.version:
+        raise ValueError("submission must name the current program contract version")
+    task = next((t for t in program.tasks if t.id == submission.task), None)
+    if task is None:
+        raise ValueError("submission names an unknown preparation task")
+    if task.kind == "decomposition" and not submission.steps:
+        raise ValueError("a decomposition needs explicit proposed steps")
 
 
 class Assumption(Record):

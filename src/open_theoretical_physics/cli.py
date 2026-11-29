@@ -38,6 +38,7 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--pr-number", type=int, default=0)
     publish = commands.add_parser("publish", help="Publish verified task contracts as Issues")
     publish.add_argument("--apply", action="store_true")
+    publish.add_argument("--research-only", action="store_true")
     coordinate = commands.add_parser(
         "coordinate", help="Preview or run a trusted coordinator cycle"
     )
@@ -45,17 +46,85 @@ def main(argv: list[str] | None = None) -> int:
     coordinate.add_argument("--merge", action="store_true", help="Also merge eligible proof PRs")
     coordinate.add_argument("--watch", action="store_true")
     coordinate.add_argument("--cycles", type=int, default=12, help="Bound the polling session")
-    commands.add_parser("available", help="List published ready tasks")
+    available = commands.add_parser("available", help="List published ready tasks")
+    available.add_argument("--track", choices=("all", "proof", "preparation"), default="all")
     claim = commands.add_parser("claim", help="Request a task through a GitHub comment")
     claim.add_argument("issue", type=int, nargs="?")
     claim.add_argument("--next", action="store_true")
+    claim.add_argument("--track", choices=("all", "proof", "preparation"), default="all")
     watch = commands.add_parser("watch", help="Print STOP if a claim is no longer valid")
     watch.add_argument("issue", type=int)
     watch.add_argument("--cycles", type=int, default=12)
+    research = commands.add_parser("research", help="Preparation contracts; no Lean setup needed")
+    research_commands = research.add_subparsers(dest="research_command", required=True)
+    for name in ("validate", "tasks", "schema"):
+        research_commands.add_parser(name)
+    research_brief = research_commands.add_parser("brief")
+    research_brief.add_argument("task", help="program:task")
+    research_template = research_commands.add_parser("template")
+    research_template.add_argument("task", help="program:task")
+    research_template.add_argument("--author", required=True)
     args = parser.parse_args(argv)
     reader = JsonProjectRepository()
     source = str(args.root / args.project)
     try:
+        if args.command == "research":
+            from open_theoretical_physics.adapters.research_repository import (
+                load_research,
+                research_records,
+            )
+            from open_theoretical_physics.application import preparation_brief
+            from open_theoretical_physics.domain import ResearchSubmission
+            from open_theoretical_physics.local_coordination import load_config
+
+            programs = load_research(args.root)
+            config = load_config(args.root)
+            if args.research_command == "validate":
+                records = research_records(args.root, programs, config.repository)
+                print(
+                    f"Valid research preparation: {len(programs)} programs, "
+                    f"{len(records)} submissions. No scientific result verified."
+                )
+            elif args.research_command == "schema":
+                print(json.dumps(ResearchSubmission.model_json_schema(), indent=2))
+            elif args.research_command == "tasks":
+                for program in programs.values():
+                    for task in program.ordered_tasks():
+                        print(f"{program.id}:{task.id} [{task.kind}] — {task.milestone}")
+            else:
+                program_id, separator, task_id = args.task.partition(":")
+                if not separator or program_id not in programs:
+                    raise ValueError("use a known program:task")
+                program = programs[program_id]
+                brief_text = preparation_brief(program, task_id)
+                if args.research_command == "brief":
+                    print(brief_text)
+                else:
+                    # Placeholders are intentionally incomplete; schema validation is not review.
+                    print(
+                        json.dumps(
+                            {
+                                "schema_version": "research-submission/1",
+                                "program": program.id,
+                                "program_version": program.version,
+                                "task": task_id,
+                                "author": args.author,
+                                "attempt": 1,
+                                "agent": "",
+                                "summary": "",
+                                "artifact": "",
+                                "assumptions": [],
+                                "scope_changes": "",
+                                "sources": [],
+                                "steps": [],
+                                "unresolved": [],
+                                "alternatives": [],
+                                "supersedes": [],
+                            },
+                            indent=2,
+                        )
+                    )
+            return 0
         if args.command in {"publish", "coordinate", "available", "claim", "watch"}:
             from open_theoretical_physics.local_coordination import run_coordination
 
