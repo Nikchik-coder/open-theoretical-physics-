@@ -750,8 +750,8 @@ pre {
     color: var(--faint);
     padding-bottom: 16px;
 }
-.sponsor-section:hover .sponsor-track,
-.sponsor-section:focus-within .sponsor-track,
+.sponsor-marquee:hover .sponsor-track,
+body.support-open .sponsor-track,
 .sponsor-section[data-sponsor-paused="true"] .sponsor-track,
 [data-sponsors-hidden] .sponsor-track {
     animation-play-state: paused;
