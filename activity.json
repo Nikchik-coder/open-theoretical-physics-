@@ -1,12 +1,12 @@
 {
   "counts_24h": {
     "claim_requests": 3,
-    "proof_prs_merged": 4
+    "proof_prs_merged": 3
   },
   "schema_version": "public-activity/1",
   "repository": "Nikchik-coder/open-theoretical-physics-",
   "revision": "6c221a15ac3b2b439836a7a7b4758ffeb8dbc3d8",
-  "updated_at": "2026-11-29T16:16:17.132999+00:00",
+  "updated_at": "2026-11-29T22:43:26.225557+00:00",
   "tasks": [
     {
       "key": "entropy-graphs:cut-nonnegative",
