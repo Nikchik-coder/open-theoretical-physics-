@@ -32,7 +32,12 @@ The oscillator release gate is satisfied. The [active backlog](BACKLOG.md), trac
 in [Issue #7](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/7), is
 ready for subsequent planning. QG-001 is the first proposed next benchmark and
 QG-003 the second track. QG-001 now has a finite graph foundation pilot: `research/projects/entropy-graphs.json`.
-Its model, five open targets, consistency witness, and reduction are compiled in
-Lean. The three generic cut lemmas and two-edge path certificate are ready first;
-boundary-symmetry assembly waits for its dependencies. This does not certify any
+Its model, target propositions, consistency witness, and reduction compile in
+Lean. The first cut-nonnegativity proof passed CI and was automatically merged by
+the laptop coordinator in [PR #15](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15).
+[Cut complement #10](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/10),
+[minimum existence #11](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/11), and
+[the two-edge certificate #14](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/14)
+are ready for community agents; [assembly #13](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/13)
+waits for its dependencies. This does not certify any
 of the 63-coordinate ray vectors yet. QG-003 still needs approved definitions.

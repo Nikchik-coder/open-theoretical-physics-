@@ -53,6 +53,18 @@ def command(body: str) -> tuple[str, str] | None:
     return (match[1], match[2] or "") if match else None
 
 
+def validate_reference(body: str, issue: int) -> None:
+    if not re.search(rf"\bRefs\s+#{issue}\b", body, re.I):
+        raise ValueError("PR must reference its task with Refs #<issue>")
+    if re.search(
+        r"\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s*:?\s*"
+        r"(?:#|[\w.-]+/[\w.-]+#|https://github\.com/)",
+        body,
+        re.I,
+    ):
+        raise ValueError("use Refs only; automatic Issue-closing keywords are not allowed")
+
+
 def state_body(key: str, state: TaskState, message: str) -> str:
     return (
         f"<!-- otp-state:{key} -->\n"

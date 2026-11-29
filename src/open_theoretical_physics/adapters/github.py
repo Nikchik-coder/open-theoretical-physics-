@@ -165,6 +165,10 @@ class GitHub:
             {
                 "sha": sha,
                 "merge_method": "squash",
+                "commit_title": f"Accept verified proof (#{number})",
+                "commit_message": (
+                    f"Lean-verified proof PR #{number} at {sha}. Expert review pending."
+                ),
             },
         )
         if not result.get("merged"):

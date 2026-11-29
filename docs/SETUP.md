@@ -48,9 +48,9 @@ After installing the prerequisites:
 uv sync --locked
 cd lean
 lean --version
-lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring
+lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring Mathlib.Data.Rat.BigOperators Mathlib.Data.Finset.Max Mathlib.Tactic.Tauto
 cd ..
-uv run third check --allow-open
+uv run third check --catalog --allow-open
 ```
 
 The bootstrap's shallow fetch is preferable on slow connections. The manual

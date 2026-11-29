@@ -100,3 +100,20 @@ normal tool/model budget. It may run bounded coordination cycles, summarize held
 PRs, and propose new targets. It must not edit a published target to make a proof
 pass, run unmerged PR code locally, or mark expert review complete. Preparing new
 problems remains a separate planning activity, with Lean-checked reductions.
+
+## Live exercise on 2026-11-29
+
+The implementation published task Issues #9–#14. The checked reduction (#12)
+was marked accepted; four leaf tasks were initially ready and assembly (#13)
+blocked. A real `/claim` on #9 was assigned and remained unchanged after restarting
+the coordinator. A proof PR was held while CI was pending. After
+[CI run 46229213925](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46229213925)
+passed, `third coordinate --apply --merge` independently validated it and merged
+[PR #15](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15) at its checked
+head `abbeac05a02891ec280fea84abc8616756fd8b9b`. Issue #9 closed as a formal task.
+
+This was one contributor account with Codex. Independent volunteer participation
+and expert review are still pending. Initial PR CI exposed a policy-test fixture
+that incorrectly used the candidate checkout as its trusted base; the fixture was
+isolated and CI rerun successfully before the coordinator accepted the proof.
+Three leaf tasks remain ready (#10, #11, #14), with #13 waiting on its prerequisites.

@@ -22,7 +22,7 @@ the formal gate. Literature status and repository verification status are separa
 
 | ID | Candidate | Literature / intended role | Repository state |
 |---|---|---|---|
-| QG-001 | Six-region holographic entropy graphs | Known certificates; launch benchmark | Active planning; Lean target not yet frozen |
+| QG-001 | Six-region holographic entropy graphs | Known certificates; launch benchmark | Finite-graph foundation tasks published; full ray targets not yet frozen |
 | QG-002 | Extremal holomorphic VOA at central charge 48 | Proposed open research target; refresh status before launch | Active backlog; substantial foundations needed |
 | QG-003 | Exactly one unstable radial mode of an Ellis wormhole | Known theorem; second formalization track | Active planning; operator/domain not yet frozen |
 | QG-004 | Two Simpson–Visser growing modes at a/(2M) = 51/10 | Numerical claim to certify | Active backlog; equations and boundary conditions needed |

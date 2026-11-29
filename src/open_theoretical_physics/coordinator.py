@@ -15,6 +15,7 @@ from open_theoretical_physics.coordination import (
     state_body,
     submission_tasks,
     validate_proof_sources,
+    validate_reference,
     verified_task,
 )
 from open_theoretical_physics.domain import Project
@@ -247,8 +248,7 @@ class Coordinator:
         project_id, task_id = found[0]
         key, project = f"{project_id}:{task_id}", self.projects[project_id]
         issue = issues[key]
-        if not re.search(rf"\bRefs\s+#{issue['number']}\b", pull["body"] or "", re.I):
-            raise ValueError("PR must reference its task with Refs #<issue>")
+        validate_reference(pull["body"] or "", issue["number"])
         if key in completed:
             raise ValueError("task is already accepted; preserve this PR as an alternative attempt")
         task = next(t for t in project.tasks if t.id == task_id)
@@ -273,6 +273,7 @@ class Coordinator:
         if self.gh.head() != self.base_sha:
             raise ValueError("main advanced; update the trusted checkout and rerun")
         current = self.gh.pull(pull["number"])
+        validate_reference(current.get("body") or "", issue["number"])
         if current["head"]["sha"] != sha or current.get("mergeable_state") != "clean":
             raise ValueError("PR changed, conflicts, or required checks are not clean")
         action = f"PR #{pull['number']}: eligible; task {key}, CI {run_id}, commit {sha}"

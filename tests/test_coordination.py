@@ -90,7 +90,7 @@ class FakeGitHub:
         return self.main
 
     def pull(self, number):
-        return {"head": {"sha": self.current_head}, "mergeable_state": "clean"}
+        return {"head": {"sha": self.current_head}, "mergeable_state": "clean", "body": "Refs #20"}
 
     def merge(self, number, sha):
         self.events.append(("merge", number, sha))
@@ -265,6 +265,19 @@ def test_merge_requires_explicit_flag():
     gh = FakeGitHub()
     proof(gh)
     assert any("eligible" in a for a in run(gh))
+    assert not any(e[0] == "merge" for e in gh.events)
+
+
+@pytest.mark.parametrize("late", [False, True])
+def test_proof_cannot_auto_close_unrelated_research_goals(late):
+    gh = FakeGitHub()
+    proof(gh)
+    body = "Refs #20\nCloses #1"
+    if late:
+        gh.pull = lambda number: {"head": {"sha": "head"}, "mergeable_state": "clean", "body": body}
+    else:
+        gh.pull_list[0]["body"] = body
+    assert any("closing keywords" in a for a in run(gh, merge=True))
     assert not any(e[0] == "merge" for e in gh.events)
 
 

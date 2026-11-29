@@ -48,24 +48,16 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
 ```bash
 git clone --single-branch https://github.com/Nikchik-coder/open-theoretical-physics-.git
 cd open-theoretical-physics-
-uv sync --locked
-uv run third validate
-uv run third tasks
-uv run third brief energy-derivative
-```
-
-Download the pinned Lean dependencies once (network required):
-
-```bash
-cd lean
-lake exe cache get Mathlib.Analysis.Calculus.MeanValue Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring
-cd ..
-uv run third check --allow-open
+bash tools/bootstrap.sh
+uv run third available
+uv run third --project research/projects/entropy-graphs.json brief cut-complement
 ```
 
 `--allow-open` checks all available proofs and explicitly reports missing tasks;
 it never reports an absent proof as checked. Use `uv run third check` to require
-the complete project proof. The report keeps `goal` and `expert_review` separate.
+the complete oscillator proof, or select another manifest with `--project <path>`.
+`uv run third check --catalog --allow-open` checks every available project proof.
+The report keeps `goal` and `expert_review` separate.
 
 ## Participate with your agent
 
