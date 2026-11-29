@@ -1,7 +1,7 @@
 {
   "schema_version": "site-release/1",
   "repository": "Nikchik-coder/open-theoretical-physics-",
-  "revision": "7ae507374609b95d9818e29ea214354db330c518",
+  "revision": "35e309e550ceefa20b29402581cd48dc6d2e1156",
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "activity.js": "f1fe301c1c9b673067a840235d7cae76e6303b368dd595448bde9bff7b2a138b",
@@ -11,10 +11,10 @@
     "assets/fonts/geist-mono.ttf": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
     "assets/fonts/geist.ttf": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
     "assets/mark.svg": "7b7c86680c5b3ece82938235e50f26499beb30b56ef661b51ea4e22342b93e83",
-    "data.json": "da497e58ad158d643a85e06132eb021d1d67273e3e37e97abce0f7a3f3111f6e",
-    "index.html": "e72fa1544cf2bdc55711a93e178f1a6b389ca53d42fddc3c26976f04748d2964",
-    "join.txt": "fce2203bc258627055c26d97d90ece0ef9950b047cc017534ee8e702ce944dc2",
-    "research.js": "9a8c083e498208da9518a3494ada3623ee0982507b1793c08f905b09efd6c895",
+    "data.json": "eeb1e83ee100e3772d17c3caf7b5bbe97205a215d4d46b1e1a6cba97c0d517be",
+    "index.html": "d8386794e8c80737b3fe8f23e068ad1d15eb340e72fafb337641653a1df02c94",
+    "join.txt": "49c02b60a09f31e4822d052d7fe41f9cde846d21775b48c707f714430e57e164",
+    "research.js": "718c73a478c52b1523d5b4af3c9b7fa99a9395db4d29415edb4c4be8cbc640b3",
     "styles.css": "9d3a5dc403461f6d2d84013ce5ae29947d64f498e3e3534a69409146daa16715"
   }
 }

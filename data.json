@@ -1,11 +1,11 @@
 {
   "schema_version": "public-site/1",
-  "generated_at": "2026-11-29T12:43:51.628231+00:00",
-  "revision": "7ae507374609b95d9818e29ea214354db330c518",
+  "generated_at": "2026-11-29T12:56:36.667359+00:00",
+  "revision": "35e309e550ceefa20b29402581cd48dc6d2e1156",
   "repository": "Nikchik-coder/open-theoretical-physics-",
   "toolchain": "leanprover/lean4:v4.24.0",
   "verification": "local-lean-check",
-  "coordination_updated_at": "2026-11-29T12:43:51.628231+00:00",
+  "coordination_updated_at": "2026-11-29T12:56:36.667359+00:00",
   "projects": [
     {
       "name": "Harmonic oscillator",
@@ -638,7 +638,7 @@
     {
       "schema_version": "research-program/1",
       "id": "spinning-wormhole",
-      "version": 1,
+      "version": 2,
       "title": "Rotating Ellis–Bronnikov wormholes: formulate and test stability",
       "question": "Does rotation remove growing physical perturbations of the asymmetric Einstein–phantom-scalar wormhole family, or only suppress their growth?",
       "scope": "Research preparation for the four-dimensional family with η₀ = 2 and γ = −π. Fix the spin normalization and perturbation sector before proposing a theorem. Finite-time numerical observations, axisymmetric mode stability, bounded linear evolution and nonlinear stability are distinct claims.",
@@ -694,6 +694,7 @@
             "List existence/non-vacuity obligations, scope changes and reviewer questions; do not invent a Lean target or endorse stability."
           ],
           "reviewer": "Nikchik-coder",
+          "research_brief": null,
           "status": "ready",
           "issue": 27,
           "owner": null,
@@ -703,18 +704,31 @@
         {
           "id": "instability-obstructions",
           "title": "Audit possible instabilities and competing explanations",
-          "kind": "investigation",
+          "kind": "deep-research",
           "difficulty": "advanced",
           "depends_on": [],
           "milestone": "Produce a source-by-source obstruction audit with an explicit applicability table.",
-          "deliverable": "A literature and assumptions audit covering complex growing modes, slow growth, nonaxisymmetric sectors and ergoregion arguments.",
+          "deliverable": "A source-linked research report with search/method history, findings classified by evidence type, an applicability and gap audit, synthesis, and a justified next-step recommendation.",
           "acceptance_criteria": [
             "Pin source versions and distinguish results from conjectures and numerical observations.",
             "Check applicability to γ = −π in four dimensions; do not infer a result from another family.",
             "Explain which observations cannot exclude each proposed instability.",
-            "Preserve negative findings and identify concrete next calculations or proof obligations."
+            "Preserve negative findings and identify concrete next calculations or proof obligations.",
+            "Document search scope, dates, methods, source exclusions and inaccessible material so another contributor can follow the investigation.",
+            "Tie each finding to versioned sources and state its applicability and limitations; use primary sources for technical claims when available and identify unverified secondary leads.",
+            "Compare competing explanations and give a justified next step, stop decision or bounded follow-up question. A well-supported obstruction or inconclusive result can be accepted; source count and report length are not completion criteria."
           ],
           "reviewer": "Nikchik-coder",
+          "research_brief": {
+            "question": "Which published instability mechanisms or analytical obstructions must be resolved before proposing a high-spin stability theorem for this four-dimensional asymmetric family?",
+            "decision_to_inform": "Recommend whether to pursue a scoped analytical stability criterion, investigate a candidate instability, or resolve a missing foundational question before decomposing a proof.",
+            "search_scope": [
+              "Trace the cited numerical and perturbation papers to primary results and relevant follow-up work; record source versions and the search date.",
+              "Assess slow and complex growing modes, nonaxisymmetric sectors, ergoregion arguments, approximation validity and background-existence obligations.",
+              "Check dimension, family, spin convention, gauge, boundary conditions and perturbation coupling before applying any source; separate scalar-wave statements from coupled Einstein–phantom perturbations."
+            ],
+            "stopping_rule": "Complete one bounded evidence and applicability audit of the stated mechanisms. Deliver a documented coverage/gap table and a justified next-step recommendation, including unresolved or inaccessible evidence. Do not promise exhaustive literature coverage or a stability proof; propose a separate milestone for additional branches."
+          },
           "status": "ready",
           "issue": 28,
           "owner": null,
@@ -741,6 +755,7 @@
             "Identify the first reduction suitable for a future exact Lean target. No proposed edge is marked checked."
           ],
           "reviewer": "Nikchik-coder",
+          "research_brief": null,
           "status": "blocked",
           "issue": 29,
           "owner": null,
@@ -840,8 +855,8 @@
     },
     "schema_version": "public-activity/1",
     "repository": "Nikchik-coder/open-theoretical-physics-",
-    "revision": "7ae507374609b95d9818e29ea214354db330c518",
-    "updated_at": "2026-11-29T12:43:51.628231+00:00",
+    "revision": "35e309e550ceefa20b29402581cd48dc6d2e1156",
+    "updated_at": "2026-11-29T12:56:36.667359+00:00",
     "tasks": [
       {
         "key": "entropy-graphs:cut-nonnegative",
