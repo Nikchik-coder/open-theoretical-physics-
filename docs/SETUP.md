@@ -82,7 +82,7 @@ git clone --single-branch https://github.com/Nikchik-coder/open-theoretical-phys
 cd open-theoretical-physics-
 bash tools/bootstrap.sh
 uv run third available
-uv run third --project research/projects/entropy-graphs.json brief cut-complement
+uv run third --project research/projects/constant-acceleration.json brief initial-conditions
 ```
 
 This clones the trusted upstream for setup and inspection. For submitting a proof,

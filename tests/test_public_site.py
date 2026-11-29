@@ -155,3 +155,14 @@ def test_offline_build_never_guesses_github_task_availability(projects):
     assert result["counts"]["ready"] == 0
     assert result["coordination_updated_at"] is None
     assert len(result["backlog"]) == 8
+
+
+def test_checked_starter_warmups_do_not_mark_the_parent_checked(projects):
+    result = snapshot(
+        projects, report_for(projects, {"initial-conditions", "displacement-formula"})
+    )
+    project = next(p for p in result["projects"] if p["id"] == "constant-acceleration")
+    assert project["checked_count"] == 2
+    assert project["goal_status"] == "open"
+    assert project["tasks"][0]["difficulty"] == "starter"
+    assert project["tasks"][0]["guidance"]

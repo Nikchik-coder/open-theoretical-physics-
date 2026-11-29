@@ -47,6 +47,15 @@ const projectURL = (id, task = "") =>
     `#/project/${id}${task ? `?task=${encodeURIComponent(task)}` : ""}`;
 const joinInstruction = () =>
     `Read https://raw.githubusercontent.com/${data.repository}/main/join.txt and follow it.`;
+const taskInstruction = (task) =>
+    `${joinInstruction()} Request Issue #${task.issue} specifically. If it is unavailable, report that and stop. Do not choose another task without my approval.`;
+const difficultyOrder = { starter: 0, standard: 1, advanced: 2 };
+const difficultyLabel = (task) =>
+    task.difficulty === "starter"
+        ? "Starter"
+        : task.difficulty === "advanced"
+          ? "Advanced"
+          : "Standard";
 const dateLabel = (value) =>
     new Intl.DateTimeFormat("en", {
         month: "short",
@@ -85,6 +94,8 @@ function badge(status, label = "") {
     return `<span class="badge ${type}">${status === "lean-checked" ? icon("check") : ""}${escape(label || statusNames[status] || status)}</span>`;
 }
 function projectArt(id) {
+    if (id === "constant-acceleration")
+        return '<svg viewBox="0 0 90 90" aria-hidden="true"><path d="M8 76h74M14 82V8" stroke-dasharray="2 3"/><path class="accent" d="M15 72Q49 72 76 15"/><circle class="accent" cx="47" cy="52" r="4" fill="var(--bg)"/></svg>';
     if (id === "harmonic-oscillator")
         return '<svg viewBox="0 0 90 90" aria-hidden="true"><path d="M4 45h82M45 8v74" stroke-dasharray="2 3"/><path class="accent" d="M5 45C12 45 13 19 23 19s10 52 22 52 12-52 23-52 10 26 17 26"/></svg>';
     return '<svg viewBox="0 0 90 90" aria-hidden="true"><path d="m15 20 30 25 30-25M15 70l30-25 30 25M15 20v50m60-50v50"/><g class="accent" fill="var(--bg)"><circle cx="15" cy="20" r="5"/><circle cx="75" cy="20" r="5"/><circle cx="45" cy="45" r="5"/><circle cx="15" cy="70" r="5"/><circle cx="75" cy="70" r="5"/></g></svg>';
@@ -103,11 +114,16 @@ function renderHome() {
     homeVisible = true;
     activeProject = "";
     document.title = "Open Theoretical Physics — Provable progress";
-    const ready = data.projects.flatMap((p) =>
-        p.tasks
-            .filter((t) => t.status === "ready")
-            .map((t) => ({ ...t, project: p })),
-    );
+    const ready = data.projects
+        .flatMap((p) =>
+            p.tasks
+                .filter((t) => t.status === "ready")
+                .map((t) => ({ ...t, project: p })),
+        )
+        .sort(
+            (a, b) =>
+                difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty],
+        );
     main.innerHTML = `
     <section class="hero container" aria-labelledby="hero-title"><div class="hero-copy">
       <div class="eyebrow">${icon("atom")}Community research, verified in Lean</div>
@@ -132,7 +148,8 @@ function renderHome() {
       <div id="project-results" class="project-list"></div>
       <div class="result-note"><span id="project-result-count" aria-live="polite"></span><span>Exact targets. Pinned assumptions.</span></div>
       <div class="ready-list" id="ready-tasks"><div class="small-heading"><h3>Ready to contribute</h3><span class="overline">${ready.length} available tasks</span></div>
-        ${ready.length ? ready.map((t) => `<a class="task-preview" href="${projectURL(t.project.id, t.id)}"><span class="mono">#${t.issue}</span><div><h4>${escape(t.title)}</h4><p>${escape(t.project.name)}</p></div>${badge("ready", "Ready")}</a>`).join("") : '<p class="subtle">No confirmed ready tasks in this snapshot. Check GitHub for the latest availability.</p>'}
+        ${ready.length ? ready.map((t) => `<a class="task-preview" href="${projectURL(t.project.id, t.id)}"><span class="mono">#${t.issue}</span><div><h4>${escape(t.title)}</h4><p>${escape(t.project.name)} · ${difficultyLabel(t)}</p></div>${badge("ready", "Ready")}</a>`).join("") : '<p class="subtle">No confirmed ready tasks in this snapshot. Check GitHub for the latest availability.</p>'}
+        <p class="graph-note">Availability is a snapshot. Confirm your claim on GitHub before starting. New here? Choose a Starter task.</p>
       </div>
     </section>
     <section class="section method-section container" id="method" aria-labelledby="method-title">
@@ -230,7 +247,7 @@ function renderProject(id, selectedId) {
     main.innerHTML = `<article class="container project-page"><div class="breadcrumbs"><a href="#problems">All problems</a><span>/</span><span>${escape(project.discipline)}</span></div>
     <header class="project-heading"><div class="overline">Known-result formalization</div><h1>${escape(project.name)}</h1><p>${escape(project.question)}</p><div class="project-status">${badge(project.goal_status === "lean-checked" ? "lean-checked" : "pending", project.goal_status === "lean-checked" ? "Parent theorem checked" : "Parent theorem open")}${badge("pending", `Expert review: ${project.expert_review}`)}<span class="mono">${project.checked_count}/${project.tasks.length} targets checked · ${project.ready_count} ready</span></div></header>
     <div class="project-intro"><div><h2>The model and its limits</h2><p>${escape(project.scope)}</p><p>${escape(project.boundary)}</p><div class="join-links"><a class="text-link" href="${source(project.mapping_path)}">Statement-to-physics mapping</a>${project.review_issue ? `<a class="text-link" href="${issueURL(project.review_issue)}">Expert review Issue</a>` : ""}</div></div><div class="formula-panel"><span class="mono">${escape(project.discipline)}</span><div class="formula">${escape(project.formula)}</div><span class="mono">Under the published assumptions</span></div></div>
-    <section class="dependency-panel" aria-labelledby="dependency-title"><div class="dependency-header"><h2 id="dependency-title">The proof, piece by piece.</h2><p>Select a target to inspect its contract.</p></div><div class="dependency-graph" id="dependency-graph"><svg aria-hidden="true"></svg><div class="dependency-leaves">${leaves.map(graphNode).join("")}</div><div class="dependency-parent">${parents.map(graphNode).join("")}</div></div><p class="graph-note">Connections show the published task dependencies. A checked reduction proves that its premises imply the parent; the parent still needs its own proof.${id === "entropy-graphs" ? " TwoEdgeCertificate is an independent construction task." : ""}</p></section>
+    <section class="dependency-panel" aria-labelledby="dependency-title"><div class="dependency-header"><h2 id="dependency-title">The proof, piece by piece.</h2><p>Select a target to inspect its contract.</p></div><div class="dependency-graph" id="dependency-graph"><svg aria-hidden="true"></svg><div class="dependency-leaves">${leaves.map(graphNode).join("")}</div><div class="dependency-parent">${parents.map(graphNode).join("")}</div></div><p class="graph-note">Connections show the published task dependencies. A checked reduction proves that its premises imply the parent; the parent still needs its own proof.${id === "entropy-graphs" ? " TwoEdgeCertificate is an independent construction task." : id === "constant-acceleration" ? " Initial conditions and displacement are independent warm-ups; the parent uses velocity squares and energy scaling." : ""}</p></section>
     <div class="task-workspace" id="tasks"><section class="task-list" aria-labelledby="tasks-title"><h2 id="tasks-title">Proof tasks</h2><div class="task-filter" role="group" aria-label="Filter proof tasks"><button class="filter-tab" data-task-filter="all" aria-pressed="${taskFilter === "all"}">All targets</button><button class="filter-tab" data-task-filter="ready" aria-pressed="${taskFilter === "ready"}">Ready</button><button class="filter-tab" data-task-filter="checked" aria-pressed="${taskFilter === "checked"}">Checked</button></div><div class="task-list-items">${
         project.tasks
             .filter(
@@ -266,9 +283,10 @@ function renderTask(project, task) {
                 : ["in-progress", "in-review"].includes(task.status)
                   ? `This task is currently assigned${task.owner ? ` to ${task.owner}` : ""}. Check its Issue for current progress.`
                   : "This snapshot cannot certify the proof or confirm that the task is available. Check the public Issue before working.";
-    return `<div class="overline">${escape(task.kind)} contract ${task.issue ? `· Issue #${task.issue}` : ""}</div><h2 id="task-detail-title">${escape(task.title)}</h2><div class="badges">${badge(task.status)}</div><p class="task-description">${escape(statusDescription)}</p>
+    return `<div class="overline">${difficultyLabel(task)} · ${escape(task.kind)} contract ${task.issue ? `· Issue #${task.issue}` : ""}</div><h2 id="task-detail-title">${escape(task.title)}</h2><div class="badges">${badge(task.status)}</div><p class="task-description">${escape(statusDescription)}</p>
     <div class="target-code"><div class="overline">Exact Lean target</div><span class="target-name">${escape(task.target)}</span><span class="proof-file">${escape(task.proof_path)}</span></div>
-    <div class="actions">${task.status === "ready" && task.issue ? `<button class="button button-primary" data-copy="uv run third claim ${task.issue}">${icon("copy")}Copy claim command</button>` : ""}${task.issue ? `<a class="button button-secondary" href="${issueURL(task.issue)}">Open task Issue</a>` : ""}${task.status === "lean-checked" ? `<a class="button button-secondary" href="${source(task.proof_path)}">Read proof</a>` : ""}</div>
+    <div class="actions">${task.status === "ready" && task.issue ? `<button class="button button-primary" data-copy="${escape(taskInstruction(task))}">${icon("copy")}Copy task for your agent</button><button class="button button-secondary" data-copy="uv run third claim ${task.issue}">Copy claim command</button>` : ""}${task.issue ? `<a class="button button-secondary" href="${issueURL(task.issue)}">Open task Issue</a>` : ""}${task.status === "lean-checked" ? `<a class="button button-secondary" href="${source(task.proof_path)}">Read proof</a>` : ""}</div>
+    ${task.guidance ? `<h3>Starting point</h3><p class="task-description">${escape(task.guidance)}</p>` : ""}
     <h3>Generate your brief</h3><div class="terminal"><div class="terminal-header"><span>From your trusted checkout</span><button class="button button-quiet" data-copy="${escape(task.brief_command)}" aria-label="Copy brief command">${icon("copy")}Copy</button></div><div class="terminal-body">${escape(task.brief_command)}</div></div>
     <h3>Dependencies</h3>${task.depends_on.length ? `<div class="task-dependencies">${task.depends_on.map((id) => `<button data-select-task="${id}" data-project="${project.id}">${escape(shortTarget(project.tasks.find((t) => t.id === id)))}</button>`).join("")}</div>` : '<p class="task-description">No prerequisite proof tasks.</p>'}
     <h3>Acceptance criteria</h3><ul>${task.acceptance_criteria.map((c) => `<li>${escape(c)}</li>`).join("")}</ul>

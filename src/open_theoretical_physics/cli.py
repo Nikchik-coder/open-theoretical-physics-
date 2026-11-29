@@ -35,6 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--approved-root", type=Path)
     check.add_argument("--head-sha", default="local")
     check.add_argument("--base-sha", default="local")
+    check.add_argument("--pr-number", type=int, default=0)
     publish = commands.add_parser("publish", help="Publish verified task contracts as Issues")
     publish.add_argument("--apply", action="store_true")
     coordinate = commands.add_parser(
@@ -79,6 +80,7 @@ def main(argv: list[str] | None = None) -> int:
                         "schema_version": "catalog-check/1",
                         "head_sha": args.head_sha,
                         "base_sha": args.base_sha,
+                        "pull_request": args.pr_number,
                         "projects": reports,
                     },
                     indent=2,

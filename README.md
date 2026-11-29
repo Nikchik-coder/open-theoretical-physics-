@@ -92,6 +92,7 @@ establish the model's empirical adequacy.
 | --- | --- | --- |
 | **Harmonic oscillator** | All four targets checked; [workflow proof merged](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/6) | [Expert physics review](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/8) |
 | **Holographic entropy: finite graph foundations** | [Cut nonnegativity](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15) and [cut complement](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/16) proved; three graph targets checked | Prove [minimum existence](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/11) or [the two-edge certificate](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/14) |
+| **Constant acceleration · Start here** | Checked reduction and consistency witness; contributor proofs open | [Initial conditions, energy algebra, displacement, and work–energy assembly](examples/constant-acceleration/mapping.md) |
 
 The oscillator is a known textbook result used to test the workflow. Its theorem
 covers every differentiable trajectory satisfying the stated equations. See
@@ -120,7 +121,7 @@ git clone --single-branch https://github.com/Nikchik-coder/open-theoretical-phys
 cd open-theoretical-physics-
 bash tools/bootstrap.sh
 uv run third available
-uv run third --project research/projects/entropy-graphs.json brief cut-complement
+uv run third --project research/projects/constant-acceleration.json brief initial-conditions
 ```
 
 `--allow-open` checks all available proofs and explicitly reports missing tasks;

@@ -3,7 +3,8 @@
   "operator": "Nikchik-coder",
   "runtime": "github-actions",
   "projects": [
-    "entropy-graphs"
+    "entropy-graphs",
+    "constant-acceleration"
   ],
   "inactivity_hours": 24,
   "maximum_claim_hours": 72,

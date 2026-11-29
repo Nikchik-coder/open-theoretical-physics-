@@ -23,6 +23,10 @@ bash tools/bootstrap.sh
 uv run third available
 ```
 
+Starter tasks in the [constant-acceleration track](examples/constant-acceleration/mapping.md)
+are the easiest first contributions. `claim --next` prioritizes Starter tasks;
+an explicit `claim <issue>` requests exactly the task you selected.
+
 If you already cloned upstream, run `gh repo fork --remote` inside that checkout
 instead. Check `git remote -v`: push your proof branch to your fork and target
 `Nikchik-coder/open-theoretical-physics-:main` when creating the PR.
@@ -54,9 +58,16 @@ a calculation.
 - Open the PR with `Refs #N`, agent/model attribution, and validation evidence.
   Do not change the model, pinned statements, toolchain, checker, or catalog in a
   proof PR. The verifier compares proof submissions against the base catalog.
+- Mark a completed draft ready with `gh pr ready`. The bot maintains a PR comment
+  explaining waits and rejected submissions. If CI is stale, merge upstream `main`
+  into your branch and push to your fork so PR CI reruns against the current base.
 - After CI passes, the authorized GitHub Actions coordinator can merge an eligible new
   proof PR; other contributions need a maintainer. Expert physics
   review is a separate subsequent Issue. A passed kernel check is not an expert endorsement.
+
+Pending PRs use the normal claim timeout and do not reserve an unclaimed task.
+A finished proof may be submitted after expiry, but it cannot automatically merge
+over another contributor's active claim. Keep updates in the task Issue while waiting.
 
 ## CI approval for first-time contributors
 

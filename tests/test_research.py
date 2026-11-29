@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from open_theoretical_physics.adapters.json_repository import JsonProjectRepository
 from open_theoretical_physics.adapters.lean import LeanVerifier, audit_axioms, strip_comments
 from open_theoretical_physics.application import task_brief, verify_project
+from open_theoretical_physics.catalog import load_catalog
 from open_theoretical_physics.domain import Project
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,3 +102,17 @@ def test_real_catalog_is_readable():
         JsonProjectRepository().load(str(ROOT / "research/project.json")).classification
         == "known-result"
     )
+
+
+def test_starter_warmups_do_not_replace_the_work_energy_obligations():
+    project = load_catalog(ROOT)["constant-acceleration"]
+    tasks = {task.id: task for task in project.tasks}
+    assert tasks["initial-conditions"].difficulty == "starter"
+    assert tasks["initial-conditions"].guidance
+    assert tasks["work-energy-reduction"].depends_on == ()
+    assert set(tasks["work-energy"].depends_on) == {
+        "velocity-square",
+        "energy-scaling",
+        "work-energy-reduction",
+    }
+    assert not {"initial-conditions", "displacement-formula"} & set(tasks["work-energy"].depends_on)

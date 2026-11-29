@@ -28,6 +28,8 @@ class Task(Record):
     id: Identifier
     title: Text
     kind: Literal["proof", "reduction", "assembly"]
+    difficulty: Literal["starter", "standard", "advanced"] = "standard"
+    guidance: Text | None = None
     target: LeanName
     proof_module: LeanName
     proof_declaration: LeanName

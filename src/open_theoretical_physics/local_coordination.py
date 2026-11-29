@@ -163,20 +163,36 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
             print(f"CONTINUE: #{args.issue}, owner {state.owner}", flush=True)
             time.sleep(config.poll_seconds)
         return
+    tasks = {
+        f"{project.id}:{task.id}": task
+        for project in load_catalog(args.root).values()
+        for task in project.tasks
+    }
     ready = []
     for key, issue in issues.items():
         _, state = read_state(key, github.comments(issue["number"]), config)
-        if state.status == "ready" and issue["state"] == "open" and not state.owner:
-            ready.append(issue)
-            if args.command == "available":
-                print(f"#{issue['number']} {key}: {issue['title']} {issue['html_url']}")
+        if (
+            key in tasks
+            and state.status == "ready"
+            and issue["state"] == "open"
+            and not state.owner
+        ):
+            ready.append((key, issue))
+    difficulty_order = {"starter": 0, "standard": 1, "advanced": 2}
+    ready.sort(key=lambda item: (difficulty_order[tasks[item[0]].difficulty], item[1]["number"]))
+    if args.command == "available":
+        for key, issue in ready:
+            print(
+                f"#{issue['number']} [{tasks[key].difficulty}] {key}: "
+                f"{issue['title']} {issue['html_url']}"
+            )
     if args.command == "available" and not ready:
         print("No ready tasks. Claims may be pending or the coordinator may be offline.")
     if args.command == "claim":
         if args.next:
             if not ready:
                 raise ValueError("no ready tasks")
-            issue = min(ready, key=lambda i: i["number"])["number"]
+            issue = ready[0][1]["number"]
         elif args.issue is not None and any(i["number"] == args.issue for i in issues.values()):
             issue = args.issue
         else:

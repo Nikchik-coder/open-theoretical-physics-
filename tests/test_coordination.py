@@ -1,4 +1,5 @@
 import copy
+from argparse import Namespace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,7 +18,7 @@ from open_theoretical_physics.coordination import (
     submission_tasks,
 )
 from open_theoretical_physics.coordinator import Coordinator
-from open_theoretical_physics.local_coordination import laptop_lock
+from open_theoretical_physics.local_coordination import laptop_lock, participant
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 11, 29, 9, tzinfo=UTC)
@@ -59,9 +60,10 @@ class FakeGitHub:
         return copy.deepcopy(self.issue_list)
 
     def comments(self, issue):
-        return copy.deepcopy(self.notes[issue])
+        return copy.deepcopy(self.notes.get(issue, []))
 
     def comment(self, issue, body, comment_id=None):
+        self.notes.setdefault(issue, [])
         if comment_id is None:
             note = comment(1000 + len(self.notes[issue]), "owner", body)
             self.notes[issue].append(note)
@@ -217,6 +219,18 @@ def test_per_account_claim_limit_across_tasks():
     assert read_state("entropy-graphs:cut-complement", gh.notes[21], CONFIG)[1].owner is None
 
 
+def test_next_claim_prefers_a_starter_even_when_its_issue_is_newer():
+    gh = FakeGitHub()
+    gh.issue_list[0]["body"] = "<!-- otp-task:entropy-graphs:minimum-exists -->"
+    starter = copy.deepcopy(gh.issue_list[0])
+    starter.update(number=100, body="<!-- otp-task:constant-acceleration:initial-conditions -->")
+    gh.issue_list.append(starter)
+    gh.notes[100] = []
+    participant(Namespace(root=ROOT, command="claim", next=True, issue=None), gh, CONFIG)
+    assert gh.notes[100][0]["body"] == "/claim"
+    assert gh.notes[20] == []
+
+
 @pytest.mark.parametrize("mutation", ["protected", "modified", "wrong-author", "wrong-issue"])
 def test_automatic_submission_rejects_unrelated_changes(mutation):
     gh = FakeGitHub()
@@ -281,22 +295,80 @@ def test_proof_cannot_auto_close_unrelated_research_goals(late):
     assert not any(e[0] == "merge" for e in gh.events)
 
 
-def test_pending_proof_prevents_new_claims():
+def test_unclaimed_pr_does_not_reserve_a_task_or_override_another_owner():
     gh = FakeGitHub()
     proof(gh)
     gh.notes[20] = [comment(1, "bob", "/claim")]
-    run(gh)
-    assert state(gh).status == "in-review" and state(gh).owner is None
+    actions = run(gh, merge=True)
+    assert state(gh).status == "in-progress" and state(gh).owner == "bob"
+    assert any("assigned to @bob" in action for action in actions)
+    assert not any(event[0] == "merge" for event in gh.events)
 
 
-def test_release_during_pending_proof_keeps_new_claims_paused():
+def test_release_during_pending_proof_allows_another_contributor_to_claim():
     gh = FakeGitHub()
     gh.notes[20] = [comment(1, "alice", "/claim")]
     run(gh)
     proof(gh)
     gh.notes[20].extend([comment(2, "alice", "/release done"), comment(3, "bob", "/claim")])
     run(gh)
-    assert state(gh).status == "in-review" and state(gh).owner is None
+    assert state(gh).status == "in-progress" and state(gh).owner == "bob"
+
+
+def test_invalid_source_cannot_freeze_an_unclaimed_task_for_days():
+    gh = FakeGitHub()
+    proof(gh)
+    gh.source = lambda sha, path: "theorem unfinished : True := by sorry"
+    run(gh)
+    assert state(gh).status == "ready"
+    gh.notes[20].append(comment(1, "bob", "/claim", hours=96))
+    run(gh, now=NOW + timedelta(days=4))
+    assert state(gh).owner == "bob" and state(gh).status == "in-progress"
+
+
+def test_pending_owner_pr_uses_normal_expiry_instead_of_an_indefinite_review_hold():
+    gh = FakeGitHub()
+    gh.notes[20] = [comment(1, "alice", "/claim")]
+    run(gh)
+    proof(gh)
+    gh.proof_run = lambda pull: None
+    run(gh)
+    assert state(gh).status == "in-review" and state(gh).owner == "alice"
+    run(gh, now=NOW + timedelta(hours=25))
+    assert state(gh).status == "ready" and state(gh).owner is None
+
+
+def test_finished_proof_can_still_merge_after_its_claim_expires():
+    gh = FakeGitHub()
+    gh.notes[20] = [comment(1, "alice", "/claim")]
+    run(gh)
+    proof(gh)
+    run(gh, now=NOW + timedelta(hours=25), merge=True)
+    assert ("merge", 30, "head") in gh.events
+
+
+def test_rejected_proof_gets_one_updated_pr_feedback_comment():
+    gh = FakeGitHub()
+    proof(gh)
+    gh.source = lambda sha, path: "theorem unfinished : True := by sorry"
+    run(gh)
+    run(gh)
+    assert len(gh.notes[30]) == 1
+    assert "forbidden Lean construct sorry" in gh.notes[30][0]["body"]
+    assert state(gh).status == "ready"
+
+
+def test_draft_and_stale_ci_feedback_explain_the_contributors_next_step():
+    gh = FakeGitHub()
+    proof(gh)
+    gh.pull_list[0]["draft"] = True
+    run(gh)
+    assert "gh pr ready" in gh.notes[30][0]["body"]
+    gh.pull_list[0]["draft"] = False
+    gh.report["base_sha"] = "old"
+    run(gh)
+    assert len(gh.notes[30]) == 1
+    assert "Update your proof branch" in gh.notes[30][0]["body"]
 
 
 def test_existing_trusted_proof_cannot_be_replaced(tmp_path):

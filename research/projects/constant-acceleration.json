@@ -1,0 +1,182 @@
+{
+  "schema_version": "lean-project/1",
+  "id": "constant-acceleration",
+  "title": "Constant acceleration: a starter work–energy proof",
+  "question": "For the prescribed one-dimensional constant-acceleration trajectory, does the signed work of F = m*a equal the change in kinetic energy between any two real times?",
+  "classification": "known-result",
+  "goal_task": "work-energy",
+  "assumptions": [
+    {
+      "id": "positive-constant-mass",
+      "description": "A constant positive real mass in consistent units.",
+      "lean_location": "OpenTheoreticalPhysics.ConstantAcceleration.Parameters"
+    },
+    {
+      "id": "prescribed-trajectory",
+      "description": "Position is x0 + v0*t + a*t^2/2 and velocity is v0 + a*t for all real times; x0, v0 and a are constant. These trajectories are prescribed, not derived from differential equations.",
+      "lean_location": "OpenTheoreticalPhysics.ConstantAcceleration.position"
+    },
+    {
+      "id": "defined-force-and-energy",
+      "description": "The constant force is defined as mass times acceleration; kinetic energy is mass times squared velocity divided by two.",
+      "lean_location": "OpenTheoreticalPhysics.ConstantAcceleration.kineticEnergy"
+    }
+  ],
+  "pinned_files": [
+    {
+      "path": "lean/OpenTheoreticalPhysics/Models/ConstantAcceleration.lean",
+      "sha256": "94e89886bfac3bae7346515e6cdaf874d090890cf26af0c045b088e4fd6e71da"
+    },
+    {
+      "path": "lean/OpenTheoreticalPhysics/Statements/ConstantAcceleration.lean",
+      "sha256": "d022670d3f7fd624d32f2e9ac77ce2468840bfb4ff4f270f6f112dcf3582d675"
+    },
+    {
+      "path": "lean/lean-toolchain",
+      "sha256": "42779d67b81608af8a12aa4328d2ab47ca201925b3b2bd68369587b5340bb434"
+    },
+    {
+      "path": "lean/lakefile.toml",
+      "sha256": "caa3c7e610132e07e2d0840d93f37445988367f60103016fa48dc8c4898f2acc"
+    },
+    {
+      "path": "lean/lake-manifest.json",
+      "sha256": "093d5254c7a4c9138716c2dbf459df6c904b17aa8802bc76e2d53ed8ba464388"
+    }
+  ],
+  "witness_module": "OpenTheoreticalPhysics.Proofs.ConstantAcceleration.Witness",
+  "tasks": [
+    {
+      "id": "initial-conditions",
+      "title": "Check the initial position and velocity",
+      "kind": "proof",
+      "difficulty": "starter",
+      "guidance": "Unfold position and velocity, then simplify at t = 0. This is the recommended first contribution.",
+      "target": "OpenTheoreticalPhysics.ConstantAcceleration.InitialConditions",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.ConstantAcceleration.InitialConditions",
+      "proof_declaration": "OpenTheoreticalPhysics.ConstantAcceleration.initial_conditions",
+      "depends_on": [],
+      "assumptions": [
+        "positive-constant-mass",
+        "prescribed-trajectory",
+        "defined-force-and-energy"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target with all published quantifiers and hypotheses unchanged.",
+        "Pass the exact-target guard and transitive axiom audit; no unfinished proofs or custom axioms.",
+        "Submit the designated new proof module and an attempt record matching the Issue and your GitHub login."
+      ]
+    },
+    {
+      "id": "energy-scaling",
+      "title": "Factor a kinetic-energy difference",
+      "kind": "proof",
+      "difficulty": "starter",
+      "guidance": "Unfold kineticEnergy. This is an identity over real numbers; ring normalization is sufficient.",
+      "target": "OpenTheoreticalPhysics.ConstantAcceleration.EnergyScaling",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.ConstantAcceleration.EnergyScaling",
+      "proof_declaration": "OpenTheoreticalPhysics.ConstantAcceleration.energy_scaling",
+      "depends_on": [],
+      "assumptions": [
+        "positive-constant-mass",
+        "prescribed-trajectory",
+        "defined-force-and-energy"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target with all published quantifiers and hypotheses unchanged.",
+        "Pass the exact-target guard and transitive axiom audit; no unfinished proofs or custom axioms.",
+        "Submit the designated new proof module and an attempt record matching the Issue and your GitHub login."
+      ]
+    },
+    {
+      "id": "displacement-formula",
+      "title": "Check displacement over a time interval",
+      "kind": "proof",
+      "difficulty": "starter",
+      "guidance": "Unfold position and velocity. Normalize the resulting polynomial identity; no calculus is needed.",
+      "target": "OpenTheoreticalPhysics.ConstantAcceleration.DisplacementFormula",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.ConstantAcceleration.DisplacementFormula",
+      "proof_declaration": "OpenTheoreticalPhysics.ConstantAcceleration.displacement_formula",
+      "depends_on": [],
+      "assumptions": [
+        "positive-constant-mass",
+        "prescribed-trajectory",
+        "defined-force-and-energy"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target with all published quantifiers and hypotheses unchanged.",
+        "Pass the exact-target guard and transitive axiom audit; no unfinished proofs or custom axioms.",
+        "Submit the designated new proof module and an attempt record matching the Issue and your GitHub login."
+      ]
+    },
+    {
+      "id": "velocity-square",
+      "title": "Relate squared velocities to displacement",
+      "kind": "proof",
+      "difficulty": "standard",
+      "guidance": "Unfold position and velocity and compare the two polynomials. Keep acceleration arbitrary, including zero; do not divide by it.",
+      "target": "OpenTheoreticalPhysics.ConstantAcceleration.VelocitySquare",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.ConstantAcceleration.VelocitySquare",
+      "proof_declaration": "OpenTheoreticalPhysics.ConstantAcceleration.velocity_square",
+      "depends_on": [],
+      "assumptions": [
+        "positive-constant-mass",
+        "prescribed-trajectory",
+        "defined-force-and-energy"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target with all published quantifiers and hypotheses unchanged.",
+        "Pass the exact-target guard and transitive axiom audit; no unfinished proofs or custom axioms.",
+        "Submit the designated new proof module and an attempt record matching the Issue and your GitHub login."
+      ]
+    },
+    {
+      "id": "work-energy-reduction",
+      "title": "Check the reduction to constant-force work and energy",
+      "kind": "reduction",
+      "difficulty": "standard",
+      "guidance": "The foundation includes this checked implication. Its premise proofs remain separate tasks.",
+      "target": "OpenTheoreticalPhysics.ConstantAcceleration.WorkEnergyReduction",
+      "proof_module": "OpenTheoreticalPhysics.Reductions.ConstantAcceleration",
+      "proof_declaration": "OpenTheoreticalPhysics.ConstantAcceleration.work_energy_of_steps",
+      "depends_on": [],
+      "assumptions": [
+        "positive-constant-mass",
+        "prescribed-trajectory",
+        "defined-force-and-energy"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target with all published quantifiers and hypotheses unchanged.",
+        "Pass the exact-target guard and transitive axiom audit; no unfinished proofs or custom axioms.",
+        "Submit the designated new proof module and an attempt record matching the Issue and your GitHub login."
+      ]
+    },
+    {
+      "id": "work-energy",
+      "title": "Assemble the constant-force work–energy theorem",
+      "kind": "assembly",
+      "difficulty": "starter",
+      "guidance": "After dependencies are accepted, import their proof modules and apply work_energy_of_steps to the two checked premises.",
+      "target": "OpenTheoreticalPhysics.ConstantAcceleration.WorkEnergy",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.ConstantAcceleration.WorkEnergy",
+      "proof_declaration": "OpenTheoreticalPhysics.ConstantAcceleration.work_energy",
+      "depends_on": [
+        "velocity-square",
+        "energy-scaling",
+        "work-energy-reduction"
+      ],
+      "assumptions": [
+        "positive-constant-mass",
+        "prescribed-trajectory",
+        "defined-force-and-energy"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target with all published quantifiers and hypotheses unchanged.",
+        "Pass the exact-target guard and transitive axiom audit; no unfinished proofs or custom axioms.",
+        "Submit the designated new proof module and an attempt record matching the Issue and your GitHub login."
+      ]
+    }
+  ],
+  "expert_review": "pending",
+  "expert_review_reference": null
+}

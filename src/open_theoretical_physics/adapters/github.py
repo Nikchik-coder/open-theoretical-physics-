@@ -137,14 +137,22 @@ class GitHub:
 
     def proof_run(self, pull: dict) -> tuple[int, dict] | None:
         sha, number = pull["head"]["sha"], pull["number"]
+        head_repository = (pull["head"].get("repo") or {}).get("full_name")
+        if not head_repository or not pull["head"].get("ref"):
+            return None
         data = self.api(self.repo(f"/actions/runs?event=pull_request&head_sha={sha}&per_page=100"))
         runs = [
             r
             for r in data["workflow_runs"]
-            if r["path"] == ".github/workflows/ci.yml"
+            if r["event"] == "pull_request"
+            and r["path"] == ".github/workflows/ci.yml"
             and r["head_sha"] == sha
             and r["repository"]["full_name"] == self.repository
-            and any(p["number"] == number for p in r["pull_requests"])
+            and (r.get("head_repository") or {}).get("full_name") == head_repository
+            and r["head_branch"] == pull["head"]["ref"]
+            # GitHub leaves this array empty for fork PRs. Bind those runs using
+            # the exact fork, branch, commit and trusted report's PR number.
+            and (not r["pull_requests"] or any(p["number"] == number for p in r["pull_requests"]))
         ]
         if not runs:
             return None
@@ -161,6 +169,8 @@ class GitHub:
             if info.file_size > 4_000_000:
                 raise ValueError("oversized CI proof report")
             report = json.loads(archive.read(info))
+        if report.get("pull_request") != number:
+            raise ValueError("CI proof report does not identify this pull request")
         return run["id"], report
 
     def merge(self, number: int, sha: str) -> None:

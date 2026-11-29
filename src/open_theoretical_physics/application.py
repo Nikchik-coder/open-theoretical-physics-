@@ -22,6 +22,7 @@ def task_brief(project: Project, task_id: str) -> str:
         f"Question: {project.question}",
         f"Task: {task.id} — {task.title}",
         f"Kind: {task.kind}",
+        f"Difficulty: {task.difficulty}",
         f"Exact Lean target: {task.target}",
         f"Proof declaration: {task.proof_declaration}",
         f"Module: {task.proof_module}",
@@ -36,6 +37,8 @@ def task_brief(project: Project, task_id: str) -> str:
     )
     lines.extend(["", "Acceptance criteria:"])
     lines.extend(f"- {item}" for item in task.acceptance_criteria)
+    if task.guidance:
+        lines.extend(["", f"Starting point: {task.guidance}"])
     lines.extend(
         [
             "",

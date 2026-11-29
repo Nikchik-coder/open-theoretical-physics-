@@ -73,6 +73,29 @@
           "title": "Kind",
           "type": "string"
         },
+        "difficulty": {
+          "default": "standard",
+          "enum": [
+            "starter",
+            "standard",
+            "advanced"
+          ],
+          "title": "Difficulty",
+          "type": "string"
+        },
+        "guidance": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Guidance"
+        },
         "target": {
           "minLength": 1,
           "pattern": "^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$",

@@ -1,5 +1,7 @@
 {
-  "proof_prs": [6],
+  "proof_prs": [
+    6
+  ],
   "projects": {
     "harmonic-oscillator": {
       "name": "Harmonic oscillator",
@@ -29,6 +31,19 @@
       "manifest": "research/projects/entropy-graphs.json",
       "statements_path": "lean/OpenTheoreticalPhysics/Statements/EntropyGraph.lean",
       "mapping_path": "examples/entropy-graphs/mapping.md",
+      "review_issue": null,
+      "task_issues": {}
+    },
+    "constant-acceleration": {
+      "name": "Constant acceleration",
+      "discipline": "Classical mechanics",
+      "summary": "Start with short algebra proofs and assemble the constant-force work–energy theorem.",
+      "formula": "ΔK = F · Δx",
+      "scope": "One-dimensional polynomial trajectories with constant real acceleration and positive constant mass. Force and kinetic energy are explicitly defined; no differential equation or empirical claim is inferred.",
+      "boundary": "A known-result onboarding exercise. Initial conditions and interval displacement are independent warm-ups. The parent theorem uses the squared-velocity identity and energy scaling through a checked reduction.",
+      "manifest": "research/projects/constant-acceleration.json",
+      "statements_path": "lean/OpenTheoreticalPhysics/Statements/ConstantAcceleration.lean",
+      "mapping_path": "examples/constant-acceleration/mapping.md",
       "review_issue": null,
       "task_issues": {}
     }

@@ -78,10 +78,11 @@ jobs:
         env:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number || 0 }}
         run: >-
           uv run --project trusted third --root "$GITHUB_WORKSPACE/candidate" check
           --catalog --allow-open --approved-root "$GITHUB_WORKSPACE/trusted"
-          --head-sha "$HEAD_SHA" --base-sha "$BASE_SHA"
+          --head-sha "$HEAD_SHA" --base-sha "$BASE_SHA" --pr-number "$PR_NUMBER"
           > lean-check.json
       - name: Show formal result
         run: cat lean-check.json

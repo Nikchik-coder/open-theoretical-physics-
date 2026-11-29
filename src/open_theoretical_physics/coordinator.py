@@ -52,7 +52,7 @@ def task_issues(issues: list[dict], operator: str) -> dict[str, dict]:
 def issue_body(project: Project, task_id: str, project_path: str) -> str:
     return (
         f"<!-- otp-task:{project.id}:{task_id} -->\n"
-        + f"Known-result / library foundation for QG-001. Catalog: `{project_path}`.\n\n"
+        + f"Classification: {project.classification}. Catalog: `{project_path}`.\n\n"
         + "```text\n"
         + task_brief(project, task_id)
         + "\n```\n\n"
@@ -64,8 +64,9 @@ def issue_body(project: Project, task_id: str, project_path: str) -> str:
         + "`attempts/<issue>-<your-login>-<n>/result.md`; write `Refs #<issue>` in the PR. "
         + "The coordinator accepts new proof files only; changes to targets, tooling, "
         + "or accepted proofs need a maintainer. See `join.txt`.\n\n"
-        + "These finite graph results do not settle the six-region holographic cone. "
-        + "Expert physics review follows formal verification."
+        + "Acceptance concerns only the exact target under its published assumptions. "
+        + "Expert physics review follows formal verification; a known-result exercise "
+        + "does not establish a new physical discovery."
     )
 
 
@@ -84,7 +85,7 @@ class Coordinator:
     def cycle(self, now: datetime, *, apply: bool = False, merge: bool = False) -> list[str]:
         issues = task_issues(self.gh.issues(), self.config.operator)
         pulls = self.gh.pulls()
-        pending = set()
+        pending: dict[str, set[str]] = {}
         for pull in pulls:
             if pull.get("draft") or pull["base"]["ref"] != "main":
                 continue
@@ -95,10 +96,14 @@ class Coordinator:
                     {key: issue["number"] for key, issue in issues.items()},
                     pull["user"]["login"],
                 )
+                validate_proof_sources(
+                    self.gh.files(pull["number"]),
+                    lambda path, sha=pull["head"]["sha"]: self.gh.source(sha, path),
+                )
                 for project_id, task_id in tasks:
                     key = f"{project_id}:{task_id}"
-                    if re.search(rf"\bRefs\s+#{issues[key]['number']}\b", pull["body"] or "", re.I):
-                        pending.add(key)
+                    validate_reference(pull["body"] or "", issues[key]["number"])
+                    pending.setdefault(key, set()).add(pull["user"]["login"])
             except ValueError:
                 pass
         snapshots = {}
@@ -166,9 +171,9 @@ class Coordinator:
                             }
                         )
                         message = "Previous claim expired. Partial work remains in the Issue/PR."
-                    if not blocked and key in pending:
+                    if not blocked and state.owner and state.owner in pending.get(key, set()):
                         state = state.model_copy(update={"status": "in-review"})
-                        message = "Proof PR pending; new claims are paused until it is resolved."
+                        message = "Owner's proof PR pending; the normal claim expiry still applies."
                 for comment in sorted(comments, key=lambda c: (c["created_at"], c["id"])):
                     cmd = command(comment["body"])
                     if not cmd or comment["id"] in state.handled:
@@ -208,11 +213,7 @@ class Coordinator:
                             update={
                                 "owner": None,
                                 "claimed_at": None,
-                                "status": "blocked"
-                                if blocked
-                                else "in-review"
-                                if key in pending
-                                else "ready",
+                                "status": "blocked" if blocked else "ready",
                             }
                         )
                         message = f"@{actor} released this task: {reason or 'unspecified'}"
@@ -244,12 +245,40 @@ class Coordinator:
                     self.gh.project_status(issue, state.status, state.owner)
         for pull in pulls:
             try:
-                actions.extend(
-                    self._proof(pull, issues, snapshots, completed, apply=apply, merge=merge)
+                result = self._proof(pull, issues, snapshots, completed, apply=apply, merge=merge)
+                actions.extend(result)
+                message = "\n".join(result) or (
+                    "Draft PR: finish local verification, then mark ready for review "
+                    "with `gh pr ready`. Drafts are not automatically merged."
                 )
             except ValueError as error:
-                actions.append(f"PR #{pull['number']}: held — {error}")
+                message = f"PR #{pull['number']}: held — {error}"
+                actions.append(message)
+            if apply:
+                self._feedback(pull["number"], message)
         return actions or ["No pending commands or eligible proof PRs."]
+
+    def _feedback(self, number: int, message: str) -> None:
+        marker = "<!-- otp-pr-feedback -->\n"
+        if "waiting for successful canonical CI" in message:
+            message += (
+                "\n\nOpen this PR's Checks tab. Fix failed checks; if GitHub shows "
+                "Awaiting approval, ask a maintainer to approve the workflow run."
+            )
+        elif "stale" in message or "main advanced" in message:
+            message += (
+                "\n\nUpdate your proof branch with upstream main and push it to your fork "
+                "so PR CI verifies the current base and head."
+            )
+        body = marker + message + "\n\nLean acceptance and expert physics review are separate."
+        previous = [
+            c
+            for c in self.gh.comments(number)
+            if c["user"]["login"] == self.config.writer and c["body"].startswith(marker)
+        ]
+        latest = max(previous, key=lambda c: c["id"], default=None)
+        if latest is None or latest["body"] != body:
+            self.gh.comment(number, body, latest["id"] if latest else None)
 
     def _proof(self, pull, issues, snapshots, completed, *, apply, merge) -> list[str]:
         if pull.get("draft") or pull["base"]["ref"] != "main":
@@ -264,6 +293,9 @@ class Coordinator:
         if key in completed:
             raise ValueError("task is already accepted; preserve this PR as an alternative attempt")
         task = next(t for t in project.tasks if t.id == task_id)
+        owner = snapshots[key][3].owner
+        if owner and owner != pull["user"]["login"]:
+            raise ValueError(f"task is assigned to @{owner}; wait for release or claim expiry")
         if any(f"{project_id}:{dep}" not in completed for dep in task.depends_on):
             raise ValueError("task dependencies are not accepted")
         if (self.root / proof_path(task.proof_module)).exists():

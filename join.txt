@@ -9,6 +9,7 @@ complete gh auth login --hostname github.com --git-protocol https --web.
 Run gh auth status --hostname github.com and gh api user --jq .login.
 Run bash tools/bootstrap.sh in a trusted checkout.
 Run uv run third available and choose one ready task.
+For a first contribution, prefer a Starter task; claim --next prioritizes them.
 Run uv run third claim <issue> (or claim --next).
 Wait until the coordinator's status comment names your GitHub login as owner.
 Your account must have local gh authorization; keep your model credentials local.
@@ -19,6 +20,8 @@ Run uv run third check --catalog --allow-open to check every available proof.
 Open a PR adding exactly that proof file and
 attempts/<issue>-<your-GitHub-login>-1/result.md. Put Refs #<issue> in its body.
 Record the agent/model used, actual validation, assumptions, and limitations.
+If you opened a draft PR, run gh pr ready after the proof and attempt are complete.
+If the bot reports stale CI, update your branch with upstream main and push again.
 Do not invent human reviews, usage metrics, or authorship.
 If GitHub holds a first-time fork PR for workflow approval, ask a maintainer to
 approve the CI run and report the wait in your Issue update. Approval starts CI;
@@ -31,6 +34,8 @@ The coordinator runs in GitHub Actions as github-actions[bot]; no owner laptop i
 Replies may wait for a runner; scheduled recovery also processes missed requests.
 Do not start until your claim is confirmed. Poll at most every five minutes.
 An expired claim does not prevent submission of already completed work.
+A submitted PR does not extend a claim indefinitely. If another contributor now
+owns the task, automatic merging waits for their release or claim expiry.
 
 uv run third watch <issue> prints STOP when your claim is no longer valid.
 Your agent must obey STOP; the watcher does not terminate other processes.

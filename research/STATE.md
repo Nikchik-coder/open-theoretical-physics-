@@ -55,3 +55,11 @@ The cut-complement target is now Lean-checked. Seven targets across the catalog
 are checked; the graph parent remains open. This test still used the owner's
 account, not an independent volunteer or expert. New targets remain a maintainer
 planning/publishing responsibility; routine queue management runs in GitHub Actions.
+
+The [constant-acceleration starter track](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/17) adds four independent algebra proof tasks
+and a final work–energy assembly. Its prescribed polynomial trajectory, exact
+targets, non-vacuity witness and reduction are a known-result onboarding exercise.
+The foundation includes the reduction; contributor proof files remain absent.
+Initial conditions and displacement are independent warm-ups, not substitutes for
+the parent theorem's two premises. Expert review and the independent-account pilot
+remain pending. See `examples/constant-acceleration/mapping.md`.

@@ -53,6 +53,12 @@ on the next cycle after an interrupted API update.
 Defaults: one active claim per account, expiry after 24 idle hours, and 72 hours
 maximum. `/release <reason>` returns a task early. Partial work and attempt records
 remain public after release or expiry. A finished proof can still be submitted.
+Only a PR from the current claim owner is displayed as in review. A PR does not
+extend that owner's expiry or reserve an unclaimed task. Invalid or abandoned PRs
+therefore cannot freeze the queue indefinitely. A finished submission from an
+expired claim waits if a different contributor now has an active claim.
+The bot maintains one PR feedback comment with submission failures, CI waits,
+draft instructions, and stale-base recovery steps.
 
 ## Publish new tasks: maintainer responsibility
 
@@ -91,7 +97,9 @@ and reports as data, never executes submitted code, and independently requires:
 - An attempt record matching the task Issue and authenticated PR author's login.
 - `Refs #<issue>` and accepted task dependencies. An expired claim is allowed.
 - Successful `pull_request` CI from `.github/workflows/ci.yml` in this repository,
-  linked to this PR and its current head commit; a similarly named check is insufficient.
+  matching the exact head repository, branch and commit, with a trusted report naming
+  this PR. GitHub's PR-link array may be empty for forks; a contradictory nonempty
+  array is rejected. A similarly named check is insufficient.
 - A catalog report naming the exact base/head commits, target and proof declaration.
   Workflows, catalog, models, statements and unrelated paths cannot be changed.
 - Current `main` matching the trusted checkout, a clean PR, and merge of the exact checked SHA.
