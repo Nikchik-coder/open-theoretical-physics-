@@ -1,12 +1,12 @@
 {
   "counts_24h": {
     "claim_requests": 3,
-    "proof_prs_merged": 3
+    "proof_prs_merged": 4
   },
   "schema_version": "public-activity/1",
   "repository": "Nikchik-coder/open-theoretical-physics-",
   "revision": "25422256c7755dae5249319fd5bf86dfcc482386",
-  "updated_at": "2026-11-29T09:28:16.066063+00:00",
+  "updated_at": "2026-11-29T09:31:42.526176+00:00",
   "tasks": [
     {
       "key": "entropy-graphs:cut-nonnegative",
@@ -93,11 +93,11 @@
       "id": "initial-conditions",
       "title": "Check the initial position and velocity",
       "issue": 18,
-      "status": "in-review",
-      "owner": "IlyaCheh1",
-      "claimed_at": "2026-11-29T09:01:24Z",
-      "last_activity_at": "2026-11-29T09:10:37Z",
-      "accepted_pr": null
+      "status": "accepted",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": 24
     },
     {
       "key": "constant-acceleration:energy-scaling",
@@ -166,6 +166,14 @@
     }
   ],
   "events": [
+    {
+      "id": "pr-24",
+      "kind": "proof-merged",
+      "at": "2026-11-29T09:31:34Z",
+      "actor": "IlyaCheh1",
+      "title": "Prove constant-acceleration initial conditions",
+      "pr": 24
+    },
     {
       "id": "comment-7253587190",
       "task": "constant-acceleration:initial-conditions",
