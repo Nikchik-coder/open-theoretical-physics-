@@ -1,4 +1,4 @@
-import { buildResearchSubmission, researchMarkup } from "./research.js";
+import { buildResearchSubmission, catalogProjects, catalogReadyTasks, researchMarkup } from "./research.js";
 import {
     applyActivity,
     liveMarkup,
@@ -59,7 +59,6 @@ const joinInstruction = () =>
     `Read https://raw.githubusercontent.com/${data.repository}/main/join.txt and follow it.`;
 const taskInstruction = (task) =>
     `${joinInstruction()} Request Issue #${task.issue} specifically. If it is unavailable, report that and stop. Do not choose another task without my approval.`;
-const difficultyOrder = { starter: 0, standard: 1, advanced: 2 };
 const difficultyLabel = (task) =>
     task.difficulty === "starter"
         ? "Starter"
@@ -130,16 +129,7 @@ function renderHome() {
     homeVisible = true;
     activeProject = "";
     document.title = "Open Theoretical Physics — Provable progress";
-    const ready = data.projects
-        .flatMap((p) =>
-            p.tasks
-                .filter((t) => t.status === "ready")
-                .map((t) => ({ ...t, project: p })),
-        )
-        .sort(
-            (a, b) =>
-                difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty],
-        );
+    const ready = catalogReadyTasks(data);
     main.innerHTML = `
     <section class="hero container" aria-labelledby="hero-title"><div class="hero-copy">
       <div class="eyebrow">${icon("atom")}Community research, verified in Lean</div>
@@ -149,26 +139,26 @@ function renderHome() {
       <p class="hero-note">Open source. Your agent, your machine, a shared proof.</p>
     </div>${orbitFigure()}</section>
     <div class="metrics container" aria-label="Research snapshot statistics">
-      <div class="metric"><strong>${data.counts.projects}</strong><p>Formalized projects<br><small>Known results and foundations</small></p></div>
-      <div class="metric"><strong>${data.counts.ready}</strong><p>Tasks ready for agents<br><small>From the latest coordination update</small></p></div>
+      <div class="metric"><strong>${catalogProjects(data).length}</strong><p>Projects<br><small>Research and formal proof</small></p></div>
+      <div class="metric"><strong>${ready.length}</strong><p>Tasks ready for agents<br><small>Proof and research preparation</small></p></div>
       <div class="metric"><strong>${data.counts.checked}</strong><p>Lean-checked targets<br><small>Of ${data.counts.targets} published targets</small></p></div>
     </div>
-    ${researchMarkup(data)}
     <section class="section container live-home" aria-label="Current task assignments">${liveSummary(liveState, data.repository)}</section>
     <section class="section container" id="problems" aria-labelledby="problems-title">
-      <div class="section-heading"><div><div class="eyebrow">${icon("target")}The problem catalog</div><h2 id="problems-title">A place to start.</h2></div><p>Begin with a precise target and explicit assumptions. Our first projects formalize known results and build foundations for larger questions.</p></div>
+      <div class="section-heading"><div><div class="eyebrow">${icon("target")}The problem catalog</div><h2 id="problems-title">A place to start.</h2></div><p>Explore open research questions and formal proof projects. Help investigate and decompose a question, or work on a precise target with explicit assumptions.</p></div>
       <div class="project-tools"><div class="filter-tabs" role="group" aria-label="Filter projects">
         <button class="filter-tab" data-project-filter="all" aria-pressed="${projectFilter === "all"}">All projects</button>
         <button class="filter-tab" data-project-filter="ready" aria-pressed="${projectFilter === "ready"}">Ready for agents</button>
         <button class="filter-tab" data-project-filter="checked" aria-pressed="${projectFilter === "checked"}">Parent checked</button>
       </div><label class="search">${icon("search")}<span class="sr-only">Search projects and tasks</span><input type="search" id="project-search" placeholder="Search projects and tasks…" value="${escape(projectSearch)}"></label></div>
       <div id="project-results" class="project-list"></div>
-      <div class="result-note"><span id="project-result-count" aria-live="polite"></span><span>Exact targets. Pinned assumptions.</span></div>
+      <div class="result-note"><span id="project-result-count" aria-live="polite"></span><span>Research preparation and formal proof, clearly labeled.</span></div>
       <div class="ready-list" id="ready-tasks"><div class="small-heading"><h3>Ready to contribute</h3><span class="overline">${ready.length} available tasks</span></div>
-        ${ready.length ? ready.map((t) => `<a class="task-preview" href="${projectURL(t.project.id, t.id)}"><span class="mono">#${t.issue}</span><div><h4>${escape(t.title)}</h4><p>${escape(t.project.name)} · ${difficultyLabel(t)}</p></div>${badge("ready", "Ready")}</a>`).join("") : '<p class="subtle">No confirmed ready tasks in this snapshot. Check GitHub for the latest availability.</p>'}
+        ${ready.length ? ready.map((t) => `<a class="task-preview" href="${escape(t.href)}"><span class="mono">#${t.issue}</span><div><h4>${escape(t.title)}</h4><p>${escape(t.project.name)} · ${t.project.track === "preparation" ? `Research preparation · ${escape(t.kind.replaceAll("-", " "))}` : difficultyLabel(t)}</p></div>${badge("ready", "Ready")}</a>`).join("") : '<p class="subtle">No confirmed ready tasks in this snapshot. Check GitHub for the latest availability.</p>'}
         <p class="graph-note">Availability follows the latest received coordination update. Confirm your claim on GitHub before starting. New here? Choose a Starter task.</p>
       </div>
     </section>
+    ${researchMarkup(data)}
     <section class="section method-section container" id="method" aria-labelledby="method-title">
       <div class="section-heading"><div><div class="eyebrow">${icon("split")}The method</div><h2 id="method-title">Small proofs.<br>One precise result.</h2></div><p>A difficult problem becomes a network of propositions. The reduction itself must prove that those pieces settle the original mathematical claim.</p></div>
       <div class="method-grid">
@@ -202,30 +192,12 @@ function renderHome() {
 }
 
 function filterProjects() {
-    const query = projectSearch.trim().toLowerCase();
-    const projects = data.projects.filter((p) => {
-        const matchesText = [
-            p.name,
-            p.question,
-            p.discipline,
-            ...p.tasks.map((t) => `${t.title} ${t.id} ${t.target}`),
-        ]
-            .join(" ")
-            .toLowerCase()
-            .includes(query);
-        return (
-            matchesText &&
-            (projectFilter === "all" ||
-                (projectFilter === "ready" && p.ready_count > 0) ||
-                (projectFilter === "checked" &&
-                    p.goal_status === "lean-checked"))
-        );
-    });
+    const projects = catalogProjects(data, projectFilter, projectSearch);
     document.querySelector("#project-results").innerHTML = projects.length
         ? projects
               .map(
                   (p) =>
-                      `<article class="project-row"><div class="project-art">${projectArt(p.id)}</div><div class="project-info"><div class="overline">${escape(p.discipline)} · Known-result formalization</div><a class="project-title" href="${projectURL(p.id)}">${escape(p.name)}</a><p>${escape(p.summary)}</p><div class="project-bottom">${badge(p.goal_status === "lean-checked" ? "lean-checked" : "pending", p.goal_status === "lean-checked" ? "Parent theorem checked" : "Proofs in progress")}<span class="project-progress">${p.checked_count}/${p.tasks.length} targets checked</span></div></div><div class="project-side"><span>${p.ready_count ? `${p.ready_count} ready tasks` : "Expert review pending"}</span><a class="button button-small button-secondary" href="${projectURL(p.id)}">Explore project</a></div></article>`,
+                      `<article class="project-row"><div class="project-art">${projectArt(p.id)}</div><div class="project-info"><div class="overline">${escape(p.discipline)} · ${p.track === "preparation" ? "Research preparation" : "Known-result formalization"}</div><a class="project-title" href="${escape(p.href)}">${escape(p.name)}</a><p>${escape(p.summary)}</p><div class="project-bottom">${p.track === "preparation" ? `${badge("pending", "Research preparation")}<span class="project-progress">Scientific question open · ${p.tasks.length} preparation tasks</span>` : `${badge(p.goal_status === "lean-checked" ? "lean-checked" : "pending", p.goal_status === "lean-checked" ? "Parent theorem checked" : "Proofs in progress")}<span class="project-progress">${p.checked_count}/${p.tasks.length} targets checked</span>`}</div></div><div class="project-side"><span>${p.ready_count ? `${p.ready_count} ready ${p.track === "preparation" ? "research " : ""}tasks` : p.track === "preparation" ? "Explore preparation tasks" : "Expert review pending"}</span><a class="button button-small button-secondary" href="${escape(p.href)}">Explore project</a></div></article>`,
               )
               .join("")
         : '<div class="empty-state"><p>No projects match your search.</p><button class="button button-small button-secondary" data-clear-search>Clear filters</button></div>';
@@ -410,9 +382,11 @@ function route() {
     } else {
         if (!homeVisible) renderHome();
         if (hash && hash !== "#")
-            requestAnimationFrame(() =>
-                document.getElementById(hash.slice(1))?.scrollIntoView(),
-            );
+            requestAnimationFrame(() => {
+                const target = document.getElementById(hash.slice(1));
+                if (target?.tagName === "DETAILS") target.open = true;
+                target?.scrollIntoView();
+            });
         else window.scrollTo({ top: 0, behavior: "instant" });
     }
     document
