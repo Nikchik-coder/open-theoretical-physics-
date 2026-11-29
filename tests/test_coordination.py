@@ -1,6 +1,7 @@
 import copy
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import pytest
 
@@ -95,12 +96,15 @@ class FakeGitHub:
         self.events.append(("merge", number, sha))
 
 
-def run(github, apply=True, merge=False, now=NOW):
-    return Coordinator(github, CONFIG, PROJECTS, ROOT, "base").cycle(
-        now,
-        apply=apply,
-        merge=merge,
-    )
+def run(github, apply=True, merge=False, now=NOW, root=None):
+    # Candidate PRs can add the example proof to this checkout. The coordinator's
+    # trusted base is a distinct snapshot, so isolate it in policy tests too.
+    with TemporaryDirectory() as directory:
+        return Coordinator(github, CONFIG, PROJECTS, root or Path(directory), "base").cycle(
+            now,
+            apply=apply,
+            merge=merge,
+        )
 
 
 def state(github):
@@ -270,6 +274,26 @@ def test_pending_proof_prevents_new_claims():
     gh.notes[20] = [comment(1, "bob", "/claim")]
     run(gh)
     assert state(gh).status == "in-review" and state(gh).owner is None
+
+
+def test_release_during_pending_proof_keeps_new_claims_paused():
+    gh = FakeGitHub()
+    gh.notes[20] = [comment(1, "alice", "/claim")]
+    run(gh)
+    proof(gh)
+    gh.notes[20].extend([comment(2, "alice", "/release done"), comment(3, "bob", "/claim")])
+    run(gh)
+    assert state(gh).status == "in-review" and state(gh).owner is None
+
+
+def test_existing_trusted_proof_cannot_be_replaced(tmp_path):
+    gh = FakeGitHub()
+    proof(gh)
+    path = tmp_path / gh.changed[0]["filename"]
+    path.parent.mkdir(parents=True)
+    path.write_text("accepted proof")
+    assert any("already exists" in a for a in run(gh, root=tmp_path, merge=True))
+    assert not any(e[0] == "merge" for e in gh.events)
 
 
 def test_recover_merge_after_interrupted_status_update():
