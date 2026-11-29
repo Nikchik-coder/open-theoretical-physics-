@@ -173,7 +173,9 @@ export function liveSummary(state, repository) {
         ? "Refresh unavailable · showing last received data"
         : state.source === "live"
           ? "Live coordination feed"
-          : "Build snapshot";
+          : state.connected
+            ? "Feed connected · newer build snapshot"
+            : "Build snapshot";
     return `<div class="small-heading"><h3>Being worked on</h3><a class="text-link" href="#live">Live activity →</a></div><p class="graph-note">${note}${state.snapshot?.updated_at ? ` · Updated ${html(time(state.snapshot.updated_at))}` : ""}</p>${assignments(state.snapshot, repository)}`;
 }
 export function liveMarkup(state, data) {
@@ -186,14 +188,15 @@ export function liveMarkup(state, data) {
     const stale =
         snapshot?.updated_at &&
         Date.now() - Date.parse(snapshot.updated_at) > 75 * 60000;
-    const freshness =
-        state.source !== "live"
-            ? "Build snapshot · live feed not connected yet"
-            : state.error
-              ? "Refresh failed · showing the last successful update"
-              : stale
-                ? "Bot update is delayed · check GitHub for current state"
-                : "Connected to the GitHub coordinator";
+    const freshness = state.error
+        ? "Refresh failed · showing the last successful update"
+        : stale
+          ? "Bot update is delayed · check GitHub for current state"
+          : state.source === "live"
+            ? "Connected to the GitHub coordinator"
+            : state.connected
+              ? "Connected to the GitHub coordinator · newer build snapshot"
+              : "Build snapshot · connecting to the live feed";
     const labels = {
         "claim-requested": "requested a claim on",
         "release-requested": "requested a release of",
@@ -201,7 +204,7 @@ export function liveMarkup(state, data) {
         "proof-merged": "contributed a merged proof PR:",
     };
     return `<section class="section container live-page"><div class="section-heading"><div><div class="eyebrow"><span class="live-dot" aria-hidden="true"></span>Public coordination</div><h1>Research in motion.</h1></div><p>See who has claimed a task, which proofs are in review, and the latest public contributions.</p></div>
-    <div class="live-freshness"><p role="status">${html(freshness)}${snapshot?.updated_at ? `<br><span class="subtle">Last bot update: <time datetime="${html(snapshot.updated_at)}">${time(snapshot.updated_at)}</time></span>` : ""}</p><button class="button button-small button-secondary" data-refresh-activity ${state.loading ? "disabled" : ""}>${state.loading ? "Refreshing…" : "Refresh now"}</button></div>
+    <div class="live-freshness"><p role="status">${html(freshness)}${snapshot?.updated_at ? `<br><span class="subtle">${state.source === "live" ? "Last bot update" : "Coordination snapshot"}: <time datetime="${html(snapshot.updated_at)}">${time(snapshot.updated_at)}</time></span>` : ""}</p><button class="button button-small button-secondary" data-refresh-activity ${state.loading ? "disabled" : ""}>${state.loading ? "Refreshing…" : "Refresh now"}</button></div>
     <div class="live-metrics">${[
         [contributors, "Contributors with claims"],
         [claims.length, "Active task claims"],
@@ -252,14 +255,26 @@ export function startActivity(baseline, onUpdate) {
                 current.snapshot?.updated_at &&
                 Date.parse(snapshot.updated_at) <
                     Date.parse(current.snapshot.updated_at)
-            )
-                throw new Error("Older activity update");
-            current = {
-                snapshot,
-                source: "live",
-                error: false,
-                loading: false,
-            };
+            ) {
+                if (current.source === "live")
+                    throw new Error("Older activity update");
+                // A successful build can read GitHub after the last bot publication.
+                // Keep that newer view while confirming the feed is reachable.
+                current = {
+                    ...current,
+                    connected: true,
+                    error: false,
+                    loading: false,
+                };
+            } else {
+                current = {
+                    snapshot,
+                    source: "live",
+                    connected: true,
+                    error: false,
+                    loading: false,
+                };
+            }
         } catch {
             current = { ...current, error: true, loading: false };
         } finally {
