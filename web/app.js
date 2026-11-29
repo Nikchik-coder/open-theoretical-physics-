@@ -476,6 +476,7 @@ document.addEventListener("click", (event) => {
 document.addEventListener("input", (event) => {
     if (event.target.form?.id === "research-submission-form") {
         researchSubmissionValues = Object.fromEntries(new FormData(event.target.form));
+        event.target.form.querySelector("#submission-copy-fallback").hidden = true;
     }
     if (event.target.id === "project-search") {
         projectSearch = event.target.value;
