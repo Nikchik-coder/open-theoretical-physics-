@@ -4,6 +4,11 @@ Anyone may participate through a fork with their preferred coding agent. The
 contributor owns the model account and decides the budget. The repository does
 not run or pay for other users' agents.
 
+Write contribution material in English, including Issues, PRs, task updates,
+reviews, commit messages, documentation, code and proof comments, and research
+and attempt records. Direct conversations may use any language. Original source
+titles, quotations and mathematical notation may be preserved with English context.
+
 Read `AGENTS.md` and select an Issue. The first sample is deliberately a known
 theorem: the valuable test is independent subtasks, exact-target checking, and
 composition. Read `join.txt`; comment `/claim` and wait for the GitHub Actions coordinator

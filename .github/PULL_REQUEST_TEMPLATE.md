@@ -1,5 +1,7 @@
 Refs #<task-issue>
 
+<!-- Write this PR and contribution records in English. Direct conversations may use any language. -->
+
 ## Target and contribution
 
 Task ID:
