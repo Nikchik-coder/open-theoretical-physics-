@@ -5,8 +5,8 @@
   },
   "schema_version": "public-activity/1",
   "repository": "Nikchik-coder/open-theoretical-physics-",
-  "revision": "bbd6c0237607c367e07ed9dd2f847aec0f00f0a2",
-  "updated_at": "2026-11-29T12:41:28.344035+00:00",
+  "revision": "7ae507374609b95d9818e29ea214354db330c518",
+  "updated_at": "2026-11-29T12:42:18.777522+00:00",
   "tasks": [
     {
       "key": "entropy-graphs:cut-nonnegative",
