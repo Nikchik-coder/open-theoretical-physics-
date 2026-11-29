@@ -35,9 +35,7 @@ class PublicGitHubSnapshot:
         tasks = {}
         pulls = set(proof_prs)
         for key, issue in task_issues(self.github.issues(), self.config.operator).items():
-            comment_id, state = read_state(
-                key, self.github.comments(issue["number"]), self.config.operator
-            )
+            comment_id, state = read_state(key, self.github.comments(issue["number"]), self.config)
             if comment_id is None:
                 continue
             tasks[key] = {

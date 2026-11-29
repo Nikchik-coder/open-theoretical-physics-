@@ -1,12 +1,14 @@
-"""CLI composition for the laptop process and contributor commands."""
+"""CLI composition for Actions, local previews, publishing, and contributor commands."""
 
 import fcntl
 import json
+import os
 import subprocess
 import time
 from contextlib import contextmanager
 from pathlib import Path
 
+from open_theoretical_physics.adapters.actions import require_actions_context
 from open_theoretical_physics.adapters.github import GitHub
 from open_theoretical_physics.adapters.lean import LeanVerifier
 from open_theoretical_physics.catalog import load_catalog
@@ -103,7 +105,15 @@ def run_coordination(args) -> None:
     if args.command in {"available", "claim", "watch"}:
         participant(args, github, config)
         return
-    if github.actor() != config.operator:
+    if args.command == "publish":
+        if github.actor() != config.operator:
+            raise ValueError(f"publishing requires configured maintainer {config.operator}")
+    elif config.runtime == "github-actions":
+        if args.watch:
+            raise ValueError("Actions coordination uses one cycle per job, not --watch")
+        if args.apply:
+            require_actions_context(config, os.environ)
+    elif github.actor() != config.operator:
         raise ValueError(f"coordinator must run as configured operator {config.operator}")
     with laptop_lock(root):
         projects = load_catalog(root)
@@ -119,8 +129,16 @@ def run_coordination(args) -> None:
                 print("STOP: main advanced. Update the trusted checkout and restart.")
                 return
             coordinator = Coordinator(github, config, projects, root, base_sha)
-            for action in coordinator.cycle(utc_now(), apply=args.apply, merge=args.merge):
+            actions = coordinator.cycle(utc_now(), apply=args.apply, merge=args.merge)
+            for action in actions:
                 print(action, flush=True)
+            if config.runtime == "github-actions" and any(
+                "; merged." in action for action in actions
+            ):
+                # GITHUB_TOKEN merges do not emit ordinary push workflow runs.
+                # Refresh dependencies from current main and explicitly check it.
+                github.dispatch("ci.yml")
+                github.dispatch("coordinator.yml")
             if index + 1 < count:
                 time.sleep(config.poll_seconds)
 
@@ -135,7 +153,7 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
             key = next((k for k, v in issues.items() if v["number"] == args.issue), None)
             if key is None:
                 raise ValueError("not a managed task")
-            _, state = read_state(key, github.comments(args.issue), config.operator)
+            _, state = read_state(key, github.comments(args.issue), config)
             if issue["state"] == "closed" or state.status in {"accepted", "blocked"}:
                 print("STOP: task completed or unavailable; preserve your work in an update.")
                 return
@@ -147,7 +165,7 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
         return
     ready = []
     for key, issue in issues.items():
-        _, state = read_state(key, github.comments(issue["number"]), config.operator)
+        _, state = read_state(key, github.comments(issue["number"]), config)
         if state.status == "ready" and issue["state"] == "open" and not state.owner:
             ready.append(issue)
             if args.command == "available":

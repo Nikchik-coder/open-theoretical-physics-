@@ -1,6 +1,7 @@
 {
   "repository": "Nikchik-coder/open-theoretical-physics-",
   "operator": "Nikchik-coder",
+  "runtime": "github-actions",
   "projects": [
     "entropy-graphs"
   ],

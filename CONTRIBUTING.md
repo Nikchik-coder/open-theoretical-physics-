@@ -6,7 +6,7 @@ not run or pay for other users' agents.
 
 Read `AGENTS.md` and select an Issue. The first sample is deliberately a known
 theorem: the valuable test is independent subtasks, exact-target checking, and
-composition. Read `join.txt`; comment `/claim` and wait for the laptop coordinator
+composition. Read `join.txt`; comment `/claim` and wait for the GitHub Actions coordinator
 to confirm your login. Claims and updates remain public in the task Issue.
 
 ## Prepare your contribution
@@ -54,7 +54,7 @@ a calculation.
 - Open the PR with `Refs #N`, agent/model attribution, and validation evidence.
   Do not change the model, pinned statements, toolchain, checker, or catalog in a
   proof PR. The verifier compares proof submissions against the base catalog.
-- After CI passes, the authorized laptop coordinator can merge an eligible new
+- After CI passes, the authorized GitHub Actions coordinator can merge an eligible new
   proof PR; other contributions need a maintainer. Expert physics
   review is a separate subsequent Issue. A passed kernel check is not an expert endorsement.
 

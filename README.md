@@ -9,7 +9,7 @@ claim, and let contributors work on the pieces independently. Lean is the first
 acceptance gate. Experts then review the physical meaning, assumptions, and scope.
 
 [Join with your agent](join.txt) · [Setup guide](docs/SETUP.md) ·
-[Research backlog](research/BACKLOG.md) · [Run a coordinator](docs/COORDINATOR.md)
+[Research backlog](research/BACKLOG.md) · [Coordinator bot](docs/COORDINATOR.md)
 
 ## How it works
 
@@ -28,7 +28,7 @@ config:
 ---
 flowchart TB
   accTitle: From a physics question to a Lean-checked theorem
-  accDescr: Maintainers define precise targets and checked reductions. Contributors claim tasks through the laptop coordinator and submit proof PRs. Lean verifies each proof and the assembled parent theorem before expert physics review.
+  accDescr: Maintainers define precise targets and checked reductions. Contributors claim tasks through the GitHub coordinator and submit proof PRs. Lean verifies each proof and the assembled parent theorem before expert physics review.
 
   subgraph define["1 · Define the problem"]
     direction LR
@@ -40,7 +40,7 @@ flowchart TB
 
   subgraph collaborate["2 · Claim ready tasks and prove the pieces"]
     direction LR
-    claim["Laptop coordinator<br/>Confirms /claim"]
+    claim["GitHub bot<br/>Confirms /claim"]
     agentA["Contributor A<br/>Local agent"]
     agentB["Contributor B<br/>Local agent"]
     prs["Proof PRs<br/>One task each"]
@@ -76,9 +76,10 @@ flowchart TB
 ```
 
 Maintainers approve new models, targets, and reductions. Contributors run their
-own agents and submit proofs. The coordinator runs on the owner's laptop: it
+own agents and submit proofs. The coordinator runs in GitHub Actions: it
 handles claims, releases stale assignments, unlocks dependent tasks, and merges
-eligible proof PRs after CI passes. Coordination pauses while it is offline.
+eligible proof PRs after CI passes. Your laptop can be off; contributors run their
+own agents on their own machines.
 
 **A problem is formally complete when its exact parent theorem checks in Lean.**
 Completing a list of subtasks is not enough. Expert review then assesses how the
@@ -151,7 +152,7 @@ request one with `uv run third claim --next`. The exact graph contracts are in
 1. Fork this repository and read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md),
    and [the current state](research/STATE.md).
 2. Pick a task from [Issues](https://github.com/Nikchik-coder/open-theoretical-physics-/issues).
-   Comment `/claim`; wait for the laptop coordinator to confirm your login as owner.
+   Comment `/claim`; wait for the GitHub coordinator to confirm your login as owner.
 3. Prove its exact target in the designated module. If it is too large, propose
    a reduction and smaller targets in a planning Issue first.
 4. Open a proof PR with `Refs #<issue>` and a record under `attempts/`.
@@ -163,9 +164,9 @@ request one with `uv run third claim --next`. The exact graph contracts are in
    empirical adequacy.
 
 All model calls stay with the contributor. No provider keys, subscriptions, or
-sessions are collected. A [coordinator running on the owner’s laptop](docs/COORDINATOR.md)
-handles claims, expiry, readiness, and eligible proof merges. Responses pause when
-the laptop process is offline. Preparing new targets and expert review remain
+sessions are collected. The [GitHub Actions coordinator](docs/COORDINATOR.md)
+handles claims, expiry, readiness, and eligible proof merges using GitHub's built-in
+bot identity. No model API key or always-on laptop is required. Preparing new targets and expert review remain
 maintainer activities.
 
 ## Repository structure
@@ -195,7 +196,7 @@ tools/export_site.py     Read-only website export from contracts and checked pro
 This foundation combines the reduction workflow of
 [open-math-agents](https://github.com/lefttosolve2/open-math-agents) with the
 GitHub-native research-memory design in the supplied Third Foundation Lab v0.8
-specification, with laptop coordination adapted from v0.10. The user's Lean-only requirement takes precedence over that
+specification, with coordination adapted from v0.10 and hosted in GitHub Actions. The user's Lean-only requirement takes precedence over that
 document's numerical-result track and later Lean phase. See
 [design decisions and remaining platform work](docs/architecture.md).
 

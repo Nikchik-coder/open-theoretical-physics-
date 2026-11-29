@@ -1,4 +1,4 @@
-"""Single-laptop coordinator: GitHub comments hold recoverable state; no LLM calls."""
+"""Serialized coordinator: GitHub comments hold recoverable state; no LLM calls."""
 
 import re
 from datetime import datetime
@@ -17,6 +17,7 @@ from open_theoretical_physics.coordination import (
     validate_proof_sources,
     validate_reference,
     verified_task,
+    writable_state_comment,
 )
 from open_theoretical_physics.domain import Project
 
@@ -103,15 +104,25 @@ class Coordinator:
         snapshots = {}
         for key, issue in issues.items():
             comments = self.gh.comments(issue["number"])
-            comment_id, state = read_state(key, comments, self.config.operator)
+            comment_id, state = read_state(key, comments, self.config)
+            comment_id = writable_state_comment(comment_id, comments, self.config.writer)
             if state.accepted_pr is not None and state.status != "accepted":
                 previous_pr = self.gh.pull(state.accepted_pr)
                 if previous_pr.get("merged_at"):
+                    if (
+                        not state.accepted_head
+                        or previous_pr["head"]["sha"] != state.accepted_head
+                        or previous_pr["base"]["ref"] != "main"
+                        or previous_pr["base"]["repo"]["full_name"] != self.config.repository
+                    ):
+                        raise ValueError(
+                            "merge recovery does not match its verified commit and base"
+                        )
                     state = state.model_copy(
                         update={"status": "accepted", "owner": None, "claimed_at": None}
                     )
                     if apply:
-                        self.gh.comment(
+                        result = self.gh.comment(
                             issue["number"],
                             state_body(
                                 key,
@@ -120,6 +131,7 @@ class Coordinator:
                             ),
                             comment_id,
                         )
+                        comment_id = result["id"]
             snapshots[key] = [issue, comments, comment_id, state]
         actions = []
         completed = {
@@ -222,7 +234,7 @@ class Coordinator:
                 if state.status == "accepted":
                     completed.add(key)
                 if apply:
-                    previous = read_state(key, comments, self.config.operator)[1]
+                    previous = read_state(key, comments, self.config)[1]
                     if state != previous or comment_id is None:
                         result = self.gh.comment(
                             issue["number"], state_body(key, state, message), comment_id
@@ -279,7 +291,7 @@ class Coordinator:
         action = f"PR #{pull['number']}: eligible; task {key}, CI {run_id}, commit {sha}"
         if apply and merge:
             preparing = snapshots[key][3].model_copy(
-                update={"status": "in-review", "accepted_pr": pull["number"]}
+                update={"status": "in-review", "accepted_pr": pull["number"], "accepted_head": sha}
             )
             self.gh.comment(
                 issue["number"],
@@ -296,6 +308,7 @@ class Coordinator:
                     "owner": None,
                     "claimed_at": None,
                     "accepted_pr": pull["number"],
+                    "accepted_head": sha,
                 }
             )
             message = (

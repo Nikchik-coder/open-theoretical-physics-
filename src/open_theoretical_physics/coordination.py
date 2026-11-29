@@ -1,7 +1,8 @@
-"""Pure rules for laptop coordination. No GitHub calls or model execution."""
+"""Pure coordination rules. No GitHub calls or model execution."""
 
 import re
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 from pydantic import Field
 
@@ -14,10 +15,15 @@ class CoordinatorConfig(Record):
     repository: str = Field(pattern=r"^[\w.-]+/[\w.-]+$")
     operator: str = Field(pattern=r"^[\w-]+$")
     projects: tuple[str, ...]
+    runtime: Literal["laptop", "github-actions"] = "laptop"
     inactivity_hours: int = Field(default=24, ge=1, le=168)
     maximum_claim_hours: int = Field(default=72, ge=1, le=336)
     max_claims_per_user: int = Field(default=1, ge=1, le=5)
     poll_seconds: int = Field(default=300, ge=60)
+
+    @property
+    def writer(self) -> str:
+        return "github-actions[bot]" if self.runtime == "github-actions" else self.operator
 
 
 class TaskState(Record):
@@ -26,6 +32,7 @@ class TaskState(Record):
     claimed_at: str | None = None
     handled: tuple[int, ...] = ()
     accepted_pr: int | None = None
+    accepted_head: str | None = None
 
 
 def timestamp(value: str) -> datetime:
@@ -76,14 +83,34 @@ def state_body(key: str, state: TaskState, message: str) -> str:
     )
 
 
-def read_state(key: str, comments: list[dict], operator: str) -> tuple[int | None, TaskState]:
-    for comment in comments:
-        if comment["user"]["login"] != operator:
+def read_state(
+    key: str, comments: list[dict], config: CoordinatorConfig
+) -> tuple[int | None, TaskState]:
+    # Keep legacy maintainer records during migration. A bot record must have the
+    # canonical GitHub identity, not merely text claiming to be the coordinator.
+    for comment in sorted(comments, key=lambda c: c["id"], reverse=True):
+        user = comment["user"]
+        owner = user["login"] == config.operator
+        bot = (
+            config.runtime == "github-actions"
+            and user["login"] == "github-actions[bot]"
+            and user.get("id") == 41898282
+            and user.get("type") == "Bot"
+        )
+        if not (owner or bot):
             continue
         pattern = rf"\A<!-- otp-state:{re.escape(key)} -->\n```json\n([^\n]+)\n```"
         if match := re.search(pattern, comment["body"]):
             return comment["id"], TaskState.model_validate_json(match[1])
     return None, TaskState()
+
+
+def writable_state_comment(comment_id: int | None, comments: list[dict], writer: str) -> int | None:
+    """A migrated state is copied to a new bot comment, never patched as its owner."""
+    return next(
+        (c["id"] for c in comments if c["id"] == comment_id and c["user"]["login"] == writer),
+        None,
+    )
 
 
 def submission_tasks(

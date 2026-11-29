@@ -4,9 +4,9 @@ Project: `harmonic-oscillator`, a known textbook result used for workflow testin
 
 The authoritative task contracts and dependency graph are in `project.json`.
 Physical definitions and targets are pinned by SHA-256. `research/catalog.json`
-now also registers the entropy-graph foundation project. The owner’s laptop
-coordinator processes `/claim`, `/release`, expiry and eligible new proof merges;
-it is available only while its process is running.
+now also registers the entropy-graph foundation project. The GitHub Actions
+coordinator processes `/claim`, `/release`, expiry and eligible new proof merges
+as `github-actions[bot]`, independently of the owner's laptop.
 
 The first workflow exercise passed on 2026-11-28. The foundation was pushed first;
 the derivative, force-cancellation, and assembly proofs were then submitted through

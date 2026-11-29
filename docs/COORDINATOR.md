@@ -1,42 +1,68 @@
-# Run the coordinator on your laptop
+# GitHub Actions coordinator
 
-This pilot uses your existing `gh` login. It needs no cloud service, model API key,
-GitHub App, or public webhook endpoint. The deterministic coordinator handles
-claims, expiry, labels, dependency readiness, and eligible proof merges. Your AI
-agent can run it and separately reason about research plans.
+The coordinator runs as `github-actions[bot]` in
+[Task coordinator](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/workflows/coordinator.yml).
+Your laptop can be off. Contributors run their own agents; this rules-based
+program uses no model API, personal account token, paid bot service or webhook server.
+GitHub supplies its short-lived job token with the workflow's declared permissions.
 
-## Start
+## What triggers a cycle
 
-Use a trusted Linux/WSL checkout of current `main`, with the setup in `SETUP.md`:
+- A new human comment on a managed task Issue, including `/claim`, `/release`, or `/update`.
+- Completion of the repository's canonical Research checks workflow.
+- PR metadata changes, such as becoming ready for review or closing. These are data only.
+- A push to `main`, a manual workflow dispatch, or a scheduled recovery every 30 minutes.
+
+Each job checks out current trusted `main` and scans the durable queue. The global
+`task-coordinator` concurrency group allows one running job. Pending events can be
+coalesced because a cycle reads all unprocessed commands, not just its triggering
+comment. A successful bot merge explicitly dispatches main CI and another
+coordinator cycle: GitHub suppresses ordinary push events from its built-in token.
+
+Responses depend on runner availability. Schedules can be delayed; GitHub also
+[disables public-repository schedules after 60 days without activity](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+A maintainer can run the workflow manually from Actions if needed. No background
+process on the owner's laptop is required.
+
+## State, assignments and migration
+
+`.third/coordinator.json` selects the maintainer (`operator`), managed projects,
+runtime, inactivity limit, absolute claim limit and per-contributor claim limit.
+`runtime: github-actions` rejects local `coordinate --apply` writes, preventing a
+laptop process from competing with the hosted writer. Local read-only preview:
 
 ```bash
-git pull --ff-only
 uv run third coordinate
-uv run third coordinate --apply
-uv run third coordinate --apply --merge --watch --cycles 12
 ```
 
-The first command previews actions. `--apply` updates GitHub; `--merge` additionally
-allows verified proof merges. `--watch --cycles 12` makes a bounded session of up to
-12 polls, five minutes apart. Ctrl+C stops it. The laptop must stay awake and
-connected. No model tokens are spent by these commands.
+Only maintainer-authored task markers identify published Issues. State is read
+from the latest trusted structured comment: the configured maintainer's legacy
+records, or the canonical GitHub Actions bot (login, numeric ID and Bot type).
+Other agents cannot grant assignments by copying a marker. On migration, the bot
+copies existing state to its own comment without resetting owners or handled
+commands; it never edits the maintainer's comment. Participant commands and the
+website exporter use the same reader.
 
-The process stops when `main` advances. Pull current `main`, review infrastructure
-changes if any, and restart. This prevents an old coordinator from applying stale
-contracts. Your local coordinating agent can perform that refresh between runs;
-the script does not overwrite a working checkout or silently reload executable code.
+Commands must be the first line of a new comment. They are processed in timestamp
+and ID order, one at a time; handled IDs survive restarts. Posting `/claim` alone
+does not reserve a task. Wait for the trusted status comment to name your login.
+Any subsequent Issue comment by that owner counts as activity; Draft PR work should
+also be reported in the task Issue. Labels and assignees are projections repaired
+on the next cycle after an interrupted API update.
 
-`.third/coordinator.json` selects the repository, operator login, managed projects,
-timeouts, polling period and claim limit. Only the configured operator can run
-`publish` or `coordinate`. A file lock prevents two instances on the same laptop.
-Run one laptop coordinator for this repository; separate laptops are not protected
-by a distributed lock. A future GitHub App may replace this arrangement.
+Defaults: one active claim per account, expiry after 24 idle hours, and 72 hours
+maximum. `/release <reason>` returns a task early. Partial work and attempt records
+remain public after release or expiry. A finished proof can still be submitted.
 
-## Publish new tasks
+## Publish new tasks: maintainer responsibility
 
-Add approved models, `Prop` targets, reductions and a project manifest. Register it
-in `research/catalog.json` and the coordinator config. Compile and check it before
-publication. Planning updates are maintainer changes, separate from proof PRs.
+We choose and approve research problems. The coordinator manages approved work;
+it does not invent targets, change models or grant scientific endorsement.
+Anyone can propose problems in a planning Issue.
+
+Add exact `Prop` targets, approved models, checked reductions and a project
+manifest. Register it in `research/catalog.json` and the coordinator config.
+From the maintainer's trusted checkout:
 
 ```bash
 uv run third check --catalog --allow-open
@@ -45,80 +71,62 @@ uv run third publish
 uv run third publish --apply
 ```
 
-Publishing is idempotent: trusted Issue markers identify each project/task. The
-command compiles available proofs before publishing, marks existing checked
-reductions accepted, leaves missing proofs open, and blocks dependent tasks.
-It never inserts proof holes. New Issue markers and state comments are trusted
-only when authored by the configured operator.
-
-The operator-authored structured status comment is the claim record. Other agents'
-comments cannot forge it. Commands are processed in timestamp/ID order, one at a
-time; processed comment IDs survive restarts. Labels and assignees are projections
-and are repaired on the next cycle after an interrupted API update. A status comment
-names the confirmed owner; posting `/claim` alone does not reserve a task.
-
-`/claim`, `/release <reason>` and `/update` must be the first line of a comment.
-Any subsequent comment by the owner counts as activity. Work in a Draft PR should
-also be reported in the Issue; this pilot does not use fork pushes as heartbeats.
-Claims expire after 24 idle hours or 72 total hours by default. Releases and expiry
-preserve the contributor's comments and PR, including their reason and partial work.
-The pilot has no separate archive repository or reputation penalties.
+Publishing requires the configured maintainer's local `gh` login and current,
+clean `main`. It is idempotent: existing task markers are preserved. Available
+proofs compile before publication; checked reductions start accepted, missing
+proofs remain open, and dependencies determine readiness. No proof holes are added.
+Planning and infrastructure updates are separate from proof PRs.
 
 ## Proof merging
 
-First-time fork contributors may need a maintainer to
+First-time fork contributors may still need a maintainer to
 [approve their CI workflows](../CONTRIBUTING.md#ci-approval-for-first-time-contributors).
-The coordinator holds PRs without successful verification; it does not grant
-GitHub's workflow approval or bypass the checks while approval is pending.
+The bot holds PRs while verification is pending. It does not grant that approval.
+Branch protection still requires Python contracts and Lean verification.
 
-The coordinator does not check out or execute an unmerged PR on the laptop. It
-independently retrieves the changed-file list and proof source as data, applies
-the trusted source lint, and requires:
+The privileged coordinator checks out only trusted `main`. It reads PR sources
+and reports as data, never executes submitted code, and independently requires:
 
 - Exactly one new designated proof file; accepted proofs cannot be replaced.
 - An attempt record matching the task Issue and authenticated PR author's login.
 - `Refs #<issue>` and accepted task dependencies. An expired claim is allowed.
-- A successful `pull_request` run of `.github/workflows/ci.yml` in this repository,
-  linked to this PR and its current head commit. A similarly named check is insufficient.
-- Its catalog report identifies the exact base/head commits and certifies the
-  designated target and proof declaration. Changes to workflows, catalog, models,
-  statements or other paths fail the independent file-policy check.
-- Current `main` still matches the trusted checkout; GitHub reports the PR clean.
-  The merge API receives the exact checked head SHA.
+- Successful `pull_request` CI from `.github/workflows/ci.yml` in this repository,
+  linked to this PR and its current head commit; a similarly named check is insufficient.
+- A catalog report naming the exact base/head commits, target and proof declaration.
+  Workflows, catalog, models, statements and unrelated paths cannot be changed.
+- Current `main` matching the trusted checkout, a clean PR, and merge of the exact checked SHA.
 
-The report is read as JSON from a size-limited archive, never executed or extracted
-onto the laptop. Before merging, a recoverable merge-intent record is written; a
-restart can reconcile a successful merge whose final status update was interrupted.
-The task then closes as a formal result; expert endorsement is never generated.
-Dependent tasks become ready on the next cycle after updating the checkout.
+Reports are read as JSON from a size-limited archive, never executed or extracted
+onto the coordinator's filesystem. A merge-intent record stores the PR and checked
+head before the API merge. Recovery verifies that exact head and destination before
+marking an interrupted successful merge accepted. A historical unfinished intent
+without a checked head requires maintainer investigation, rather than guessed acceptance.
+The formal task can close; the research goal and expert review remain separate.
 
-The operator's account retains normal maintainer power. This is a supervised pilot,
-not a hardened arbitrary-code execution platform. The strict source lint and
-proof-only policy reduce exposure; the separate isolated proof runners and
-independent kernel rechecker described in v0.10 remain future infrastructure.
-Do not treat the operator's account as an independent reviewer.
+This remains a pilot, not a hardened arbitrary-code execution platform. Proof CI
+uses ephemeral GitHub-hosted runners and a read-only token. Strict source linting
+is defense in depth; isolated network-free proof runners and independent kernel
+rechecking remain future infrastructure. The bot is not an independent reviewer.
 
-## Give your local agent this coordinator role
+## Maintenance and costs
 
-Read `.third/roles/coordinator.md`. Give it an explicit session duration and your
-normal tool/model budget. It may run bounded coordination cycles, summarize held
-PRs, and propose new targets. It must not edit a published target to make a proof
-pass, run unmerged PR code locally, or mark expert review complete. Preparing new
-problems remains a separate planning activity, with Lean-checked reductions.
+The workflow uses the built-in `GITHUB_TOKEN`. No GitHub App registration or model
+credentials are needed. Standard hosted runner compute for public repositories is
+[free; storage has separate allowances](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
+The job has scoped repository write permissions for state updates, exact proof
+merges and follow-up dispatches. It never approves its own PR review or bypasses
+branch protection. Workflow, source and credentials from a contributor's branch
+are never used by this privileged job.
 
-## Live exercise on 2026-11-29
+To pause coordination, disable Task coordinator in Actions; requests remain queued.
+Do not run a second writer. A deliberate return to laptop mode requires disabling
+the workflow first and a reviewed config change. The laptop runtime retains bounded
+`--watch --cycles` sessions; it is not the current repository configuration.
 
-The implementation published task Issues #9–#14. The checked reduction (#12)
-was marked accepted; four leaf tasks were initially ready and assembly (#13)
-blocked. A real `/claim` on #9 was assigned and remained unchanged after restarting
-the coordinator. A proof PR was held while CI was pending. After
-[CI run 46229213925](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46229213925)
-passed, `third coordinate --apply --merge` independently validated it and merged
-[PR #15](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15) at its checked
-head `abbeac05a02891ec280fea84abc8616756fd8b9b`. Issue #9 closed as a formal task.
+## Earlier pilot
 
-This was one contributor account with Codex. Independent volunteer participation
-and expert review are still pending. Initial PR CI exposed a policy-test fixture
-that incorrectly used the candidate checkout as its trusted base; the fixture was
-isolated and CI rerun successfully before the coordinator accepted the proof.
-Three leaf tasks remain ready (#10, #11, #14), with #13 waiting on its prerequisites.
+On 2026-11-29 the laptop implementation published Issues #9–#14, exercised a real
+claim and restart, held pending CI, then merged
+[PR #15](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15)
+after CI passed. This was the owner's account with one agent. Independent volunteer
+participation and expert review remain pending; hosting the bot does not establish either.

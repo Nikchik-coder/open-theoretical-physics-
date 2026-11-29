@@ -108,7 +108,7 @@ def run(github, apply=True, merge=False, now=NOW, root=None):
 
 
 def state(github):
-    return read_state(KEY, github.comments(20), "owner")[1]
+    return read_state(KEY, github.comments(20), CONFIG)[1]
 
 
 def proof(github):
@@ -201,7 +201,7 @@ def test_blocked_dependencies_cannot_be_claimed():
     gh.issue_list[0]["body"] = "<!-- otp-task:entropy-graphs:boundary-symmetry -->"
     gh.notes[20] = [comment(1, "alice", "/claim")]
     run(gh)
-    actual = read_state("entropy-graphs:boundary-symmetry", gh.comments(20), "owner")[1]
+    actual = read_state("entropy-graphs:boundary-symmetry", gh.comments(20), CONFIG)[1]
     assert actual.status == "blocked" and actual.owner is None
 
 
@@ -214,7 +214,7 @@ def test_per_account_claim_limit_across_tasks():
     gh.notes[21] = [comment(2, "alice", "/claim")]
     run(gh)
     assert state(gh).owner == "alice"
-    assert read_state("entropy-graphs:cut-complement", gh.notes[21], "owner")[1].owner is None
+    assert read_state("entropy-graphs:cut-complement", gh.notes[21], CONFIG)[1].owner is None
 
 
 @pytest.mark.parametrize("mutation", ["protected", "modified", "wrong-author", "wrong-issue"])
@@ -317,12 +317,16 @@ def test_recover_merge_after_interrupted_status_update():
             "owner",
             state_body(
                 KEY,
-                TaskState(status="in-review", accepted_pr=30),
+                TaskState(status="in-review", accepted_pr=30, accepted_head="head"),
                 "merging",
             ),
         )
     ]
-    gh.pull = lambda number: {"merged_at": NOW.isoformat()}
+    gh.pull = lambda number: {
+        "merged_at": NOW.isoformat(),
+        "head": {"sha": "head"},
+        "base": {"ref": "main", "repo": {"full_name": "owner/repo"}},
+    }
     run(gh)
     assert state(gh).status == "accepted"
 

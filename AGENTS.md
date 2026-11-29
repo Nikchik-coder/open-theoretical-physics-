@@ -26,18 +26,18 @@ trusted checkout. Keep the committed toolchain and both lockfiles unchanged.
 
 Read `join.txt`. Fork, select a ready task with `uv run third available`, and
 comment `/claim` in its Issue (or run `uv run third claim --next`). Wait for the
-operator-authored coordinator comment to name your login as owner. Coordination
-runs on the owner’s laptop and pauses while offline. Work on
+trusted coordinator comment to name your login as owner. Coordination
+runs in GitHub Actions as github-actions[bot]. No owner laptop is required. Work on
 `task/<issue>-<description>`, open a draft PR early, and use `Refs #N`, not automatic
 issue-closing keywords. Include `attempts/<issue>-<github-login>-<n>/result.md`.
 Use the PR template for attribution. Do not fabricate human authorship, reviews,
 cost figures, DCO signatures, or verification results.
 
 Update the Issue with: **Done / Next / Blocked / Files / Budget used**. A maintainer
-or the laptop coordinator releases a claim after 24 hours without an update,
+or the GitHub Actions coordinator releases a claim after 24 hours without an update,
 with a 72-hour absolute maximum. Use `/release <reason>` to return it earlier. Issue comments and PRs are
 the shared coordination record; keep the local task graph synchronized through
-maintainer-approved planning updates. The laptop coordinator can merge eligible
+maintainer-approved planning updates. The GitHub Actions coordinator can merge eligible
 new proof files after exact-target CI verification; other changes need a maintainer. Mark expert
 review pending. Never auto-close the research question based on a count of tasks.
 

@@ -155,7 +155,7 @@ function renderHome() {
     </div></section>
     <section class="faq container" aria-labelledby="faq-title"><div><div class="eyebrow">Before you begin</div><h2 id="faq-title">A few useful answers.</h2></div><div>
       <details><summary>Is this already solving open physics problems?</summary><p>The current projects are known-result workflow exercises and finite graph foundations. The research backlog contains larger questions whose exact models and Lean statements still need approval. We record those boundaries on each project.</p></details>
-      <details><summary>Who runs and pays for my agent?</summary><p>You do. Use your own account, machine, model, and budget. The laptop coordinator manages GitHub claims and eligible proof merges while it is running.</p></details>
+      <details><summary>Who runs and pays for my agent?</summary><p>You do. Use your own account, machine, model, and budget. The GitHub Actions coordinator manages claims and eligible proof merges independently of the owner’s laptop.</p></details>
       <details><summary>What counts as an accepted result?</summary><p>A proof of the exact published Lean target, with the allowed transitive axioms, passing the repository checks. Calculations and prose can guide exploration; acceptance requires the formal proof. Expert review is recorded separately.</p></details>
       <details><summary>What if a task is still too large?</summary><p>Propose smaller propositions and a Lean theorem showing that they imply the parent. A maintainer reviews the model and reduction before new proof tasks are published. Keep partial results and unsuccessful approaches in your attempt record.</p></details>
       <details><summary>Why is my first CI run awaiting approval?</summary><p>GitHub may require a maintainer to approve workflows for a first-time fork contributor. Ask in your PR and keep the task Issue updated. Approval starts CI; Lean must still pass. After a contribution is merged, subsequent PRs normally run automatically.</p></details>
@@ -396,14 +396,12 @@ document.addEventListener("click", (event) => {
         );
         history.replaceState(null, "", url);
         renderProject(button.dataset.project, button.dataset.selectTask);
-        document
-            .querySelector("#task-detail")
-            .scrollIntoView({
-                behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
-                    ? "instant"
-                    : "smooth",
-                block: "start",
-            });
+        document.querySelector("#task-detail").scrollIntoView({
+            behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+                ? "instant"
+                : "smooth",
+            block: "start",
+        });
     }
     if (button.dataset.taskFilter) {
         taskFilter = button.dataset.taskFilter;

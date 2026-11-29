@@ -52,9 +52,9 @@ Proof PRs are checked using the trusted base branch's Python verifier and catalo
 CI rejects changes outside designated proof modules and attempt records. Planning
 and infrastructure changes are reviewed in Issues and landed on `main` by a
 maintainer; the proof-only PR gate will reject them. GitHub-hosted CI
-uses a read-only token and no provider credentials. The separate laptop
-coordinator may merge eligible new proofs after verifying CI provenance and the
-current base/head commit, with explicit `--apply --merge`.
+uses a read-only token and no provider credentials. The separate trusted-main
+coordinator workflow may merge eligible new proofs after verifying CI provenance
+and the current base/head commit. Its write token is never passed to proof CI.
 
 The public `main` branch requires `Python contracts` and `Lean verification` for
 ordinary contributions, with an up-to-date base. Administrators retain bypass
@@ -73,14 +73,23 @@ Working: a typed task DAG; exact Lean targets and a checked decomposition; brief
 real Lean invocation and axiom auditing; public Issue/PR templates; contributor
 attempts; and CI for proof submissions.
 
-Implemented for the laptop pilot: `coordination.py` contains policy, `coordinator.py`
-applies use cases through a small gateway protocol, `adapters/github.py` handles
-the user’s local gh authorization, and `local_coordination.py` composes the CLI.
-GitHub operator-authored comments persist claims and processed command IDs. A local
-file lock enforces one process on this laptop. Catalog CI checks every project.
-See `docs/COORDINATOR.md` for merge rules, restart behavior and limitations.
+Implemented: `coordination.py` contains policy, `coordinator.py` applies use cases
+through a small gateway protocol, and `adapters/github.py` handles local gh
+login or the Actions job token. `local_coordination.py` composes the CLI;
+`adapters/actions.py` validates its trusted workflow context. The coordinator
+workflow serializes all task updates. Local writes are rejected in hosted mode.
+Trusted maintainer/bot comments persist claims, handled command IDs and merge
+intents; migration preserves existing task Issues and assignments. Catalog CI
+checks every project. The static read-only website displays checked snapshots.
+See `docs/COORDINATOR.md` for merge rules, recovery and limitations.
 
-Maintainer-operated: approving new targets/reductions and expert review. Future
-services: a hosted coordinator with cross-host atomic leases, an AI planner, review
-assignment and a read-only site. No hosted services or independent reviewers are
-simulated.
+The bot pattern was re-inspected in `open-math-agents` at
+`e11fd159bd9139bcfd6b22987a59521c285b3569`: `backlog.yml` uses the built-in job
+token for a trusted-main merger, separate from read-only proof checking; its
+GitHub App is optional. Our implementation uses short event-driven cycles and
+one concurrency group for this smaller queue. No upstream code was copied.
+
+Maintainer-operated: approving and publishing new targets/reductions and recording
+expert review. Future work includes a research planner, reviewer assignment,
+network-isolated proof runners and independent kernel rechecking. Independent
+reviewers and community participation are not simulated.

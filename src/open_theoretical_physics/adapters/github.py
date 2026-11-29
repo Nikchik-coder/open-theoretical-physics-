@@ -1,4 +1,4 @@
-"""GitHub transport through the user's existing gh authorization; never runs PR code."""
+"""GitHub transport through gh (local login or job token); never runs PR code."""
 
 import base64
 import io
@@ -56,6 +56,11 @@ class GitHub:
 
     def head(self) -> str:
         return self.api(self.repo("/git/ref/heads/main"))["object"]["sha"]
+
+    def dispatch(self, workflow: str) -> None:
+        if workflow not in {"ci.yml", "coordinator.yml"}:
+            raise ValueError("unsupported follow-up workflow")
+        self.api(self.repo(f"/actions/workflows/{workflow}/dispatches"), "POST", {"ref": "main"})
 
     def issues(self) -> list[dict]:
         return self.pages(self.repo("/issues?state=all&labels=otp-task&per_page=100"))

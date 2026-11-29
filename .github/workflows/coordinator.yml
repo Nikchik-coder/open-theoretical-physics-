@@ -1,0 +1,53 @@
+name: Task coordinator
+
+on:
+  issue_comment:
+    types: [created]
+  # Metadata only: draft/closed/body changes can change eligibility without new CI.
+  pull_request_target:
+    branches: [main]
+    types: [ready_for_review, converted_to_draft, closed, edited, reopened]
+  workflow_run:
+    workflows: [Research checks]
+    types: [completed]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17,47 * * * *"
+  workflow_dispatch:
+
+# No model keys or account token. Only this trusted main job receives write access.
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+# Each cycle scans the durable queue, so coalescing pending events loses no commands.
+concurrency:
+  group: task-coordinator
+  cancel-in-progress: false
+
+jobs:
+  coordinate:
+    if: >-
+      github.repository == 'Nikchik-coder/open-theoretical-physics-' &&
+      (github.event_name != 'issue_comment' ||
+       (contains(github.event.issue.labels.*.name, 'otp-task') &&
+        !github.event.issue.pull_request && github.event.sender.type != 'Bot'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.9.0"
+          python-version: "3.12"
+      - run: uv sync --locked
+      - name: Process claims and eligible proof PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run third coordinate --apply --merge

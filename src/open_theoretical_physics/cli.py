@@ -37,7 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     check.add_argument("--base-sha", default="local")
     publish = commands.add_parser("publish", help="Publish verified task contracts as Issues")
     publish.add_argument("--apply", action="store_true")
-    coordinate = commands.add_parser("coordinate", help="Run the coordinator on this laptop")
+    coordinate = commands.add_parser(
+        "coordinate", help="Preview or run a trusted coordinator cycle"
+    )
     coordinate.add_argument("--apply", action="store_true", help="Apply claims and status updates")
     coordinate.add_argument("--merge", action="store_true", help="Also merge eligible proof PRs")
     coordinate.add_argument("--watch", action="store_true")

@@ -27,7 +27,8 @@ only successful checks can certify the proof. Follow CONTRIBUTING.md's CI steps.
 Comment /update followed by Done / Next / Blocked / Files / Budget used.
 Comment /release <reason> to return the task. Default: one active claim per account,
 24 hours without progress expires a claim; absolute maximum is 72 hours.
-The coordinator runs on the owner's laptop; responses pause while it is offline.
+The coordinator runs in GitHub Actions as github-actions[bot]; no owner laptop is required.
+Replies may wait for a runner; scheduled recovery also processes missed requests.
 Do not start until your claim is confirmed. Poll at most every five minutes.
 An expired claim does not prevent submission of already completed work.
 

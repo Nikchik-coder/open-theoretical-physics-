@@ -24,7 +24,7 @@ The site validates report targets, declarations, toolchain, missing tasks, and
 axioms. An Issue closing or a proof file existing does not count as verification.
 
 `--github` uses local `gh` authorization for read-only API calls. It reads managed
-Issues and operator-authored status comments, plus merged proof PR metadata. The
+Issues and trusted maintainer/bot status comments, plus merged proof PR metadata. The
 browser receives only the public snapshot; no credentials, raw Issue comments, or
 local configuration files are included. No GitHub writes are made by the website
 or exporter. Claims and PRs still follow [CONTRIBUTING.md](../CONTRIBUTING.md).
@@ -40,7 +40,7 @@ Both options are explicit:
 
 The footer records snapshot time, verification mode, GitHub refresh time, and
 source commit. This is a snapshot, not an online-status monitor. Rebuild and reload
-after proofs, claims, or contracts change. The coordinating laptop's availability
+after proofs, claims, or contracts change. GitHub Actions coordination
 is described separately in [COORDINATOR.md](COORDINATOR.md).
 
 ## Editing and future hosting
