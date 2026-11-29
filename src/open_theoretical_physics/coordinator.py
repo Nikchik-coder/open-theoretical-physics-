@@ -192,7 +192,15 @@ class Coordinator:
                             )
                     elif name == "release" and actor == state.owner:
                         state = state.model_copy(
-                            update={"owner": None, "claimed_at": None, "status": "ready"}
+                            update={
+                                "owner": None,
+                                "claimed_at": None,
+                                "status": "blocked"
+                                if blocked
+                                else "in-review"
+                                if key in pending
+                                else "ready",
+                            }
                         )
                         message = f"@{actor} released this task: {reason or 'unspecified'}"
                     elif name == "update" and actor == state.owner:
