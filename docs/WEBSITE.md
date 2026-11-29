@@ -93,6 +93,13 @@ reduced-motion preferences.
 
 ## Research preparation and delivery
 
+The homepage's All projects catalog, search and Ready for agents filter include
+formal projects and preparation programs together. Research cards link to their
+program and task details with an explicit preparation stage and open scientific
+question. Homepage project and ready-task totals combine both tracks; Lean counts
+and the Parent checked filter remain limited to formally verified targets. The
+readable static build also lists both tracks and their available tasks.
+
 The public preparation board includes sources, unresolved questions, bounded
 milestones, assigned reviewers and attributed artifact/review records. Its counts
 and statuses remain separate from formal targets. Both static HTML and JavaScript

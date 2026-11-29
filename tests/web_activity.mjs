@@ -34,7 +34,39 @@ assert.equal(pendingReview.projects[0].tasks[0].status,'unverified');
 preparation.preparation[0].tasks[0].depends_on=['unreviewed'];
 assert.equal(applyActivity(preparation,{...feed,tasks:[{...task,status:'ready'}]}).preparation[0].tasks[0].status,'blocked');
 const researchCode = await readFile(new URL('../web/research.js', import.meta.url), 'utf8');
-const {researchMarkup, buildResearchSubmission} = await import(`data:text/javascript;base64,${Buffer.from(researchCode).toString('base64')}`);
+const {researchMarkup, buildResearchSubmission, catalogProjects, catalogReadyTasks} = await import(`data:text/javascript;base64,${Buffer.from(researchCode).toString('base64')}`);
+const researchTask = {id:'formulation',title:'Define stability',kind:'formulation',status:'ready',issue:27,reviewer:'reviewer',milestone:'A precise question',deliverable:'A contract',depends_on:[],acceptance_criteria:[],brief_command:'third research brief spinning-wormhole:formulation',contributions:[]};
+const discovery = {
+    ...baseline, counts:{projects:2,ready:1,checked:1,targets:2},
+    projects:[
+        {id:'oscillator',name:'Oscillator',question:'Conservation?',discipline:'Mechanics',summary:'Energy',goal_status:'lean-checked',ready_count:0,checked_count:1,tasks:[{id:'energy',title:'Energy',status:'lean-checked'}]},
+        {id:'acceleration',name:'Acceleration',question:'Work?',discipline:'Mechanics',summary:'Work',goal_status:'open',ready_count:1,checked_count:0,tasks:[{id:'work',title:'Work identity',status:'ready',issue:9,difficulty:'starter'}]},
+    ],
+    preparation:[{id:'spinning-wormhole',title:'Rotating wormhole stability',question:'Does rotation stabilize?',scope:'Numerical evidence only',version:2,known:[],uncertainties:[],sources:[],goal_status:'lean-checked',tasks:[
+        researchTask,
+        {...researchTask,id:'audit',title:'Audit instabilities',kind:'deep-research',issue:28,deliverable:'An obstruction analysis'},
+        {...researchTask,id:'decomposition',title:'Propose a route',kind:'decomposition',status:'blocked',issue:29},
+        {...researchTask,id:'unpublished',title:'Not published',issue:null},
+    ]}],
+};
+const discoveryBefore = structuredClone(discovery);
+assert.equal(catalogProjects(discovery).length,3);
+assert.deepEqual(catalogProjects(discovery,'ready').map(p=>p.id),['acceleration','spinning-wormhole']);
+assert.deepEqual(catalogProjects(discovery,'checked').map(p=>p.id),['oscillator']);
+assert.equal(catalogProjects(discovery,'all','WORMHOLE')[0].track,'preparation');
+assert.equal(catalogProjects(discovery,'all','obstruction')[0].id,'spinning-wormhole');
+assert.equal(catalogProjects(discovery,'ready','deep-research').length,1);
+assert.equal(catalogProjects(discovery,'checked','wormhole').length,0);
+const researchCard = catalogProjects(discovery,'all','wormhole')[0];
+assert.equal(researchCard.goal_status,'open');
+assert.equal(researchCard.ready_count,2);
+const discoveryMarkup = researchMarkup(discovery);
+assert.ok(discoveryMarkup.includes(`id="${researchCard.href.slice(1)}"`));
+const discoveredTasks = catalogReadyTasks(discovery);
+assert.deepEqual(discoveredTasks.map(t=>t.issue),[9,27,28]);
+assert.equal(discoveredTasks[0].href,'#/project/acceleration?task=work');
+for(const task of discoveredTasks.filter(t=>t.project.track==='preparation')) assert.ok(discoveryMarkup.includes(`id="${task.href.slice(1)}"`));
+assert.deepEqual(discovery,discoveryBefore);
 const proposal = {title:'Rotating wormholes',question:'Can we establish stability? <script> & γ = −π',assumptions:'Numerical evidence: https://example.org/paper?v=2&x=1',decomposition_route:'I will provide a high-level decomposition',decomposition:'1. Define the question\n2. Audit evidence\n3. Propose a reduction',deep_research:'',scope:'Stability remains open.'};
 const submission = buildResearchSubmission('owner/repo',proposal);
 const submissionURL = new URL(submission.url);
