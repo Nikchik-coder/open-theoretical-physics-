@@ -15,6 +15,31 @@ const approvalLabels = {
 };
 const list = (items) => `<ul>${items.map(x => `<li>${escape(x)}</li>`).join("")}</ul>`;
 
+export function buildResearchSubmission(repository, fields) {
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) throw new Error("Invalid repository.");
+    const labels = {
+        title: "Research title", question: "Question and intended scope",
+        assumptions: "Evidence, assumptions and references", decomposition_route: "Starting route",
+        decomposition: "Task breakdown or help needed", deep_research: "Deep research needed first",
+        scope: "What remains open?",
+    };
+    const values = Object.fromEntries(Object.keys(labels).map(key => [key, String(fields[key] || "").trim()]));
+    for (const key of Object.keys(labels).filter(key => key !== "deep_research")) {
+        if (!values[key]) throw new Error(`Please complete: ${labels[key]}.`);
+    }
+    if (values.title.length > 180) throw new Error("Please keep the research title under 181 characters.");
+    if (!["I will provide a high-level decomposition", "I would like help drafting a decomposition for my approval", "Research is needed before I choose a decomposition route"].includes(values.decomposition_route)) {
+        throw new Error("Please choose one of the starting routes.");
+    }
+    const base = `https://github.com/${repository}/issues/new`;
+    const title = values.title.startsWith("[Goal]") ? values.title : `[Goal] ${values.title}`;
+    const parameters = new URLSearchParams({template: "research-goal.yml", ...values, title});
+    const prefilled = `${base}?${parameters}`;
+    const draft = Object.entries(labels).map(([key, label]) => `## ${label}\n\n${values[key] || "Not requested."}`).join("\n\n");
+    const needsCopy = prefilled.length > 7000;
+    return {url: needsCopy ? `${base}?${new URLSearchParams({title})}` : prefilled, draft, needsCopy};
+}
+
 export function researchMarkup(data) {
     const repo = `https://github.com/${data.repository}`;
     const source = (path) => `${repo}/blob/${data.revision}/${path}`;
@@ -27,7 +52,7 @@ export function researchMarkup(data) {
         <p><strong>Ask for help drafting it.</strong> Share the question, evidence, constraints and where you are stuck. Contributors propose a plan for your approval before it unlocks follow-up work. You can request changes.</p>
         <p><strong>Research needed first?</strong> Request a deep-research task before planning. A contributor investigates a bounded question, checks sources and competing explanations, and recommends what can happen next. A supported obstruction or inconclusive outcome can earn review credit.</p>
         <p class="subtle">Author agreement confirms scope. Independent review grants contribution credit, including useful negative findings. Neither establishes a proof. Unknowns and alternative approaches are welcome.</p>
-        <div class="actions"><a class="button button-primary" href="${repo}/issues/new?template=research-goal.yml">Submit a question or your plan</a><a class="text-link" href="${source("docs/RESEARCH.md")}#bring-a-research-question">Requirements and example</a></div>
+        <div class="actions"><a class="button button-primary" href="#submit-research">Submit a question or your plan</a><a class="text-link" href="${source("docs/RESEARCH.md")}#bring-a-research-question">Requirements and example</a></div>
       </div>
       ${(data.preparation || []).map((program) => `<article class="preparation-program">
         <div class="small-heading"><h3>${escape(program.title)}</h3><span class="badge pending">Scientific question open</span></div>
@@ -44,7 +69,7 @@ export function researchMarkup(data) {
           <h4>Contribution record</h4>${task.contributions.length ? task.contributions.map((r)=>`<p><a class="text-link" href="${source(r.path)}">@${escape(r.submission.author)} · attempt ${r.submission.attempt}</a> · ${escape(r.review ? r.review.decision : "awaiting review")}${r.review ? ` · <a class="text-link" href="${escape(r.review.reference)}">Review by @${escape(r.review.reviewer)}</a>` : ""}${approvalLabels[r.author_approval_status] ? `<br>${escape(approvalLabels[r.author_approval_status])}${r.author_approval ? ` · <a class="text-link" href="${escape(r.author_approval.reference)}">Author’s response</a>` : ""}` : ""}<br>${escape(r.submission.summary)}</p>`).join("") : `<p class="subtle">No submitted artifacts in this build. Alternative approaches and substantiated negative findings are welcome.</p>`}
         </div></details>`).join("")}
       </article>`).join("")}
-      <div class="actions"><a class="button button-secondary" href="${repo}/issues/new?template=research-goal.yml">Propose a research question</a><a class="text-link" href="${source("docs/RESEARCH.md")}">Preparation and review guide</a></div>
+      <div class="actions"><a class="button button-secondary" href="#submit-research">Propose a research question</a><a class="text-link" href="${source("docs/RESEARCH.md")}">Preparation and review guide</a></div>
       <p class="graph-note">Research claims: a structured progress update every 72 hours, up to 14 days per milestone. Accepted artifacts receive credit by contribution type; task counts do not measure distance to a discovery.</p>
     </section>`;
 }
