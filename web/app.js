@@ -296,7 +296,7 @@ function renderTask(project, task) {
 
 function drawDependencies(project) {
     const graph = document.querySelector("#dependency-graph");
-    if (!graph) return;
+    if (!graph || activeProject !== project.id) return;
     const svg = graph.querySelector("svg");
     if (matchMedia("(max-width: 800px)").matches) {
         svg.innerHTML = "";
