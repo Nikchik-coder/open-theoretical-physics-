@@ -1,5 +1,6 @@
 """Research use cases depend on narrow repository and verifier contracts."""
 
+from datetime import datetime, timedelta
 from typing import Protocol
 
 from open_theoretical_physics.domain import Project, checked_report_tasks
@@ -123,10 +124,87 @@ def build_site_snapshot(
         "projects": public_projects,
         "backlog": content["backlog"],
         "activity": publications.get("activity", []),
+        "live": build_activity_snapshot(
+            projects, publications, repository=repository, revision=revision
+        ),
         "counts": {
             "projects": len(public_projects),
             "checked": sum(p["checked_count"] for p in public_projects),
             "ready": sum(p["ready_count"] for p in public_projects),
             "targets": sum(len(p["tasks"]) for p in public_projects),
         },
+    }
+
+
+def build_activity_snapshot(
+    projects: dict[str, Project], publications: dict, *, repository: str, revision: str
+) -> dict:
+    """Coordination metadata only; this payload cannot certify a Lean proposition."""
+    tasks = []
+    known = {}
+    for project in projects.values():
+        for task in project.tasks:
+            key = f"{project.id}:{task.id}"
+            known[key] = task.title
+            published = publications.get("tasks", {}).get(key)
+            if not published:
+                continue
+            tasks.append(
+                {
+                    "key": key,
+                    "project": project.id,
+                    "project_title": project.title,
+                    "id": task.id,
+                    "title": task.title,
+                    **{
+                        field: published.get(field)
+                        for field in (
+                            "issue",
+                            "status",
+                            "owner",
+                            "claimed_at",
+                            "last_activity_at",
+                            "accepted_pr",
+                        )
+                    },
+                }
+            )
+    events = [
+        {**event, "title": known[event["task"]]}
+        for event in publications.get("events", [])
+        if event["task"] in known
+    ]
+    events.extend(
+        {
+            "id": f"pr-{pull['pr']}",
+            "kind": "proof-merged",
+            "at": pull["merged_at"],
+            "actor": pull["author"],
+            "title": pull["title"],
+            "pr": pull["pr"],
+        }
+        for pull in publications.get("activity", [])
+    )
+    updated_at = publications.get("updated_at")
+    recent = []
+    if updated_at:
+        now = datetime.fromisoformat(updated_at.replace("Z", "+00:00"))
+        recent = [
+            event
+            for event in events
+            if timedelta(0)
+            <= now - datetime.fromisoformat(event["at"].replace("Z", "+00:00"))
+            < timedelta(days=1)
+        ]
+    return {
+        "counts_24h": {
+            "claim_requests": sum(event["kind"] == "claim-requested" for event in recent),
+            "proof_prs_merged": sum(event["kind"] == "proof-merged" for event in recent),
+        },
+        "schema_version": "public-activity/1",
+        "repository": repository,
+        "revision": revision,
+        "updated_at": publications.get("updated_at"),
+        "tasks": tasks,
+        "events": sorted(events, key=lambda e: e["at"], reverse=True)[:50],
     }

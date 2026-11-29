@@ -10,6 +10,7 @@ STATUS = {
     "in-review": "In review",
     "unpublished": "Not published",
     "unverified": "Not verified",
+    "expired": "Claim expired; check GitHub",
 }
 
 
@@ -34,6 +35,18 @@ def render_static_catalog(snapshot: dict) -> str:
         "<ul>" + "".join(rows) + "</ul>"
         if ready
         else "<p>No ready tasks are confirmed in this snapshot. Check GitHub before starting.</p>"
+    )
+    claims = [
+        f'<li><a href="{escape(repo)}/issues/{task["issue"]}">{escape(task["title"])}</a>'
+        f" — @{escape(task['owner'])} · {escape(STATUS[task['status']])}</li>"
+        for project in snapshot["projects"]
+        for task in project["tasks"]
+        if task["owner"] and task["status"] in {"in-progress", "in-review"}
+    ]
+    current = (
+        "<ul>" + "".join(claims) + "</ul>"
+        if claims
+        else "<p>No confirmed active claims in this build.</p>"
     )
     projects = []
     for project in snapshot["projects"]:
@@ -101,6 +114,10 @@ def render_static_catalog(snapshot: dict) -> str:
         f"<p>Snapshot: {escape(snapshot['generated_at'])}. "
         "Availability can change; wait for a confirmed GitHub claim before working.</p>"
         + availability
+        + f'<div id="live"><h2>Being worked on · build snapshot</h2>{current}'
+        + f'<p><a href="https://raw.githubusercontent.com/{escape(snapshot["repository"])}'
+        + '/site-state/activity.json">Latest public coordination data</a> · '
+        + "Enable JavaScript for automatically refreshed activity.</p></div>"
         + "<h2>Projects and exact task contracts</h2>"
         + "".join(projects)
         + '</section><section class="section container" id="join">'

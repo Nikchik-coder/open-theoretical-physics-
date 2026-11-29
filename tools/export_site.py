@@ -57,7 +57,7 @@ def main() -> None:
     (output / "index.html").write_text(
         render_static_index((root / "web/index.html").read_text(), snapshot)
     )
-    for name in ("app.js", "support.js", "styles.css"):
+    for name in ("app.js", "support.js", "activity.js", "styles.css"):
         shutil.copy2(root / "web" / name, output / name)
     shutil.copytree(root / "web/assets", output / "assets", dirs_exist_ok=True)
     shutil.copy2(root / "join.txt", output / "join.txt")

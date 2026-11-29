@@ -44,14 +44,33 @@ dependencies, current snapshot statuses and joining instructions directly into
 enhances that same page with filters, task views and diagrams. The static renderer
 uses the same verified snapshot as `data.json` and does not infer availability.
 
-The footer records snapshot time, verification mode, GitHub refresh time, and
-source commit. This is a snapshot, not an online-status monitor. Rebuild and reload
-after proofs, claims, or contracts change. GitHub Actions coordination
-is described separately in [COORDINATOR.md](COORDINATOR.md).
+The footer records the verified build time and source commit. Formal proof status
+and contracts still require a checked rebuild. Coordination updates automatically:
+the trusted coordinator workflow publishes `activity.json` to an isolated
+`site-state` branch after each successful cycle. The static browser fetches this
+public file every 45 seconds while visible and on focus, without credentials,
+a server process, a model API, or a token in the frontend. GitHub delivery/CDN
+caching can add delay. Issue commands trigger the coordinator; the existing
+half-hour schedule provides recovery. No main-branch deployment runs for each claim.
+
+Open `#live` for confirmed assignments, distinct contributor accounts, projects
+with claims, recent claim requests, progress reports and merged proof PRs. Counts
+are assignments, not online agents. Requests may be declined, so the feed labels
+them as requests and derives ownership only from trusted coordinator state. Claims
+expire using the same 24-hour inactivity / 72-hour absolute limits. Raw comment
+bodies and credentials are never exported. The homepage also shows current claims.
+
+The browser retains the last successful update on network errors and displays a
+warning on the Live page; it rejects invalid, wrong-repository, or older feeds.
+A feed cannot promote a theorem or parent goal to Lean-checked. Newly merged tasks
+show “verification refresh pending” until the verified site build is refreshed;
+newly unlocked tasks stay blocked if their dependencies lack build-time evidence.
+Without JavaScript the exported catalog remains readable as a dated snapshot.
+GitHub Issues remain the coordination record. See [COORDINATOR.md](COORDINATOR.md).
 
 ## Editing and future hosting
 
-Edit `web/index.html`, `web/styles.css`, and `web/app.js`. `web/content.json`
+Edit `web/index.html`, `web/styles.css`, `web/app.js`, and `web/activity.js`. `web/content.json`
 contains short project descriptions and source mappings; mathematical contracts
 remain in `research/` and `lean/`. The exporter reads the research-program table
 from `research/BACKLOG.md` instead of maintaining a second backlog.

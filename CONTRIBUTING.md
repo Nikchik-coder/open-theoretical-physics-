@@ -112,3 +112,8 @@ For a finished project, run `uv run third --project <path> check` without
 `--allow-open`. Claim expiry does not prevent submitting finished work.
 The Lean cache download is a setup step; the proof checker never executes shell
 commands supplied through research records.
+
+Before **every push** from your task branch, run `git pull --no-rebase upstream main`,
+resolve conflicts and rerun the required checks, then push to your fork. The
+coordinator requires verification against current main, even when your proof file
+does not conflict with newer changes.

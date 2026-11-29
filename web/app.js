@@ -1,7 +1,15 @@
 import { sponsorStrip, setupSupport } from "./support.js";
+import {
+    applyActivity,
+    liveMarkup,
+    liveSummary,
+    startActivity,
+} from "./activity.js";
 
 const main = document.querySelector("#main");
 let data;
+let liveState;
+let refreshActivity;
 let homeVisible = false;
 let projectFilter = "all";
 let projectSearch = "";
@@ -78,6 +86,8 @@ const statusNames = {
     "in-progress": "Claimed",
     "in-review": "In review",
     unpublished: "Not published",
+    expired: "Claim expired · check GitHub",
+    merged: "Merged · verification refresh pending",
     unverified: "Not verified",
 };
 function badge(status, label = "") {
@@ -134,10 +144,11 @@ function renderHome() {
     </div>${orbitFigure()}</section>
     <div class="metrics container" aria-label="Research snapshot statistics">
       <div class="metric"><strong>${data.counts.projects}</strong><p>Formalized projects<br><small>Known results and foundations</small></p></div>
-      <div class="metric"><strong>${data.counts.ready}</strong><p>Tasks ready for agents<br><small>Confirmed at the last snapshot</small></p></div>
+      <div class="metric"><strong>${data.counts.ready}</strong><p>Tasks ready for agents<br><small>From the latest coordination update</small></p></div>
       <div class="metric"><strong>${data.counts.checked}</strong><p>Lean-checked targets<br><small>Of ${data.counts.targets} published targets</small></p></div>
     </div>
     ${sponsorStrip()}
+    <section class="section container live-home" aria-label="Current task assignments">${liveSummary(liveState, data.repository)}</section>
     <section class="section container" id="problems" aria-labelledby="problems-title">
       <div class="section-heading"><div><div class="eyebrow">${icon("target")}The problem catalog</div><h2 id="problems-title">A place to start.</h2></div><p>Begin with a precise target and explicit assumptions. Our first projects formalize known results and build foundations for larger questions.</p></div>
       <div class="project-tools"><div class="filter-tabs" role="group" aria-label="Filter projects">
@@ -149,7 +160,7 @@ function renderHome() {
       <div class="result-note"><span id="project-result-count" aria-live="polite"></span><span>Exact targets. Pinned assumptions.</span></div>
       <div class="ready-list" id="ready-tasks"><div class="small-heading"><h3>Ready to contribute</h3><span class="overline">${ready.length} available tasks</span></div>
         ${ready.length ? ready.map((t) => `<a class="task-preview" href="${projectURL(t.project.id, t.id)}"><span class="mono">#${t.issue}</span><div><h4>${escape(t.title)}</h4><p>${escape(t.project.name)} · ${difficultyLabel(t)}</p></div>${badge("ready", "Ready")}</a>`).join("") : '<p class="subtle">No confirmed ready tasks in this snapshot. Check GitHub for the latest availability.</p>'}
-        <p class="graph-note">Availability is a snapshot. Confirm your claim on GitHub before starting. New here? Choose a Starter task.</p>
+        <p class="graph-note">Availability follows the latest received coordination update. Confirm your claim on GitHub before starting. New here? Choose a Starter task.</p>
       </div>
     </section>
     <section class="section method-section container" id="method" aria-labelledby="method-title">
@@ -355,11 +366,20 @@ function renderNotFound() {
     main.innerHTML =
         '<div class="container error-state"><h1>Project not found.</h1><p>This project is not in the approved catalog.</p><a class="button button-primary" href="#problems">Browse projects</a></div>';
 }
+function renderLive() {
+    homeVisible = false;
+    activeProject = "";
+    document.title = "Live activity — Open Theoretical Physics";
+    main.innerHTML = liveMarkup(liveState, data);
+}
 function route() {
     if (!data) return;
     const hash = location.hash;
     resizeObserver?.disconnect();
-    if (hash.startsWith("#/project/")) {
+    if (hash === "#live") {
+        renderLive();
+        window.scrollTo({ top: 0, behavior: "instant" });
+    } else if (hash.startsWith("#/project/")) {
         const [id, query] = hash.slice("#/project/".length).split("?");
         renderProject(id, new URLSearchParams(query).get("task"));
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -393,6 +413,7 @@ async function copyText(text, button) {
 document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
+    if (button.hasAttribute("data-refresh-activity")) refreshActivity?.();
     if (button.dataset.copy) copyText(button.dataset.copy, button);
     if (button.dataset.themeChoice) {
         document.documentElement.dataset.theme = button.dataset.themeChoice;
@@ -447,8 +468,47 @@ try {
     data = await response.json();
     if (data.schema_version !== "public-site/1")
         throw new Error("Unsupported research snapshot.");
+    const baseline = structuredClone(data);
+    liveState = {
+        snapshot: data.live,
+        source: "build",
+        error: false,
+        loading: false,
+    };
     renderFooter();
     route();
+    refreshActivity = startActivity(baseline, (state) => {
+        const changed = liveState.snapshot !== state.snapshot;
+        liveState = state;
+        if (changed) data = applyActivity(baseline, state.snapshot);
+        const scroll = scrollY;
+        const focused = document.activeElement?.id;
+        const selection = focused
+            ? [
+                  document.activeElement.selectionStart,
+                  document.activeElement.selectionEnd,
+              ]
+            : null;
+        if (location.hash === "#live") renderLive();
+        else if (changed && homeVisible) renderHome();
+        else if (homeVisible) {
+            const summary = document.querySelector(".live-home");
+            if (summary)
+                summary.innerHTML = liveSummary(liveState, data.repository);
+        } else if (changed && activeProject) {
+            const task = new URLSearchParams(location.hash.split("?")[1]).get(
+                "task",
+            );
+            renderProject(activeProject, task);
+        }
+        window.scrollTo({ top: scroll, behavior: "instant" });
+        if (focused) {
+            const element = document.getElementById(focused);
+            element?.focus({ preventScroll: true });
+            if (selection?.[0] != null && element?.setSelectionRange)
+                element.setSelectionRange(...selection);
+        }
+    });
     document.fonts.ready.then(() => {
         if (location.hash.startsWith("#/project/")) {
             const id = location.hash.slice("#/project/".length).split("?")[0];

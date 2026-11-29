@@ -318,6 +318,8 @@ class Coordinator:
             raise ValueError("main advanced; update the trusted checkout and rerun")
         current = self.gh.pull(pull["number"])
         validate_reference(current.get("body") or "", issue["number"])
+        if current.get("mergeable_state") == "behind":
+            raise ValueError("stale branch: pull current main and rerun checks before pushing")
         if current["head"]["sha"] != sha or current.get("mergeable_state") != "clean":
             raise ValueError("PR changed, conflicts, or required checks are not clean")
         action = f"PR #{pull['number']}: eligible; task {key}, CI {run_id}, commit {sha}"

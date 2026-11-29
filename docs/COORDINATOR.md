@@ -161,3 +161,15 @@ legacy-state migration, competing claims, restart replay, wrong-commit merge
 recovery, trusted-workflow context and post-merge dispatch checks. Both workflows
 pass actionlint. This is an owner-account integration test; the first independent
 contribution and expert review are still pending.
+
+## Public activity feed
+
+After a successful cycle, the trusted workflow runs `tools/publish_activity.py`.
+It projects approved task contracts and trusted Issue state into public metadata,
+then publishes only `activity.json` on the isolated `site-state` branch via GitHub's
+Git data API. Updates are fast-forward only; a concurrent writer fails instead of
+being overwritten. This branch contains no executable workflow or private data.
+The existing serialized workflow and job token supply authentication; contributors
+need no new credentials. A failed feed publication does not undo durable claim or
+merge records; inspect the failed step and rerun the trusted workflow to recover.
+Website code and formally checked proof status still use the normal site deployment.

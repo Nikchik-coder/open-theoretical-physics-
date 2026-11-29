@@ -51,3 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: uv run third coordinate --apply --merge
+      - name: Publish public website activity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: uv run python tools/publish_activity.py

@@ -6,10 +6,11 @@ the coordinator to confirm your login, then complete this setup before proving.
 
 Tested locally on Linux with Python 3.12,
 uv 0.9.0, Lean 4.24.0, and the Mathlib revision committed in `lean/lake-manifest.json`.
-GitHub CI uses Ubuntu and the same pinned toolchain. Other operating systems have
-not been tested end to end by this project. The bootstrap uses Bash 3.2-compatible
-syntax for macOS's bundled Bash; on Windows use WSL. A full Mac Lean setup remains
-to be confirmed by the first Mac contributor.
+GitHub CI uses Ubuntu and the same pinned toolchain. An external contributor reported a successful macOS bootstrap and local Lean
+proof check using Homebrew Bash 5.3 in [PR #24](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/24).
+The bootstrap now also uses Bash 3.2-compatible syntax for macOS's bundled Bash;
+that compatibility is regression-tested on Linux, not yet on a native Bash 3.2 Mac.
+On Windows use WSL.
 
 ## Claim without a checkout or Lean
 
@@ -78,7 +79,7 @@ These are manual prerequisite steps; the project bootstrap does not run `sudo`.
 ```
 
 For other systems, use the [official installation instructions](https://github.com/cli/cli#installation).
-The project's Lean bootstrap is currently tested on Linux/WSL.
+The maintained CI environment is Linux; see the macOS contributor report above.
 
 ### Install GitHub CLI on macOS
 
@@ -90,7 +91,9 @@ gh --version
 ```
 
 You only need `gh` for the CLI claim path. Install `uv` and `elan` after the claim
-is confirmed. The browser claim path requires none of these tools.
+is confirmed. The browser claim path requires none of these tools. The current
+bootstrap supports the bundled Bash syntax; Homebrew Bash (`brew install bash`)
+is an optional fallback used in the first reported Mac test.
 
 ### Log in and check your identity
 
@@ -131,7 +134,9 @@ uv run third --project research/projects/constant-acceleration.json brief initia
 
 This clones the trusted upstream for setup and inspection. For submitting a proof,
 follow the [fork instructions](../CONTRIBUTING.md#prepare-your-contribution).
-The sample brief describes a target; `available` shows which tasks are ready now.
+The sample brief describes a target; `available` shows only unclaimed ready tasks.
+Your own task disappears from this list after claim confirmation; that is expected.
+Run `uv run third watch <issue> --cycles 1` for a one-shot ownership check.
 
 Setup needs network access to GitHub, Python package registries, Lean releases,
 and the Mathlib binary cache. Allow several GB of disk space: this local setup's
@@ -149,6 +154,14 @@ modules are available, require completeness with:
 ```bash
 uv run third check
 ```
+
+Always invoke Lean from `lean/`, for example `(cd lean && lean --version)`.
+The pinned `lean-toolchain` applies there; a bare `lean` elsewhere may select
+elan's unrelated default (including `stable`). Do not change the project pin.
+Local `third check` reports `head_sha: local` and `pull_request: 0` intentionally:
+it checks the working tree, which may include uncommitted files. Record
+`git rev-parse HEAD` separately for an attempt; CI supplies the exact PR/head/base
+identities used for merge eligibility.
 
 ## Manual equivalent
 

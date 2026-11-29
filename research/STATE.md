@@ -78,3 +78,19 @@ The first external claim subsequently reached GitHub at 2026-11-29 09:01:24 UTC
 and the trusted hosted bot confirmed ownership and assigned that login. External
 claiming has now been demonstrated. A completed independent proof PR, native Mac
 Lean setup and expert physics review are still separate, unverified milestones.
+
+
+The external pilot reached [PR #24](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/24)
+from `IlyaCheh1`, containing only the designated initial-conditions proof and its
+attempt record. After maintainer workflow approval, both Python contracts and
+[canonical Lean CI](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46246015310)
+passed on 2026-11-29. The contributor reported a successful native Mac setup using
+Homebrew Bash 5.3 and pinned Lean 4.24.0. This does not validate bundled Bash 3.2
+end to end. Current-base merge checks and expert physics review remain independent
+gates; passing the starter target does not prove the work–energy parent theorem.
+
+Public coordination now has a separate read-only activity feed, published by the
+trusted GitHub Actions workflow to `site-state/activity.json`. The website's Live
+page follows confirmed claims, review status, progress requests and merged proof
+PRs without an owner laptop. Formal verification status still requires a checked
+site build. Active claims do not assert online presence.

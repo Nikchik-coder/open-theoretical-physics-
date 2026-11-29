@@ -46,6 +46,11 @@ maintainer-approved planning updates. The GitHub Actions coordinator can merge e
 new proof files after exact-target CI verification; other changes need a maintainer. Mark expert
 review pending. Never auto-close the research question based on a count of tasks.
 
+Before every push, pull the latest upstream `main`. On a contributor task branch,
+run `git pull --no-rebase upstream main`; on the maintainer's `main`, run
+`git pull --ff-only`. Resolve conflicts, then rerun the required verification
+before pushing. Never push a proof based on an outdated main deliberately.
+
 ## Engineering
 
 Use SOLID boundaries: contracts and dependency rules in `domain.py`; use cases in
