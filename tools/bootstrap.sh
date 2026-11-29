@@ -11,7 +11,7 @@ for command in git uv lake; do
 done
 
 uv sync --locked
-mapfile -t mathlib < <(uv run python - <<'PY'
+mathlib_metadata=$(uv run python - <<'PY'
 import json
 from pathlib import Path
 manifest = json.loads(Path('lean/lake-manifest.json').read_text())
@@ -20,15 +20,21 @@ print(package['url'])
 print(package['rev'])
 PY
 )
+mathlib_url=${mathlib_metadata%%$'\n'*}
+mathlib_rev=${mathlib_metadata#*$'\n'}
+if [[ -z "$mathlib_url" || -z "$mathlib_rev" || "$mathlib_rev" == "$mathlib_metadata" || "$mathlib_rev" == *$'\n'* ]]; then
+  echo "Invalid Mathlib metadata in the committed lockfile." >&2
+  exit 1
+fi
 package_dir=lean/.lake/packages/mathlib
 if [[ ! -d "$package_dir" ]]; then
   mkdir -p "$package_dir"
   git -C "$package_dir" init --quiet
-  git -C "$package_dir" remote add origin "${mathlib[0]}"
-  git -C "$package_dir" fetch --depth 1 origin "${mathlib[1]}"
+  git -C "$package_dir" remote add origin "$mathlib_url"
+  git -C "$package_dir" fetch --depth 1 origin "$mathlib_rev"
   git -C "$package_dir" checkout --quiet --detach FETCH_HEAD
 fi
-if [[ "$(git -C "$package_dir" rev-parse HEAD)" != "${mathlib[1]}" ]]; then
+if [[ "$(git -C "$package_dir" rev-parse HEAD)" != "$mathlib_rev" ]]; then
   echo "Mathlib checkout differs from the lockfile. See docs/SETUP.md; no files reset." >&2
   exit 1
 fi

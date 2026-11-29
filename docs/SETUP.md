@@ -1,12 +1,41 @@
 # Reproducible setup for contributors and agents
 
-Run setup before taking a proof task. Tested locally on Linux with Python 3.12,
+Claim a task before installing the large Lean environment. You can comment
+`/claim` in its GitHub Issue from a browser with no local installation. Wait for
+the coordinator to confirm your login, then complete this setup before proving.
+
+Tested locally on Linux with Python 3.12,
 uv 0.9.0, Lean 4.24.0, and the Mathlib revision committed in `lean/lake-manifest.json`.
 GitHub CI uses Ubuntu and the same pinned toolchain. Other operating systems have
-not been tested by this project; the bootstrap script requires Bash with `mapfile`
-(Bash 4+; on Windows use WSL).
+not been tested end to end by this project. The bootstrap uses Bash 3.2-compatible
+syntax for macOS's bundled Bash; on Windows use WSL. A full Mac Lean setup remains
+to be confirmed by the first Mac contributor.
+
+## Claim without a checkout or Lean
+
+Open a ready task Issue on GitHub, sign in to the account that will contribute,
+and comment `/claim`. Wait for `github-actions[bot]` to name that account as owner.
+No fork, `uv`, Python, or Lean is needed for this step.
+
+An agent's connected GitHub app may read the repository but lack permission to
+post comments. An error such as `Resource not accessible by integration` means
+the claim was not posted; waiting for the coordinator will not fix it. Use your
+browser or a GitHub CLI login on your machine. Collaborator access and the
+maintainer's credentials are not required. Do not repeat the denied API call.
+
+After authenticating CLI, a claim can be posted without cloning or bootstrapping:
+
+```bash
+gh issue comment <issue> --repo Nikchik-coder/open-theoretical-physics- --body "/claim"
+```
+
+Replace `<issue>` with the number of the ready task you selected. If the project
+CLI is already installed, `uv run third available` and `uv run third claim --next`
+remain available; neither command builds Lean.
 
 ## Prerequisites and first run
+
+These prerequisites are for proving after claim confirmation.
 
 Install Git, GitHub CLI (`gh`), [uv](https://docs.astral.sh/uv/getting-started/installation/), and
 [elan](https://github.com/leanprover/elan#installation), the Lean toolchain manager.
@@ -51,6 +80,18 @@ These are manual prerequisite steps; the project bootstrap does not run `sudo`.
 For other systems, use the [official installation instructions](https://github.com/cli/cli#installation).
 The project's Lean bootstrap is currently tested on Linux/WSL.
 
+### Install GitHub CLI on macOS
+
+If Homebrew is already installed, use its [GitHub CLI formula](https://formulae.brew.sh/formula/gh):
+
+```bash
+brew install gh
+gh --version
+```
+
+You only need `gh` for the CLI claim path. Install `uv` and `elan` after the claim
+is confirmed. The browser claim path requires none of these tools.
+
 ### Log in and check your identity
 
 For a new HTTPS setup, use the
@@ -62,8 +103,11 @@ gh auth login --hostname github.com --git-protocol https --web
 gh auth setup-git --hostname github.com
 ```
 
-An existing working SSH setup can be kept. In either case, verify the account
-before claiming a task:
+An existing working SSH setup can be kept. SSH access for Git and GitHub CLI's API
+login are separate: `ssh -T git@github.com` succeeding does not log `gh` in. Use
+`gh auth status` to check the API login; complete `gh auth login` if needed. If you
+prefer SSH for Git, pass `--git-protocol ssh` instead of `https`. In either case,
+verify the account before claiming a task:
 
 ```bash
 gh auth status --hostname github.com

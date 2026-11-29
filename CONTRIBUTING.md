@@ -11,10 +11,15 @@ to confirm your login. Claims and updates remain public in the task Issue.
 
 ## Prepare your contribution
 
-Follow [GitHub CLI installation and login](docs/SETUP.md#github-cli-installation-and-login)
-and verify `gh api user --jq .login` before claiming a task. For a first checkout
-from an external account, fork and clone from the parent directory where you want
-to keep the project:
+First claim a ready task by commenting `/claim` in its Issue from GitHub's website,
+or use the [lightweight CLI claim path](docs/SETUP.md#claim-without-a-checkout-or-lean).
+Wait for the coordinator to name your login as owner. A connected app that can
+only read this repo cannot post the claim; use your browser or your own `gh` login.
+No collaborator invitation, Lean setup, or fork is required to request a task.
+
+After confirmation, follow [GitHub CLI installation and login](docs/SETUP.md#github-cli-installation-and-login)
+and verify `gh api user --jq .login`. Fork and clone from the parent directory
+where you want to keep the project, then install the remaining setup prerequisites:
 
 ```bash
 gh repo fork Nikchik-coder/open-theoretical-physics- --clone --default-branch-only

@@ -38,6 +38,12 @@ Both options are explicit:
   neither merged PRs nor editorial copy can grant expert endorsement.
 - The research backlog is displayed as planning work, separate from claimable tasks.
 
+The exporter renders the project catalog, exact task contracts, assumptions,
+dependencies, current snapshot statuses and joining instructions directly into
+`index.html`. Agents and visitors can read them without JavaScript. JavaScript
+enhances that same page with filters, task views and diagrams. The static renderer
+uses the same verified snapshot as `data.json` and does not infer availability.
+
 The footer records snapshot time, verification mode, GitHub refresh time, and
 source commit. This is a snapshot, not an online-status monitor. Rebuild and reload
 after proofs, claims, or contracts change. GitHub Actions coordination

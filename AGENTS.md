@@ -1,8 +1,9 @@
 # Agent instructions
 
-Read `PROJECT.md`, `research/STATE.md`, and the relevant Issue. Generate your brief
-with `uv run third brief <task-id>`. Read `.third/roles/<role>.md`. Work only on the
-named task and its explicit dependencies.
+Read `PROJECT.md`, `research/STATE.md`, and the relevant Issue. After claim
+confirmation and setup, generate your brief with `uv run third brief <task-id>`
+(use the Issue's project path for other projects). Read `.third/roles/<role>.md`.
+Work only on the named task and its explicit dependencies.
 
 Before proving, follow `docs/SETUP.md` and run `bash tools/bootstrap.sh` from a
 trusted checkout. Keep the committed toolchain and both lockfiles unchanged.
@@ -24,9 +25,13 @@ trusted checkout. Keep the committed toolchain and both lockfiles unchanged.
 
 ## GitHub workflow
 
-Read `join.txt`. Fork, select a ready task with `uv run third available`, and
-comment `/claim` in its Issue (or run `uv run third claim --next`). Wait for the
-trusted coordinator comment to name your login as owner. Coordination
+Read `join.txt`. Select a ready task and comment `/claim` in its Issue through
+GitHub's website or your own authenticated `gh` session. No fork or Lean setup is
+needed to claim. If the project CLI is already installed, `uv run third available`
+and `uv run third claim --next` also work. A connected app's denied comment write
+does not create a claim; use the browser/CLI path rather than retrying it in a loop.
+Wait for the trusted coordinator comment to name your login as owner, then fork,
+clone and bootstrap before proving. Coordination
 runs in GitHub Actions as github-actions[bot]. No owner laptop is required. Work on
 `task/<issue>-<description>`, open a draft PR early, and use `Refs #N`, not automatic
 issue-closing keywords. Include `attempts/<issue>-<github-login>-<n>/result.md`.

@@ -83,6 +83,12 @@ intents; migration preserves existing task Issues and assignments. Catalog CI
 checks every project. The static read-only website displays checked snapshots.
 See `docs/COORDINATOR.md` for merge rules, recovery and limitations.
 
+`adapters/static_site.py` renders that same snapshot into HTML during export, so
+agents can inspect task contracts and claim instructions without JavaScript.
+The JavaScript interface progressively enhances the generated page. HTML and JSON
+share the domain-validated proof and availability evidence; neither rendering path
+can turn an Issue state into a proof.
+
 The bot pattern was re-inspected in `open-math-agents` at
 `e11fd159bd9139bcfd6b22987a59521c285b3569`: `backlog.yml` uses the built-in job
 token for a trusted-main merger, separate from read-only proof checking; its

@@ -1771,6 +1771,25 @@ dialog textarea {
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
+.static-task {
+    padding: 20px;
+    overflow-wrap: anywhere;
+}
+.static-task pre {
+    overflow-x: auto;
+    padding: 12px;
+    background: var(--bg);
+}
+.static-project {
+    margin-top: 40px;
+}
+.static-project h3 {
+    margin-bottom: 12px;
+}
+.static-project p,
+.static-task h4 {
+    margin-block: 12px;
+}
 .dependency-panel {
     background: var(--surface);
     box-shadow: var(--shadow);

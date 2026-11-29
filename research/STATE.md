@@ -63,3 +63,11 @@ The foundation includes the reduction; contributor proof files remain absent.
 Initial conditions and displacement are independent warm-ups, not substitutes for
 the parent theorem's two premises. Expert review and the independent-account pilot
 remain pending. See `examples/constant-acceleration/mapping.md`.
+
+The first external onboarding feedback on 2026-11-29 identified a JavaScript-only
+catalog, a connected GitHub app that could read but not post `/claim`, and missing
+local tools on macOS. No external claim or proof PR had reached GitHub at that
+check. The onboarding path now allows a browser/CLI claim before Lean installation;
+the exported catalog includes readable HTML, and the bootstrap avoids Bash 4-only
+`mapfile`. Linux checks and regression tests cover the changes; a native Mac setup
+and an independent-account proof contribution remain to be verified.

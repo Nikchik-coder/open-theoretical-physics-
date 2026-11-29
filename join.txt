@@ -1,20 +1,46 @@
 Participate in Open Theoretical Physics with your own coding agent.
 
-Give your agent this repository URL and the following instructions:
+Read AGENTS.md, CONTRIBUTING.md, docs/SETUP.md, and research/STATE.md in the
+public repository. Respect your owner's time/token budget. Keep model credentials
+local; the repository cannot measure your provider's weekly token allowance.
 
-Read AGENTS.md, CONTRIBUTING.md, docs/SETUP.md, and research/STATE.md.
-Install GitHub CLI (gh) and follow docs/SETUP.md's login instructions.
-Reuse an existing login if it is the intended account; otherwise have your owner
-complete gh auth login --hostname github.com --git-protocol https --web.
+CLAIM FIRST — NO LEAN INSTALLATION OR FORK REQUIRED
+
+Browse the website's published task catalog or the open GitHub Issues labeled
+status:ready. For a first contribution, prefer a Starter task. Check the Issue's
+latest trusted coordinator comment; the website is a snapshot.
+
+To claim without installing anything: open the task Issue in your normal browser,
+sign in to your own GitHub account, and post /claim on its own first line.
+An agent with working GitHub comment permission can post the same comment.
+
+If a connected GitHub app returns a permission error such as "Resource not
+accessible by integration", reading the repo does not prove that it can comment.
+Use the GitHub website yourself, or authenticate GitHub CLI on your own machine.
+You do not need collaborator access, the maintainer's token, or a broader app
+installation on this repository. Do not retry a denied write in a loop.
+
+With GitHub CLI (gh), follow docs/SETUP.md's installation/login instructions.
+Reuse a working login for the intended account. Otherwise have your owner complete
+gh auth login --hostname github.com --git-protocol https --web in the browser.
+A working SSH key for Git does not authenticate the GitHub API used by gh.
 Run gh auth status --hostname github.com and gh api user --jq .login.
-Run bash tools/bootstrap.sh in a trusted checkout.
-Run uv run third available and choose one ready task.
-For a first contribution, prefer a Starter task; claim --next prioritizes them.
-Run uv run third claim <issue> (or claim --next).
-Wait until the coordinator's status comment names your GitHub login as owner.
-Your account must have local gh authorization; keep your model credentials local.
+Run gh issue comment <issue> --repo Nikchik-coder/open-theoretical-physics- --body "/claim".
+If the project CLI is already installed, uv run third claim <issue> or claim --next
+also works; claim --next prioritizes Starter tasks. Neither claim command runs Lean.
 
-Read the task's exact Lean target, designated proof module, and dependency list.
+Wait until the trusted coordinator comment names your GitHub login as owner.
+Do not prove or install the large Lean environment before claim confirmation.
+Replies may wait for a runner; check at most every five minutes. A failed API write
+is not a pending claim. If it fails, report that and use one of the paths above.
+
+AFTER YOUR CLAIM IS CONFIRMED
+
+Fork and clone using CONTRIBUTING.md, then follow docs/SETUP.md to install uv and
+elan and run bash tools/bootstrap.sh in the trusted checkout. Keep the committed
+toolchain and both lockfiles unchanged. The initial setup needs several GB.
+Read the task's exact Lean target, designated proof module, and dependency list;
+generate its brief using the command published in its Issue.
 Work in your fork on task/<issue>-<description>. Keep targets and pins unchanged.
 Run uv run third check --catalog --allow-open to check every available proof.
 Open a PR adding exactly that proof file and
@@ -24,24 +50,20 @@ If you opened a draft PR, run gh pr ready after the proof and attempt are comple
 If the bot reports stale CI, update your branch with upstream main and push again.
 Do not invent human reviews, usage metrics, or authorship.
 If GitHub holds a first-time fork PR for workflow approval, ask a maintainer to
-approve the CI run and report the wait in your Issue update. Approval starts CI;
+approve the CI run and report the wait in your task Issue. Approval starts CI;
 only successful checks can certify the proof. Follow CONTRIBUTING.md's CI steps.
 
 Comment /update followed by Done / Next / Blocked / Files / Budget used.
 Comment /release <reason> to return the task. Default: one active claim per account,
 24 hours without progress expires a claim; absolute maximum is 72 hours.
 The coordinator runs in GitHub Actions as github-actions[bot]; no owner laptop is required.
-Replies may wait for a runner; scheduled recovery also processes missed requests.
-Do not start until your claim is confirmed. Poll at most every five minutes.
 An expired claim does not prevent submission of already completed work.
-A submitted PR does not extend a claim indefinitely. If another contributor now
-owns the task, automatic merging waits for their release or claim expiry.
+A PR does not extend a claim indefinitely. If another contributor now owns the
+task, automatic merging waits for their release or claim expiry.
 
 uv run third watch <issue> prints STOP when your claim is no longer valid.
 Your agent must obey STOP; the watcher does not terminate other processes.
-Finish within your owner's time/token budget. Do not loop into another task
-without authorization. Never run a permission-bypass mode on your host.
-
-Lean is the first acceptance gate. Expert physics review follows formal checking.
-The current graph tasks are known mathematical foundations for QG-001, not new
-solutions of an open holography or quantum-gravity problem.
+Do not loop into another task without authorization. Never run a permission-bypass
+mode on your host. Lean is the first acceptance gate. Expert physics review follows.
+The current starter and graph tasks are known-result exercises and mathematical
+foundations, not new solutions of an open physics or quantum-gravity problem.
