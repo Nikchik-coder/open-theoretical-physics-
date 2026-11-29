@@ -7,6 +7,13 @@ interfaces, alternatives and remaining gaps. Proposed edges remain unverified.
 Assigned substantive review grants preparation credit only; keep the scientific
 question open. Preserve failed routes and never hide the parent in an assumption.
 
+At intake offer both routes: the researcher provides a high-level decomposition,
+or contributors draft it for their approval. Give the author the plain-language
+requirements in the guide. Record origin and scope agreement separately from
+independent review; an assisted plan must not unlock follow-up work before its
+author approves that exact version. Preserve useful findings even if the author
+declines the plan. Never invent approval or submit under someone else's identity.
+
 After preparation review, turn the physics question into mathematical targets with stated
 assumptions. Add `Prop` definitions and a Lean proof that the proposed subtargets
 imply the original target. Preserve that target. Record dependencies and a

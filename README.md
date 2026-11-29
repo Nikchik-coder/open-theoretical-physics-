@@ -8,6 +8,10 @@ itself the hard part. Claim formulation, investigation or decomposition mileston
 and earn attribution through substantive review. See [research preparation](docs/RESEARCH.md).
 These contributions keep the scientific question open.
 
+Bringing a question? You can provide your own high-level decomposition or ask for
+help drafting one for your approval. The [intake guide](docs/RESEARCH.md#bring-a-research-question)
+explains the requirements; author agreement and independent research review are separate.
+
 For formal proof work, start with a precise claim under explicit physical assumptions.
 Split it into smaller propositions, prove that the pieces imply the original
 claim, and let contributors work on the pieces independently. Lean is the first

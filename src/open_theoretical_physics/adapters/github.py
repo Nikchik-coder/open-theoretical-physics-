@@ -91,7 +91,15 @@ class GitHub:
             current_labels
             & {
                 f"status:{s}"
-                for s in ("ready", "blocked", "accepted", "reviewed", "in-progress", "in-review")
+                for s in (
+                    "ready",
+                    "blocked",
+                    "accepted",
+                    "reviewed",
+                    "in-progress",
+                    "in-review",
+                    "awaiting-author",
+                )
             }
             == {f"status:{status}"}
             and current_owners == ([owner] if owner else [])
@@ -119,6 +127,7 @@ class GitHub:
             "status:accepted": "0052cc",
             "status:in-review": "1d76db",
             "status:reviewed": "7057ff",
+            "status:awaiting-author": "c2e0c6",
         }
         for name, color in colors.items():
             if name not in existing:

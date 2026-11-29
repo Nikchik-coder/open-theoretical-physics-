@@ -20,7 +20,19 @@ def render_preparation(snapshot: dict) -> str:
                 f'<li><a href="{escape(repo)}/blob/{escape(snapshot["revision"])}/'
                 f'{escape(r["path"])}">@{escape(r["submission"]["author"])} · '
                 f"attempt {r['submission']['attempt']}</a> · "
-                f"{escape(r['review']['decision'] if r['review'] else 'awaiting review')}</li>"
+                f"{escape(r['review']['decision'] if r['review'] else 'awaiting review')}"
+                + (
+                    " · Author agreement: " + escape(r["author_approval_status"].replace("-", " "))
+                    if r.get("author_approval_status", "not-required") != "not-required"
+                    else ""
+                )
+                + (
+                    f' · <a href="{escape(r["author_approval"]["reference"])}">'
+                    "Author’s response</a>"
+                    if r.get("author_approval")
+                    else ""
+                )
+                + "</li>"
                 for r in task["contributions"]
             )
             tasks.append(
@@ -44,11 +56,20 @@ def render_preparation(snapshot: dict) -> str:
             for s in program["sources"]
         )
         gaps = "".join(f"<li>{escape(item)}</li>" for item in program["uncertainties"])
+        intake = program.get("intake")
+        origin = (
+            f"<p>Brought by @{escape(intake['researcher'])} · "
+            f"{escape(intake['decomposition_route'])} · "
+            f'<a href="{escape(repo)}/issues/{intake["source_issue"]}">Original question</a></p>'
+            if intake
+            else ""
+        )
         programs.append(
             f'<article class="preparation-program"><h3>{escape(program["title"])}</h3>'
             f"<p>Scientific question open · contract v{program['version']}</p>"
             f"<p>{escape(program['question'])}</p><p>{escape(program['scope'])}</p>"
             f"<h4>Unresolved questions</h4><ul>{gaps}</ul><h4>Sources</h4><ul>{sources}</ul>"
+            + origin
             + "".join(tasks)
             + "</article>"
         )
@@ -57,6 +78,22 @@ def render_preparation(snapshot: dict) -> str:
         "<p>Help formulate questions, investigate assumptions and propose useful decompositions. "
         "Reviewed preparation earns attribution; it does not verify a theorem. "
         "Proposed dependencies are not Lean-checked reductions.</p>"
+        '<div class="preparation-program" id="bring-a-question">'
+        "<h3>Bring your research question</h3>"
+        "<p><strong>Provide your own plan.</strong> A high-level decomposition is enough. "
+        "For each stage, state its question, expected output, review criteria, dependencies "
+        "and assumptions, and why it helps. Explain how the stages fit together and name "
+        "the hardest gap.</p>"
+        "<p><strong>Ask for help drafting it.</strong> Share the question, evidence, constraints "
+        "and where you are stuck. Contributors propose a plan for your approval before "
+        "it unlocks follow-up work. You can request changes.</p>"
+        "<p>Author agreement confirms scope. Independent review grants contribution credit, "
+        "including useful negative findings. Neither establishes a proof. "
+        "Plain language, unknowns and alternative approaches are welcome.</p>"
+        f'<p><a href="{escape(repo)}/issues/new?template=research-goal.yml">'
+        "Submit a question or your plan</a> · "
+        f'<a href="{escape(repo)}/blob/main/docs/RESEARCH.md#bring-a-research-question">'
+        "Requirements and example</a></p></div>"
         + "".join(programs)
         + f'<p><a href="{escape(repo)}/blob/main/docs/RESEARCH.md">Preparation and review guide</a>'
         f' · <a href="{escape(repo)}/issues/new?template=research-goal.yml">'

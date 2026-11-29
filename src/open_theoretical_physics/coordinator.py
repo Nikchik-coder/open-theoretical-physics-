@@ -24,6 +24,8 @@ from open_theoretical_physics.domain import (
     Project,
     ResearchProgram,
     ResearchSubmission,
+    preparation_completed,
+    preparation_reviewed,
     validate_research_submission,
 )
 
@@ -218,11 +220,15 @@ class Coordinator:
         reviewed = {
             f"{r['submission']['program']}:{r['submission']['task']}": r
             for r in self.records
-            if r["review"]
-            and r["review"]["decision"] == "accepted"
-            and r["submission"]["program"] in self.research
-            and r["submission"]["program_version"]
-            == self.research[r["submission"]["program"]].version
+            if r["submission"]["program"] in self.research
+            and preparation_completed(r, self.research[r["submission"]["program"]])
+        }
+        awaiting_author = {
+            f"{r['submission']['program']}:{r['submission']['task']}": r
+            for r in self.records
+            if r["submission"]["program"] in self.research
+            and preparation_reviewed(r, self.research[r["submission"]["program"]])
+            and not preparation_completed(r, self.research[r["submission"]["program"]])
         }
         completed.update(reviewed)
         # Only local, committed reductions are pre-completed at publication time.
@@ -245,7 +251,16 @@ class Coordinator:
                                 "research_submission": reviewed[key]["path"],
                             }
                         )
-                    elif state.status in {"accepted", "reviewed"}:
+                    elif key in awaiting_author:
+                        state = state.model_copy(
+                            update={
+                                "status": "awaiting-author",
+                                "owner": None,
+                                "claimed_at": None,
+                                "research_submission": awaiting_author[key]["path"],
+                            }
+                        )
+                    elif state.status in {"accepted", "reviewed", "awaiting-author"}:
                         state = state.model_copy(
                             update={
                                 "status": "ready",
@@ -254,7 +269,7 @@ class Coordinator:
                         )
                 blocked = any(f"{project.id}:{dep}" not in completed for dep in task.depends_on)
                 message = "Available. Comment `/claim` to request this task."
-                if state.status not in {"accepted", "reviewed"}:
+                if state.status not in {"accepted", "reviewed", "awaiting-author"}:
                     state = state.model_copy(
                         update={
                             "status": "blocked"
@@ -298,6 +313,11 @@ class Coordinator:
                             "Research artifact awaiting assigned review; "
                             "scientific question remains open."
                         )
+                elif preparation and state.status == "awaiting-author":
+                    message = (
+                        "Contribution reviewed; follow-up tasks await the originating "
+                        "researcher's agreement to this exact plan. Review credit is preserved."
+                    )
                 elif preparation:
                     message = (
                         "Research contribution reviewed. This is not Lean verification; "
@@ -315,7 +335,13 @@ class Coordinator:
                         if k != key
                     )
                     if name == "claim":
-                        if state.status in {"accepted", "reviewed", "blocked", "in-review"}:
+                        if state.status in {
+                            "accepted",
+                            "reviewed",
+                            "blocked",
+                            "in-review",
+                            "awaiting-author",
+                        }:
                             message = f"@{actor}: task is {state.status}; claim declined."
                         elif state.owner:
                             message = f"@{actor}: current owner is @{state.owner}; claim unchanged."

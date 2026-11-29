@@ -93,6 +93,12 @@ class PreparationTask(Record):
     reviewer: Login
 
 
+class ResearchIntake(Record):
+    researcher: Login
+    source_issue: int = Field(ge=1)
+    decomposition_route: Literal["author-provided", "assisted"]
+
+
 class ResearchProgram(Record):
     schema_version: Literal["research-program/1"]
     id: Identifier
@@ -104,12 +110,21 @@ class ResearchProgram(Record):
     uncertainties: Texts
     sources: Annotated[tuple[ResearchSource, ...], Field(min_length=1)]
     tasks: Annotated[tuple[PreparationTask, ...], Field(min_length=1)]
+    intake: ResearchIntake | None = None
     # Research preparation can never certify or resolve a scientific question.
     scientific_status: Literal["open"] = "open"
 
     @model_validator(mode="after")
     def check_graph(self) -> Self:
         ordered_graph(self.tasks)
+        if self.intake and not any(t.kind == "decomposition" for t in self.tasks):
+            raise ValueError("researcher intake needs a decomposition milestone")
+        if self.intake and any(
+            t.kind == "decomposition" and t.reviewer == self.intake.researcher for t in self.tasks
+        ):
+            raise ValueError(
+                "decomposition reviewer must be independent of the originating researcher"
+            )
         return self
 
     def ordered_tasks(self) -> tuple[PreparationTask, ...]:
@@ -167,6 +182,46 @@ class ResearchReview(Record):
     interfaces_and_dependencies: Text
     usefulness: Text
     remaining_gaps: Text
+
+
+class ResearchApproval(Record):
+    schema_version: Literal["research-approval/1"]
+    submission: Text
+    submission_sha256: Sha256
+    researcher: Login
+    decision: Literal["approved", "changes-requested", "withdrawn"]
+    reference: HttpsUrl
+    rationale: Text
+
+
+def decomposition_approval_status(record: dict, program: ResearchProgram) -> str:
+    """Scope agreement is distinct from independent contribution review."""
+    submission = record["submission"]
+    task = next(t for t in program.tasks if t.id == submission["task"])
+    if program.intake is None or task.kind != "decomposition":
+        return "not-required"
+    approval = record.get("author_approval")
+    if approval:
+        return approval["decision"]
+    if submission["author"] == program.intake.researcher:
+        return "author-provided"
+    return "awaiting-author"
+
+
+def preparation_reviewed(record: dict, program: ResearchProgram) -> bool:
+    submission = record["submission"]
+    return bool(
+        submission["program"] == program.id
+        and submission["program_version"] == program.version
+        and record["review"]
+        and record["review"]["decision"] == "accepted"
+    )
+
+
+def preparation_completed(record: dict, program: ResearchProgram) -> bool:
+    return preparation_reviewed(record, program) and decomposition_approval_status(
+        record, program
+    ) in {"not-required", "author-provided", "approved"}
 
 
 def validate_research_submission(submission: ResearchSubmission, programs: dict) -> None:

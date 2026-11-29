@@ -6,9 +6,11 @@ import re
 from pathlib import Path
 
 from open_theoretical_physics.domain import (
+    ResearchApproval,
     ResearchProgram,
     ResearchReview,
     ResearchSubmission,
+    decomposition_approval_status,
 )
 from open_theoretical_physics.domain import (
     validate_research_submission as validate_submission,
@@ -76,6 +78,7 @@ def research_records(root: Path, programs: dict, repository: str) -> list[dict]:
             "sha256": hashlib.sha256(raw).hexdigest(),
             "submission": submission.model_dump(mode="json"),
             "review": None,
+            "author_approval": None,
         }
     for record in submissions.values():
         submission = record["submission"]
@@ -110,4 +113,30 @@ def research_records(root: Path, programs: dict, repository: str) -> list[dict]:
         if record["review"] is not None:
             raise ValueError("one current review record per submission; retain revisions in Git")
         record["review"] = review.model_dump(mode="json")
+    for path in sorted((root / "research/approvals").rglob("*.json")):
+        approval = ResearchApproval.model_validate_json(
+            read_record(root, path.relative_to(root).as_posix(), "research/approvals")
+        )
+        record = submissions.get(approval.submission)
+        if record is None or approval.submission_sha256 != record["sha256"]:
+            raise ValueError("author approval does not bind the exact submitted artifact")
+        program = contracts[approval.submission]
+        task = next(t for t in program.tasks if t.id == record["submission"]["task"])
+        if (
+            program.intake is None
+            or approval.researcher != program.intake.researcher
+            or task.kind != "decomposition"
+        ):
+            raise ValueError("decomposition approval requires the originating researcher")
+        if not re.fullmatch(
+            rf"https://github\.com/{re.escape(repository)}/(?:issues|pull)/[1-9][0-9]*"
+            r"#(?:issuecomment|discussion_r|pullrequestreview)-[1-9][0-9]*",
+            approval.reference,
+        ):
+            raise ValueError("author approval needs a public comment reference in this repository")
+        if record["author_approval"] is not None:
+            raise ValueError("one current author approval per submission; retain revisions in Git")
+        record["author_approval"] = approval.model_dump(mode="json")
+    for path, record in submissions.items():
+        record["author_approval_status"] = decomposition_approval_status(record, contracts[path])
     return list(submissions.values())

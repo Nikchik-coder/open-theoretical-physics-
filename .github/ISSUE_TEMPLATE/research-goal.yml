@@ -1,7 +1,23 @@
 name: Research goal
-description: Propose a physics question or preparation milestone; a Lean target is not required yet.
+description: Bring your own decomposition or ask for help drafting one. No Lean target is required.
 title: "[Goal] "
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Start in plain language. A high-level plan is enough; an unsolved step is welcome.
+        You can supply your own decomposition or ask contributors to propose one for your approval.
+        Author agreement concerns scope; independent review assesses usefulness; Lean verifies proofs.
+        See [requirements and example](https://github.com/Nikchik-coder/open-theoretical-physics-/blob/main/docs/RESEARCH.md#bring-a-research-question).
+  - type: dropdown
+    id: decomposition_route
+    attributes:
+      label: How should we prepare the decomposition?
+      options:
+        - I will provide a high-level decomposition
+        - I would like help drafting a decomposition for my approval
+    validations:
+      required: true
   - type: textarea
     id: question
     attributes:
@@ -19,7 +35,18 @@ body:
     id: decomposition
     attributes:
       label: Next research milestone and proposed decomposition
-      description: Name one bounded deliverable, its review criteria and unresolved assumptions. A Lean target is optional at intake.
+      description: For your own plan, list a few useful stages. For assisted planning, explain where you are stuck and what help you need. Unknowns are allowed; do not invent a breakdown.
+      placeholder: |
+        For each proposed stage:
+        - Question or subclaim:
+        - Concrete output and how to judge it:
+        - Inputs, dependencies and assumptions:
+        - Why it helps the parent question:
+        - Hardest unresolved part:
+
+        Why these stages together help (and what they still do not establish):
+        Alternative route or possible counterexample:
+        Help I need:
     validations:
       required: true
   - type: textarea
@@ -28,3 +55,10 @@ body:
       label: Known result or open problem; limitations
     validations:
       required: true
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: Scope and review
+      options:
+        - label: I understand that a proposed plan remains unverified, and author approval does not replace independent review or a proof.
+          required: true

@@ -38,6 +38,13 @@ const {researchMarkup} = await import(`data:text/javascript;base64,${Buffer.from
 const markup = researchMarkup({...baseline,preparation:[{id:'pilot',title:'<script>bad</script>',question:'Open?',scope:'Limited',version:1,known:[],uncertainties:[],sources:[],tasks:[]}]});
 assert.ok(!markup.includes('<script>'));
 assert.match(markup,/Scientific question open/);
+assert.match(markup,/Provide your own plan/);
+assert.match(markup,/Ask for help drafting it/);
+const agreed = structuredClone(preparation);
+agreed.preparation[0].tasks = [{id:'step',issue:18,status:'reviewed',depends_on:[]}, {id:'next',issue:19,status:'ready',depends_on:['step']}];
+const heldFeed = {...feed,tasks:[{...task,status:'awaiting-author',track:'preparation',owner:null}, {...task,key:'pilot:next',id:'next',issue:19,status:'ready',owner:null}]};
+validateActivity(heldFeed, 'owner/repo');
+assert.deepEqual(applyActivity(agreed,heldFeed).preparation[0].tasks.map(t=>t.status),['awaiting-author','blocked']);
 const state = {snapshot:feed,source:'live'};
 assert.match(liveMarkup(state,baseline),/Proof PR in review/);
 assert.match(liveSummary(state,'owner/repo'),/@alice/);

@@ -16,6 +16,10 @@ trusted checkout. Keep the committed toolchain and both lockfiles unchanged.
   unverified until their exact Lean reduction checks; the scientific question stays open.
 - Preserve published preparation contract versions and numbered attempts. Review
   records require the assigned reviewer, an exact artifact hash and a real public review.
+- Researcher intake supports an author-provided plan or assisted decomposition.
+  Originating-author agreement and independent review are separate. For this route,
+  a decomposition cannot unlock follow-up tasks without both; preserve review credit
+  and negative findings when an author requests changes or withdraws agreement.
 
 - Every accepted scientific result must have a Lean proof of the exact target.
   Calculations, prose, and other agents' assertions are exploration only.

@@ -3,7 +3,13 @@
 from datetime import datetime, timedelta
 from typing import Protocol
 
-from open_theoretical_physics.domain import Project, ResearchProgram, checked_report_tasks
+from open_theoretical_physics.domain import (
+    Project,
+    ResearchProgram,
+    checked_report_tasks,
+    preparation_completed,
+    preparation_reviewed,
+)
 
 
 class ProjectReader(Protocol):
@@ -25,6 +31,18 @@ def preparation_brief(program: ResearchProgram, task_id: str) -> str:
             f"Scope: {program.scope}",
             f"Task: {task.id} — {task.title}",
             f"Kind: {task.kind}; reviewer: @{task.reviewer}",
+            *(
+                [
+                    f"Originating researcher: @{program.intake.researcher}; "
+                    f"source Issue #{program.intake.source_issue}; "
+                    f"route: {program.intake.decomposition_route}.",
+                    "A decomposition needs author scope agreement and independent review "
+                    "before follow-up tasks unlock. Author submission supplies scope agreement; "
+                    "an assisted plan needs approval of its exact artifact version.",
+                ]
+                if program.intake
+                else []
+            ),
             f"Dependencies: {', '.join(task.depends_on) or 'none'}",
             f"Milestone: {task.milestone}",
             f"Deliverable: {task.deliverable}",
@@ -49,13 +67,11 @@ def preparation_brief(program: ResearchProgram, task_id: str) -> str:
 def preparation_snapshot(programs: dict, records: list[dict], publications: dict) -> list[dict]:
     result = []
     for program in programs.values():
-        accepted = {
+        accepted = {r["submission"]["task"] for r in records if preparation_completed(r, program)}
+        waiting = {
             r["submission"]["task"]
             for r in records
-            if r["submission"]["program"] == program.id
-            and r["submission"]["program_version"] == program.version
-            and r["review"]
-            and r["review"]["decision"] == "accepted"
+            if preparation_reviewed(r, program) and not preparation_completed(r, program)
         }
         tasks = []
         for task in program.ordered_tasks():
@@ -63,6 +79,8 @@ def preparation_snapshot(programs: dict, records: list[dict], publications: dict
             status = published.get("status", "unpublished")
             if task.id in accepted:
                 status = "reviewed"
+            elif task.id in waiting:
+                status = "awaiting-author"
             elif status in {"accepted", "reviewed", "lean-checked"}:
                 status = "unverified"
             elif published and set(task.depends_on) - accepted:
