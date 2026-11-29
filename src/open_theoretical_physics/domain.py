@@ -1,6 +1,6 @@
 """Formal targets and research preparation contracts, without I/O."""
 
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Protocol, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
@@ -10,6 +10,7 @@ LeanName = Annotated[
     Text, StringConstraints(pattern=r"^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$")
 ]
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
+GitRevision = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{40}$")]
 Texts = Annotated[tuple[Text, ...], Field(min_length=1)]
 ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 SITE_FILES = frozenset(
@@ -203,6 +204,89 @@ class ResearchSubmission(Record):
     @property
     def path(self) -> str:
         return f"research/submissions/{self.program}/{self.task}/{self.author}-{self.attempt}.json"
+
+
+class ResearchReviewPacket(Record):
+    schema_version: Literal["maintainer-review-packet/1"] = "maintainer-review-packet/1"
+    authority: Literal["draft-only"] = "draft-only"
+    repository: Text
+    submission_path: Text
+    submission_sha256: Sha256
+    program_sha256: Sha256
+    program: ResearchProgram
+    submission: ResearchSubmission
+    pull_number: int | None = Field(default=None, gt=0)
+    pull_head: GitRevision | None = None
+    attempt_record: Text | None = None
+
+    @model_validator(mode="after")
+    def check_target(self) -> Self:
+        validate_research_submission(self.submission, {self.program.id: self.program})
+        if self.submission_path != self.submission.path:
+            raise ValueError("review packet path does not match the submission")
+        task = next(t for t in self.program.tasks if t.id == self.submission.task)
+        if task.reviewer == self.submission.author:
+            raise ValueError("research review cannot be a self-review")
+        if (self.pull_number is None) != (self.pull_head is None):
+            raise ValueError("PR number and exact head revision are required together")
+        return self
+
+
+class ReviewSourceCheck(Record):
+    url: HttpsUrl
+    status: Literal["checked", "inaccessible", "not-checked"]
+    finding: Text
+
+
+class ResearchReviewDraft(Record):
+    schema_version: Literal["maintainer-review-draft/1"] = "maintainer-review-draft/1"
+    authority: Literal["draft-only"] = "draft-only"
+    approval_required: Literal[True] = True
+    repository: Text
+    submission: Text
+    submission_sha256: Sha256
+    program_sha256: Sha256
+    pull_number: int | None = Field(default=None, gt=0)
+    pull_head: GitRevision | None = None
+    reviewer: Login
+    agent: Text
+    recommendation: Literal["accepted", "changes-requested", "rejected", "needs-human-judgment"]
+    rationale: Text
+    scope_fidelity: Text
+    non_circularity: Text
+    assumptions_and_existence: Text
+    interfaces_and_dependencies: Text
+    usefulness: Text
+    remaining_gaps: Text
+    source_checks: Annotated[tuple[ReviewSourceCheck, ...], Field(min_length=1)]
+
+
+def validate_review_draft(draft: ResearchReviewDraft, packet: ResearchReviewPacket) -> None:
+    bindings = {
+        "repository": packet.repository,
+        "submission": packet.submission_path,
+        "submission_sha256": packet.submission_sha256,
+        "program_sha256": packet.program_sha256,
+        "pull_number": packet.pull_number,
+        "pull_head": packet.pull_head,
+        "reviewer": next(
+            t.reviewer for t in packet.program.tasks if t.id == packet.submission.task
+        ),
+    }
+    if any(getattr(draft, field) != expected for field, expected in bindings.items()):
+        raise ValueError("draft is stale or mismatches the exact artifact, contract or reviewer")
+    checked_urls = [check.url for check in draft.source_checks]
+    if len(checked_urls) != len(set(checked_urls)):
+        raise ValueError("duplicate source checks")
+    if {source.url for source in packet.submission.sources} - set(checked_urls):
+        raise ValueError("account for every submission source, including inaccessible sources")
+
+
+class ReviewGitHubReader(Protocol):
+    def pulls(self) -> list[dict]: ...
+    def pull(self, number: int) -> dict: ...
+    def files(self, number: int) -> list[dict]: ...
+    def source(self, sha: str, path: str) -> str: ...
 
 
 class ResearchReview(Record):

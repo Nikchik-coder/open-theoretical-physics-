@@ -9,6 +9,7 @@ from open_theoretical_physics.domain import (
     ResearchApproval,
     ResearchProgram,
     ResearchReview,
+    ResearchReviewPacket,
     ResearchSubmission,
     decomposition_approval_status,
 )
@@ -49,6 +50,51 @@ def load_research(root: Path) -> dict[str, ResearchProgram]:
             raise ValueError("duplicate research program")
         programs[program.id] = program
     return programs
+
+
+def review_contract_hashes(root: Path, programs: dict) -> dict[str, str]:
+    return {
+        program.id: hashlib.sha256(
+            read_record(
+                root, f"research/programs/{program.id}-v{program.version}.json", "research/programs"
+            )
+        ).hexdigest()
+        for program in programs.values()
+    }
+
+
+def local_review_packet(root: Path, repository: str, relative: str) -> ResearchReviewPacket:
+    programs = load_research(root)
+    raw = read_record(root, relative, "research/submissions")
+    submission = ResearchSubmission.model_validate_json(raw)
+    if submission.program not in programs:
+        raise ValueError("unknown research program")
+    return ResearchReviewPacket(
+        repository=repository,
+        submission_path=relative,
+        submission_sha256=hashlib.sha256(raw).hexdigest(),
+        program_sha256=review_contract_hashes(root, programs)[submission.program],
+        program=programs[submission.program],
+        submission=submission,
+    )
+
+
+def local_review_queue(root: Path, repository: str) -> list[dict]:
+    programs = load_research(root)
+    return [
+        {
+            "submission": record["path"],
+            "sha256": record["sha256"],
+            "status": (
+                "needs-review"
+                if record["submission"]["program_version"]
+                == programs[record["submission"]["program"]].version
+                else "historical-contract"
+            ),
+        }
+        for record in research_records(root, programs, repository)
+        if record["review"] is None
+    ]
 
 
 def research_records(root: Path, programs: dict, repository: str) -> list[dict]:

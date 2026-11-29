@@ -239,6 +239,11 @@ person's work. Preserve failed approaches and rejected artifacts.
 
 ## Review before formalization
 
+A maintainer may use a [dedicated research-review agent session](MAINTAINER_REVIEW.md)
+to draft the substantive assessment. Test-phase authority is draft-only, with
+human approval before publication. Agent assistance must be disclosed; format and
+hash checks cannot establish that the scientific reasoning is correct.
+
 Each milestone names an assigned reviewer. The reviewer publishes a substantive
 GitHub comment or PR review addressing:
 

@@ -130,6 +130,11 @@ author approval can change this status; independent review credit remains separa
 
 ## Maintenance and costs
 
+The [maintainer research-review session](MAINTAINER_REVIEW.md) is a separate,
+read-only agent workflow that drafts assessments for human approval. It can run
+alongside this coordinator without changing claims or accepted-review records.
+The coordinator does not invoke a model or certify a draft's scientific quality.
+
 The workflow uses the built-in `GITHUB_TOKEN`. No GitHub App registration or model
 credentials are needed. Standard hosted runner compute for public repositories is
 [free; storage has separate allowances](https://docs.github.com/en/billing/concepts/product-billing/github-actions).

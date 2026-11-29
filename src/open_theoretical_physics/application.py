@@ -6,6 +6,8 @@ from typing import Protocol
 from open_theoretical_physics.domain import (
     Project,
     ResearchProgram,
+    ResearchReviewDraft,
+    ResearchReviewPacket,
     checked_report_tasks,
     preparation_completed,
     preparation_reviewed,
@@ -76,6 +78,71 @@ def preparation_brief(program: ResearchProgram, task_id: str) -> str:
             "Use /update with Done / Next / Blocked / Files / Budget used for each milestone.",
             "Human review grants research contribution credit only. Scientific status stays open.",
             "A proposed dependency edge is not a Lean-checked reduction.",
+        ]
+    )
+
+
+def research_review_template(packet: ResearchReviewPacket) -> dict:
+    task = next(t for t in packet.program.tasks if t.id == packet.submission.task)
+    return {
+        "schema_version": "maintainer-review-draft/1",
+        "authority": "draft-only",
+        "approval_required": True,
+        "repository": packet.repository,
+        "submission": packet.submission_path,
+        "submission_sha256": packet.submission_sha256,
+        "program_sha256": packet.program_sha256,
+        "pull_number": packet.pull_number,
+        "pull_head": packet.pull_head,
+        "reviewer": task.reviewer,
+        "agent": "",
+        "recommendation": "needs-human-judgment",
+        **dict.fromkeys(
+            (
+                "rationale",
+                "scope_fidelity",
+                "non_circularity",
+                "assumptions_and_existence",
+                "interfaces_and_dependencies",
+                "usefulness",
+                "remaining_gaps",
+            ),
+            "",
+        ),
+        "source_checks": [
+            {"url": url, "status": "not-checked", "finding": ""}
+            for url in dict.fromkeys(source.url for source in packet.submission.sources)
+        ],
+    }
+
+
+def research_review_markdown(draft: ResearchReviewDraft) -> str:
+    fields = (
+        "scope_fidelity",
+        "non_circularity",
+        "assumptions_and_existence",
+        "interfaces_and_dependencies",
+        "usefulness",
+        "remaining_gaps",
+    )
+    return "\n\n".join(
+        [
+            "# DRAFT — maintainer approval required",
+            "This agent-assisted recommendation grants no review credit or scientific acceptance.",
+            f"Artifact: `{draft.submission}`\nSHA-256: `{draft.submission_sha256}`\n"
+            f"Contract SHA-256: `{draft.program_sha256}`\n"
+            f"PR: {draft.pull_number or 'merged artifact'}; "
+            f"head: {draft.pull_head or 'not applicable'}",
+            f"Assigned reviewer: @{draft.reviewer}\nAgent/model: {draft.agent}",
+            f"Recommendation: **{draft.recommendation}**\n\n{draft.rationale}",
+            *(
+                f"## {field.replace('_', ' ').capitalize()}\n\n{getattr(draft, field)}"
+                for field in fields
+            ),
+            "## Source checks\n\n"
+            + "\n".join(
+                f"- {check.url} — {check.status}: {check.finding}" for check in draft.source_checks
+            ),
         ]
     )
 

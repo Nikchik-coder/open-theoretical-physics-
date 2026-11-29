@@ -75,6 +75,11 @@ before pushing. Never push a proof based on an outdated main deliberately.
 
 ## Engineering
 
+Maintainer-side agent review of research preparation follows
+`docs/MAINTAINER_REVIEW.md` and `.third/roles/research-reviewer.md`. Its authority
+is draft-only: present an exact-artifact, agent-attributed review for human approval.
+Keep it separate from the hosted coordinator and expert review after Lean.
+
 Use SOLID boundaries: contracts and dependency rules in `domain.py`; use cases in
 `application.py`; filesystem, GitHub, and Lean execution in separate adapters.
 Depend on small protocols. Do not add a base class or service without a current

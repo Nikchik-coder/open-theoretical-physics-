@@ -60,13 +60,31 @@ def main(argv: list[str] | None = None) -> int:
     for name in ("validate", "tasks", "schema"):
         research_commands.add_parser(name)
     research_commands.choices["schema"].add_argument(
-        "--record", choices=("submission", "program", "review", "approval"), default="submission"
+        "--record",
+        choices=("submission", "program", "review", "approval", "review-draft"),
+        default="submission",
     )
     research_brief = research_commands.add_parser("brief")
     research_brief.add_argument("task", help="program:task")
     research_template = research_commands.add_parser("template")
     research_template.add_argument("task", help="program:task")
     research_template.add_argument("--author", required=True)
+    review_queue = research_commands.add_parser("review-queue", help="Read-only maintainer queue")
+    review_queue.add_argument("--github", action="store_true", help="Also inspect open PR metadata")
+    review_queue.add_argument("--limit", type=int, choices=range(1, 26), default=10)
+    review_brief = research_commands.add_parser(
+        "review-brief", help="Exact-artifact draft review packet"
+    )
+    review_brief.add_argument("submission", nargs="?")
+    review_brief.add_argument("--pull", type=int)
+    review_brief.add_argument(
+        "--template", action="store_true", help="Print an incomplete draft template"
+    )
+    review_check = research_commands.add_parser(
+        "review-check", help="Check draft bindings, not review quality"
+    )
+    review_check.add_argument("draft", help="Path under .third/local/research-reviews/")
+    review_check.add_argument("--markdown", action="store_true")
     args = parser.parse_args(argv)
     reader = JsonProjectRepository()
     source = str(args.root / args.project)
@@ -81,12 +99,18 @@ def main(argv: list[str] | None = None) -> int:
                 ResearchApproval,
                 ResearchProgram,
                 ResearchReview,
+                ResearchReviewDraft,
                 ResearchSubmission,
             )
             from open_theoretical_physics.local_coordination import load_config
 
             programs = load_research(args.root)
             config = load_config(args.root)
+            if args.research_command in {"review-queue", "review-brief", "review-check"}:
+                from open_theoretical_physics.research_review_cli import run_research_review
+
+                run_research_review(args, config.repository)
+                return 0
             if args.research_command == "validate":
                 records = research_records(args.root, programs, config.repository)
                 print(
@@ -99,6 +123,7 @@ def main(argv: list[str] | None = None) -> int:
                     "program": ResearchProgram,
                     "review": ResearchReview,
                     "approval": ResearchApproval,
+                    "review-draft": ResearchReviewDraft,
                 }[args.record]
                 print(json.dumps(model.model_json_schema(), indent=2))
             elif args.research_command == "tasks":
