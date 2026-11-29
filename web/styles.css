@@ -2817,6 +2817,7 @@ dialog textarea {
 /* Preparation milestones use the existing typography and native disclosure controls. */
 .preparation-program { border-top: 1px solid var(--line); padding: 2rem 0; }
 .preparation-program > p { max-width: 78ch; margin: 1rem 0; }
+.preparation-program > .source-details + .source-details { margin-top: 12px; }
 .preparation-program .static-task { font-size: 1rem; }
 .preparation-program .static-task h4 { margin-top: 1.5rem; }
 .preparation-program .static-task li { margin: .5rem 0; }
