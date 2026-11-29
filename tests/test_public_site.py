@@ -1,4 +1,5 @@
 import copy
+import json
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -238,6 +239,31 @@ def test_static_page_escapes_titles_guidance_and_github_owners(projects):
     html = render_static_catalog(data)
     assert "<script>" not in html and "<img " not in html and "<iframe " not in html
     assert "&lt;script&gt;" in html
+
+
+def test_static_catalog_discovers_research_with_its_own_stage_and_ready_tasks(projects):
+    data = snapshot(projects, None)
+    program = json.loads((ROOT / "research/programs/spinning-wormhole-v2.json").read_text())
+    for index, task in enumerate(program["tasks"]):
+        task.update(
+            status="ready" if index < 2 else "blocked",
+            issue=27 + index,
+            owner=None,
+            brief_command=f"third research brief {program['id']}:{task['id']}",
+            contributions=[],
+        )
+    data["preparation"] = [program]
+    before = copy.deepcopy(data)
+    html = render_static_catalog(data)
+    overview, ready = html.split("<h2>Ready to contribute</h2>", 1)
+    assert 'href="#research-program-spinning-wormhole"' in overview
+    assert "Research preparation · scientific question open" in overview
+    assert overview.count('href="#project-') == len(data["projects"])
+    assert html.count('id="research-program-spinning-wormhole"') == 1
+    availability = ready.split('<div id="live">', 1)[0]
+    assert "#27" in availability and "#28" in availability and "#29" not in availability
+    assert "Research preparation" in availability
+    assert data == before
 
 
 @pytest.mark.parametrize(

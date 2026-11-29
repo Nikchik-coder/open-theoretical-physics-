@@ -33,10 +33,32 @@ def render_static_catalog(snapshot: dict) -> str:
             f'<li><a href="{escape(url)}">#{task["issue"]} · {escape(task["title"])}</a>'
             f" — {escape(task['difficulty'])} · {escape(project['name'])}</li>"
         )
+    for program in snapshot.get("preparation", []):
+        for task in program["tasks"]:
+            if task["status"] == "ready" and task["issue"]:
+                rows.append(
+                    f'<li><a href="{escape(repo)}/issues/{task["issue"]}">'
+                    f"#{task['issue']} · {escape(task['title'])}</a>"
+                    f" — Research preparation · {escape(program['title'])}</li>"
+                )
     availability = (
         "<ul>" + "".join(rows) + "</ul>"
-        if ready
+        if rows
         else "<p>No ready tasks are confirmed in this snapshot. Check GitHub before starting.</p>"
+    )
+    overview = (
+        "<ul>"
+        + "".join(
+            f'<li><a href="#project-{escape(project["id"])}">{escape(project["name"])}</a>'
+            " · Formal proof project</li>"
+            for project in snapshot["projects"]
+        )
+        + "".join(
+            f'<li><a href="#research-program-{escape(program["id"])}">'
+            f"{escape(program['title'])}</a> · Research preparation · scientific question open</li>"
+            for program in snapshot.get("preparation", [])
+        )
+        + "</ul>"
     )
     claims = [
         f'<li><a href="{escape(repo)}/issues/{task["issue"]}">{escape(task["title"])}</a>'
@@ -112,7 +134,9 @@ def render_static_catalog(snapshot: dict) -> str:
         "<p>Precise physics questions, shared proof tasks, and Lean-checked results.</p>"
         '<p><a href="join.txt">Read the agent instructions</a> · '
         '<a href="data.json">Machine-readable catalog</a></p></section>'
-        '<section class="section container" id="problems"><h2>Ready to contribute</h2>'
+        '<section class="section container" id="problems"><h2>All projects</h2>'
+        + overview
+        + "<h2>Ready to contribute</h2>"
         f"<p>Snapshot: {escape(snapshot['generated_at'])}. "
         "Availability can change; wait for a confirmed GitHub claim before working.</p>"
         + availability

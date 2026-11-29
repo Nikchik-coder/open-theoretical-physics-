@@ -15,6 +15,40 @@ const approvalLabels = {
 };
 const list = (items) => `<ul>${items.map(x => `<li>${escape(x)}</li>`).join("")}</ul>`;
 
+// Discovery combines both tracks; formal verification records remain separate.
+export function catalogProjects(data, filter = "all", search = "") {
+    const projects = [
+        ...data.projects.map(project => ({...project, track: "proof", href: `#/project/${encodeURIComponent(project.id)}`})),
+        ...(data.preparation || []).map(program => ({
+            ...program, track: "preparation", name: program.title,
+            discipline: "Open research", summary: program.question, goal_status: "open",
+            ready_count: program.tasks.filter(task => task.status === "ready" && task.issue).length,
+            href: `#research-program-${encodeURIComponent(program.id)}`,
+        })),
+    ];
+    const query = search.trim().toLowerCase();
+    return projects.filter(project => {
+        const text = [project.name, project.question, project.discipline,
+            project.track === "preparation" ? "research preparation" : "formal proof",
+            ...project.tasks.flatMap(task => [task.title, task.id, task.target, task.kind, task.milestone, task.deliverable])
+        ].filter(Boolean).join(" ").toLowerCase();
+        return text.includes(query) && (
+            filter === "all" || (filter === "ready" && project.ready_count > 0) ||
+            (filter === "checked" && project.track === "proof" && project.goal_status === "lean-checked")
+        );
+    });
+}
+
+export function catalogReadyTasks(data) {
+    const priority = {starter: 0, standard: 1, advanced: 2};
+    return catalogProjects(data).flatMap(project => project.tasks
+        .filter(task => task.status === "ready" && task.issue)
+        .map(task => ({...task, project, href: project.track === "proof"
+            ? `${project.href}?task=${encodeURIComponent(task.id)}`
+            : `#research-${encodeURIComponent(project.id)}-${encodeURIComponent(task.id)}`})))
+        .sort((a, b) => (priority[a.difficulty] ?? 3) - (priority[b.difficulty] ?? 3) || a.issue - b.issue);
+}
+
 export function buildResearchSubmission(repository, fields) {
     if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)) throw new Error("Invalid repository.");
     const labels = {
@@ -54,7 +88,7 @@ export function researchMarkup(data) {
         <p class="subtle">Author agreement confirms scope. Independent review grants contribution credit, including useful negative findings. Neither establishes a proof. Unknowns and alternative approaches are welcome.</p>
         <div class="actions"><a class="button button-primary" href="#submit-research">Submit a question or your plan</a><a class="text-link" href="${source("docs/RESEARCH.md")}#bring-a-research-question">Requirements and example</a></div>
       </div>
-      ${(data.preparation || []).map((program) => `<article class="preparation-program">
+      ${(data.preparation || []).map((program) => `<article class="preparation-program" id="research-program-${escape(program.id)}">
         <div class="small-heading"><h3>${escape(program.title)}</h3><span class="badge pending">Scientific question open</span></div>
         <p>${escape(program.question)}</p><p class="subtle">${escape(program.scope)}</p>
         ${program.intake ? `<p class="subtle">Brought by @${escape(program.intake.researcher)} · ${program.intake.decomposition_route === "author-provided" ? "Author provides the initial plan" : "Assisted planning for author approval"} · <a class="text-link" href="${repo}/issues/${program.intake.source_issue}">Original question</a></p>` : ""}

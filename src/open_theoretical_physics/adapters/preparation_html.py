@@ -79,7 +79,8 @@ def render_preparation(snapshot: dict) -> str:
             else ""
         )
         programs.append(
-            f'<article class="preparation-program"><h3>{escape(program["title"])}</h3>'
+            f'<article class="preparation-program" id="research-program-{escape(program["id"])}">'
+            f"<h3>{escape(program['title'])}</h3>"
             f"<p>Scientific question open · contract v{program['version']}</p>"
             f"<p>{escape(program['question'])}</p><p>{escape(program['scope'])}</p>"
             f"<h4>Unresolved questions</h4><ul>{gaps}</ul><h4>Sources</h4><ul>{sources}</ul>"
