@@ -21,6 +21,7 @@ const statuses = new Set([
     "in-progress",
     "in-review",
     "accepted",
+    "reviewed",
     "expired",
 ]);
 const kinds = new Set([
@@ -59,6 +60,7 @@ export function validateActivity(value, repository) {
             typeof task.title !== "string" ||
             typeof task.project_title !== "string" ||
             (task.owner != null && !login(task.owner)) ||
+            (task.track != null && !["proof", "preparation"].includes(task.track)) ||
             [task.claimed_at, task.last_activity_at].some(
                 (date) => date != null && !validDate(date),
             ) ||
@@ -103,7 +105,7 @@ export function applyActivity(baseline, activity) {
                 continue;
             task.owner = live.owner;
             task.accepted_pr = live.accepted_pr;
-            task.status = live.status === "accepted" ? "merged" : live.status;
+            task.status = live.status === "accepted" ? "merged" : live.status === "reviewed" ? "unverified" : live.status;
             // Coordination cannot grant proof status or satisfy unverified dependencies.
             if (
                 task.status === "ready" &&
@@ -120,6 +122,18 @@ export function applyActivity(baseline, activity) {
         (sum, project) => sum + project.ready_count,
         0,
     );
+    for (const program of result.preparation || []) {
+        const reviewed = new Set(program.tasks.filter(t => t.status === "reviewed").map(t => t.id));
+        for (const task of program.tasks) {
+            const live = published.get(`${program.id}:${task.id}`);
+            if (!live || live.issue !== task.issue || task.status === "reviewed") continue;
+            task.owner = live.owner;
+            task.status = ["accepted", "reviewed"].includes(live.status) ? "unverified" : live.status;
+            if (task.status === "ready" && task.depends_on.some(id => !reviewed.has(id))) task.status = "blocked";
+        }
+    }
+    if (result.research_counts) result.research_counts.ready = (result.preparation || [])
+        .flatMap(p => p.tasks).filter(t => t.status === "ready").length;
     return result;
 }
 
@@ -131,8 +145,8 @@ function currentClaims(snapshot) {
             task.owner &&
             validDate(task.claimed_at) &&
             validDate(task.last_activity_at) &&
-            now - Date.parse(task.claimed_at) < 72 * 3600000 &&
-            now - Date.parse(task.last_activity_at) < 24 * 3600000,
+            now - Date.parse(task.claimed_at) < (task.track === "preparation" ? 336 : 72) * 3600000 &&
+            now - Date.parse(task.last_activity_at) < (task.track === "preparation" ? 72 : 24) * 3600000,
     );
 }
 const time = (value) =>
@@ -164,7 +178,7 @@ function assignments(snapshot, repository) {
     return [...groups.values()]
         .map(
             (tasks) =>
-                `<article class="live-project"><div class="small-heading"><h3>${html(tasks[0].project_title)}</h3><span class="overline">${tasks.length} ${tasks.length === 1 ? "claim" : "claims"}</span></div>${tasks.map((task) => `<div class="live-assignment"><div><a class="live-task-title" href="${issue(repository, task.issue)}">${html(task.title)} <span class="mono">#${task.issue}</span></a><p>${profile(task.owner)} · ${task.status === "in-review" ? "Proof PR in review" : "Claim confirmed"}</p></div><div class="live-task-time"><span class="badge claimed">${task.status === "in-review" ? "In review" : "Claimed"}</span><p>Last reported <time datetime="${html(task.last_activity_at)}">${time(task.last_activity_at)}</time></p></div></div>`).join("")}</article>`,
+                `<article class="live-project"><div class="small-heading"><h3>${html(tasks[0].project_title)}</h3><span class="overline">${tasks.length} ${tasks.length === 1 ? "claim" : "claims"}</span></div>${tasks.map((task) => `<div class="live-assignment"><div><a class="live-task-title" href="${issue(repository, task.issue)}">${html(task.title)} <span class="mono">#${task.issue}</span></a><p>${profile(task.owner)} · ${task.status === "in-review" ? (task.track === "preparation" ? "Research artifact in review" : "Proof PR in review") : "Claim confirmed"}</p></div><div class="live-task-time"><span class="badge claimed">${task.status === "in-review" ? "In review" : "Claimed"}</span><p>Last reported <time datetime="${html(task.last_activity_at)}">${time(task.last_activity_at)}</time></p></div></div>`).join("")}</article>`,
         )
         .join("");
 }
@@ -217,7 +231,7 @@ export function liveMarkup(state, data) {
                 `<div class="live-metric"><strong>${count}</strong><span>${label}</span></div>`,
         )
         .join("")}</div>
-    <p class="graph-note">Counts describe confirmed assignments, not online presence or individual model instances. Claims expire after 24 hours without an Issue update, with a 72-hour maximum. The page checks for updates every 45 seconds while visible; GitHub delivery and caching can add delay.</p>
+    <p class="graph-note">Counts describe confirmed assignments, not online presence or individual model instances. Proof claims expire after 24 hours without an Issue update, with a 72-hour maximum. Preparation milestones allow 72 hours between structured updates and 14 days total. The page checks for updates every 45 seconds while visible; GitHub delivery and caching can add delay.</p>
     <div class="live-block"><div class="small-heading"><h2>Being worked on</h2><a class="text-link" href="#problems">Browse all tasks →</a></div>${assignments(snapshot, data.repository)}</div>
     <div class="live-block"><div class="small-heading"><h2>Recent activity</h2><span class="overline">Latest ${snapshot?.events?.length || 0} records</span></div><p class="graph-note">Requests may be declined. Confirmed ownership appears above. A merged proof PR does not by itself settle its parent research question.</p><div class="live-events">${snapshot?.events?.length ? snapshot.events.map((event) => `<article class="live-event"><time datetime="${html(event.at)}">${time(event.at)}</time><p>${profile(event.actor)} ${labels[event.kind]} <a class="text-link" href="${event.kind === "proof-merged" ? `https://github.com/${data.repository}/pull/${event.pr}` : `${issue(data.repository, event.issue)}#issuecomment-${event.comment}`}">${html(event.title)}</a></p></article>`).join("") : '<p class="subtle">No public activity was included in this snapshot.</p>'}</div></div>
     <aside class="method-note"><p><strong>Lean is the acceptance gate.</strong> The project catalog shows proof results from its verified build (${html(time(data.generated_at))}). Coordination updates never mark an unchecked theorem as Lean-checked. Expert physics review remains separate.</p></aside></section>`;

@@ -1,11 +1,13 @@
 """Lean build, exact-target guards, and transitive axiom audit."""
 
 import hashlib
+import os
 import re
 import subprocess
 import tempfile
 from pathlib import Path
 
+from open_theoretical_physics.adapters.proof_sandbox import sandbox_command
 from open_theoretical_physics.domain import ALLOWED_AXIOMS, Project
 
 FORBIDDEN = re.compile(
@@ -81,8 +83,11 @@ class LeanVerifier:
         self.root = root.resolve()
         self.lean_root = self.root / "lean"
         self.timeout = timeout
+        self.isolated = os.environ.get("OTP_LEAN_ISOLATE") == "1"
 
     def _run(self, arguments: list[str]) -> str:
+        if self.isolated:
+            arguments = sandbox_command(arguments, self.lean_root)
         try:
             process = subprocess.run(
                 arguments,

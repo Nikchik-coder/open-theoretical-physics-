@@ -15,11 +15,22 @@ class CoordinatorConfig(Record):
     repository: str = Field(pattern=r"^[\w.-]+/[\w.-]+$")
     operator: str = Field(pattern=r"^[\w-]+$")
     projects: tuple[str, ...]
+    research_programs: tuple[str, ...] = ()
     runtime: Literal["laptop", "github-actions"] = "laptop"
     inactivity_hours: int = Field(default=24, ge=1, le=168)
     maximum_claim_hours: int = Field(default=72, ge=1, le=336)
     max_claims_per_user: int = Field(default=1, ge=1, le=5)
     poll_seconds: int = Field(default=300, ge=60)
+    research_inactivity_hours: int = Field(default=72, ge=24, le=168)
+    research_maximum_claim_hours: int = Field(default=336, ge=72, le=720)
+
+    def research_policy(self) -> "CoordinatorConfig":
+        return self.model_copy(
+            update={
+                "inactivity_hours": self.research_inactivity_hours,
+                "maximum_claim_hours": self.research_maximum_claim_hours,
+            }
+        )
 
     @property
     def writer(self) -> str:
@@ -33,6 +44,7 @@ class TaskState(Record):
     handled: tuple[int, ...] = ()
     accepted_pr: int | None = None
     accepted_head: str | None = None
+    research_submission: str | None = None
 
 
 def timestamp(value: str) -> datetime:
@@ -40,18 +52,32 @@ def timestamp(value: str) -> datetime:
 
 
 def expired(
-    state: TaskState, comments: list[dict], now: datetime, config: CoordinatorConfig
+    state: TaskState,
+    comments: list[dict],
+    now: datetime,
+    config: CoordinatorConfig,
+    *,
+    milestones: bool = False,
 ) -> bool:
     if not state.owner or not state.claimed_at:
         return False
     start = timestamp(state.claimed_at)
     activity = [start]
     for comment in comments:
-        if comment["user"]["login"] == state.owner:
+        if comment["user"]["login"] == state.owner and (
+            not milestones or milestone_update(comment["body"])
+        ):
             activity.append(timestamp(comment["created_at"]))
     return now - max(activity) >= timedelta(
         hours=config.inactivity_hours
     ) or now - start >= timedelta(hours=config.maximum_claim_hours)
+
+
+def milestone_update(body: str) -> bool:
+    return bool(command(body) and command(body)[0] == "update") and all(
+        re.search(rf"(?im)^\s*(?:\*\*)?{label}(?:\*\*)?\s*:\s*\S", body)
+        for label in ("Done", "Next", "Blocked", "Files", "Budget used")
+    )
 
 
 def command(body: str) -> tuple[str, str] | None:

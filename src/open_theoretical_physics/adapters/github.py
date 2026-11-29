@@ -86,10 +86,13 @@ class GitHub:
     def project_status(self, issue: dict, status: str, owner: str | None) -> None:
         current_labels = {label["name"] for label in issue["labels"]}
         current_owners = [user["login"] for user in issue.get("assignees", [])]
-        desired_state = "closed" if status == "accepted" else "open"
+        desired_state = "closed" if status in {"accepted", "reviewed"} else "open"
         if (
             current_labels
-            & {f"status:{s}" for s in ("ready", "blocked", "accepted", "in-progress", "in-review")}
+            & {
+                f"status:{s}"
+                for s in ("ready", "blocked", "accepted", "reviewed", "in-progress", "in-review")
+            }
             == {f"status:{status}"}
             and current_owners == ([owner] if owner else [])
             and issue["state"] == desired_state
@@ -115,6 +118,7 @@ class GitHub:
             "status:in-progress": "fbca04",
             "status:accepted": "0052cc",
             "status:in-review": "1d76db",
+            "status:reviewed": "7057ff",
         }
         for name, color in colors.items():
             if name not in existing:

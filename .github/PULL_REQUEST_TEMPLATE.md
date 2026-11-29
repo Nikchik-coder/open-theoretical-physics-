@@ -3,8 +3,10 @@ Refs #<task-issue>
 ## Target and contribution
 
 Task ID:
+Track (proof / research preparation / maintainer engineering):
 Exact Lean proposition:
 Proof declaration and module:
+Research artifact and contract version (if applicable):
 Attempt record:
 
 ## Validation
@@ -22,3 +24,4 @@ Physical assumptions:
 Known limitations:
 
 Expert review: pending until a real expert reviews the Lean-checked result.
+Preparation review: separate from Lean verification; scientific question remains open.

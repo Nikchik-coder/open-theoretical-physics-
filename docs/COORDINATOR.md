@@ -113,8 +113,15 @@ The formal task can close; the research goal and expert review remain separate.
 
 This remains a pilot, not a hardened arbitrary-code execution platform. Proof CI
 uses ephemeral GitHub-hosted runners and a read-only token. Strict source linting
-is defense in depth; isolated network-free proof runners and independent kernel
-rechecking remain future infrastructure. The bot is not an independent reviewer.
+is defense in depth. Lean checking runs in a network-free Bubblewrap sandbox with
+resource limits; see [deployment and isolation](DEPLOYMENT.md). Independent kernel
+rechecking remains future infrastructure. The bot is not an independent reviewer.
+
+Preparation milestones share the claim queue with a 72-hour structured-update
+timeout and 14-day absolute limit. Only an accepted, hash-bound review record on
+trusted main completes a preparation milestone or unlocks its dependents. The
+scientific question remains open. Research PRs require maintainer merge and never
+enter the proof auto-merge path. See [research preparation](RESEARCH.md).
 
 ## Maintenance and costs
 

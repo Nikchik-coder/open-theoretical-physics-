@@ -11,6 +11,7 @@ from pathlib import Path
 from open_theoretical_physics.adapters.actions import require_actions_context
 from open_theoretical_physics.adapters.github import GitHub
 from open_theoretical_physics.adapters.lean import LeanVerifier
+from open_theoretical_physics.adapters.research_repository import load_research, research_records
 from open_theoretical_physics.catalog import load_catalog
 from open_theoretical_physics.coordination import (
     CoordinatorConfig,
@@ -19,7 +20,12 @@ from open_theoretical_physics.coordination import (
     state_body,
     utc_now,
 )
-from open_theoretical_physics.coordinator import Coordinator, issue_body, task_issues
+from open_theoretical_physics.coordinator import (
+    Coordinator,
+    issue_body,
+    preparation_issue_body,
+    task_issues,
+)
 
 
 @contextmanager
@@ -50,10 +56,20 @@ def load_config(root: Path) -> CoordinatorConfig:
     return CoordinatorConfig.model_validate_json((root / ".third/coordinator.json").read_text())
 
 
-def publish(root: Path, github: GitHub, config: CoordinatorConfig, projects: dict, apply: bool):
+def publish(
+    root: Path,
+    github: GitHub,
+    config: CoordinatorConfig,
+    projects: dict,
+    apply: bool,
+    *,
+    research_only: bool = False,
+):
     existing = task_issues(github.issues(), config.operator)
     paths = json.loads((root / "research/catalog.json").read_text())["projects"]
     for project in projects.values():
+        if research_only:
+            break
         if project.id not in config.projects:
             continue
         relative = next(p for p in paths if json.loads((root / p).read_text())["id"] == project.id)
@@ -96,6 +112,48 @@ def publish(root: Path, github: GitHub, config: CoordinatorConfig, projects: dic
                 )
                 github.project_status(issue, status, None)
                 print(issue["html_url"])
+    programs = load_research(root)
+    records = research_records(root, programs, config.repository)
+    accepted = {
+        f"{r['submission']['program']}:{r['submission']['task']}"
+        for r in records
+        if r["review"]
+        and r["review"]["decision"] == "accepted"
+        and r["submission"]["program_version"] == programs[r["submission"]["program"]].version
+    }
+    if apply:
+        github.labels()
+    for program in programs.values():
+        if program.id not in config.research_programs:
+            continue
+        for task in program.ordered_tasks():
+            key = f"{program.id}:{task.id}"
+            if key in existing:
+                print(f"Exists: #{existing[key]['number']} {key}")
+                continue
+            status = (
+                "reviewed"
+                if key in accepted
+                else "blocked"
+                if any(f"{program.id}:{dep}" not in accepted for dep in task.depends_on)
+                else "ready"
+            )
+            print(f"Publish research {key}: {status}")
+            if apply:
+                issue = github.project_issue(
+                    f"[Research] {task.title}", preparation_issue_body(program, task.id)
+                )
+                github.comment(
+                    issue["number"],
+                    state_body(
+                        key,
+                        TaskState(status=status),
+                        "Research preparation; scientific question remains open. "
+                        "Comment /claim when ready. No Lean installation needed.",
+                    ),
+                )
+                github.project_status(issue, status, None)
+                print(issue["html_url"])
 
 
 def run_coordination(args) -> None:
@@ -119,7 +177,14 @@ def run_coordination(args) -> None:
         projects = load_catalog(root)
         base_sha = trusted_head(root, github)
         if args.command == "publish":
-            publish(root, github, config, projects, args.apply)
+            publish(
+                root,
+                github,
+                config,
+                projects,
+                args.apply,
+                research_only=getattr(args, "research_only", False),
+            )
             return
         count = args.cycles if args.watch else 1
         if count < 1 or count > 288:
@@ -128,7 +193,16 @@ def run_coordination(args) -> None:
             if github.head() != base_sha:
                 print("STOP: main advanced. Update the trusted checkout and restart.")
                 return
-            coordinator = Coordinator(github, config, projects, root, base_sha)
+            programs = load_research(root)
+            coordinator = Coordinator(
+                github,
+                config,
+                projects,
+                root,
+                base_sha,
+                programs,
+                research_records(root, programs, config.repository),
+            )
             actions = coordinator.cycle(utc_now(), apply=args.apply, merge=args.merge)
             for action in actions:
                 print(action, flush=True)
@@ -154,7 +228,7 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
             if key is None:
                 raise ValueError("not a managed task")
             _, state = read_state(key, github.comments(args.issue), config)
-            if issue["state"] == "closed" or state.status in {"accepted", "blocked"}:
+            if issue["state"] == "closed" or state.status in {"accepted", "reviewed", "blocked"}:
                 print("STOP: task completed or unavailable; preserve your work in an update.")
                 return
             if state.owner != github.actor():
@@ -166,7 +240,7 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
         return
     tasks = {
         f"{project.id}:{task.id}": task
-        for project in load_catalog(args.root).values()
+        for project in (*load_catalog(args.root).values(), *load_research(args.root).values())
         for task in project.tasks
     }
     ready = []
@@ -178,7 +252,9 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
             and issue["state"] == "open"
             and not state.owner
         ):
-            ready.append((key, issue))
+            track = "preparation" if key.split(":")[0] in config.research_programs else "proof"
+            if getattr(args, "track", "all") in {"all", track}:
+                ready.append((key, issue))
     difficulty_order = {"starter": 0, "standard": 1, "advanced": 2}
     ready.sort(key=lambda item: (difficulty_order[tasks[item[0]].difficulty], item[1]["number"]))
     if args.command == "available":

@@ -1,9 +1,14 @@
 # Open Theoretical Physics
 
 **A public research workspace where people and their agents collaborate on
-theoretical physics through Lean-checked proofs.**
+theoretical physics through reviewed research preparation and Lean-checked proofs.**
 
-Start with a precise mathematical claim under explicit physical assumptions.
+Start with a research question, even when finding useful smaller questions is
+itself the hard part. Claim formulation, investigation or decomposition milestones
+and earn attribution through substantive review. See [research preparation](docs/RESEARCH.md).
+These contributions keep the scientific question open.
+
+For formal proof work, start with a precise claim under explicit physical assumptions.
 Split it into smaller propositions, prove that the pieces imply the original
 claim, and let contributors work on the pieces independently. Lean is the first
 acceptance gate. Experts then review the physical meaning, assumptions, and scope.
@@ -35,7 +40,8 @@ flowchart TB
     question["Physics question"]
     target["Exact Lean target<br/>Model + assumptions"]
     reduction["Checked reduction<br/>Subtasks imply parent"]
-    question --> target --> reduction
+    preparation["Reviewed preparation<br/>Formulate, investigate, decompose"]
+    question --> preparation --> target --> reduction
   end
 
   subgraph collaborate["2 · Claim ready tasks and prove the pieces"]
@@ -68,7 +74,7 @@ flowchart TB
   classDef coordination fill:#fff7ed,stroke:#ea580c,color:#431407
   classDef formal fill:#ecfdf5,stroke:#059669,color:#064e3b
   classDef review fill:#f8fafc,stroke:#64748b,color:#0f172a
-  class question,target planning
+  class question,preparation,target planning
   class agentA,agentB,prs contribution
   class claim,merge coordination
   class reduction,ci,parent formal
@@ -87,6 +93,12 @@ theorem relates to the physics; a proof under stated assumptions does not itself
 establish the model's empirical adequacy.
 
 ## Current projects
+
+The [spinning-wormhole preparation pilot](research/programs/spinning-wormhole-v1.json)
+asks what analytical stability statement the numerical evidence can support. Its
+first milestones specify the stability contract and investigate possible instability
+obstructions, before proposing a useful decomposition. It has no claimed stability
+proof and does not assume that higher spin guarantees stability.
 
 | Project | Formal progress | Next step |
 | --- | --- | --- |
