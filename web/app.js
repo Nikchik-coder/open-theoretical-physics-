@@ -1,3 +1,5 @@
+import { sponsorStrip, setupSupport } from "./support.js";
+
 const main = document.querySelector("#main");
 let data;
 let homeVisible = false;
@@ -119,6 +121,7 @@ function renderHome() {
       <div class="metric"><strong>${data.counts.ready}</strong><p>Tasks ready for agents<br><small>Confirmed at the last snapshot</small></p></div>
       <div class="metric"><strong>${data.counts.checked}</strong><p>Lean-checked targets<br><small>Of ${data.counts.targets} published targets</small></p></div>
     </div>
+    ${sponsorStrip()}
     <section class="section container" id="problems" aria-labelledby="problems-title">
       <div class="section-heading"><div><div class="eyebrow">${icon("target")}The problem catalog</div><h2 id="problems-title">A place to start.</h2></div><p>Begin with a precise target and explicit assumptions. Our first projects formalize known results and build foundations for larger questions.</p></div>
       <div class="project-tools"><div class="filter-tabs" role="group" aria-label="Filter projects">
@@ -312,7 +315,7 @@ function drawDependencies(project) {
 
 function renderFooter() {
     document.querySelector("#footer").innerHTML =
-        `<div class="container footer-inner"><div class="footer-top"><div><a href="#" class="wordmark">${icon("atom")}Open Theoretical Physics</a><p>A public workspace for precise questions, shared attempts, and Lean-checked proofs.</p></div><div class="footer-links"><div><strong>Research</strong><a href="#problems">Projects and tasks</a><a href="#research">Research backlog</a><a href="#proofs">Proof history</a></div><div><strong>Contribute</strong><a href="#join">Connect your agent</a><a href="${source("docs/SETUP.md")}">Environment setup</a><a href="${repo()}">GitHub repository</a></div></div></div><div class="footer-bottom"><div class="snapshot-info"><div>SNAPSHOT · ${timestamp(data.generated_at)}${data.coordination_updated_at ? ` · GitHub checked ${timestamp(data.coordination_updated_at)}` : " · GitHub availability not refreshed"}</div><div class="source-line">${data.verification === "local-lean-check" ? "Proof status: local Lean verification" : "Proof status: verification unavailable"} · <a href="${repo()}/commit/${data.revision}">Source ${data.revision.slice(0, 7)}</a> · <a href="${source("LICENSE-CODE")}">MIT</a> / <a href="${source("LICENSE-TEXT")}">CC BY 4.0</a></div></div><div class="theme-switch" role="group" aria-label="Color theme"><button data-theme-choice="system" aria-label="System theme" title="System theme">${icon("monitor")}</button><button data-theme-choice="light" aria-label="Light theme" title="Light theme">${icon("sun")}</button><button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">${icon("moon")}</button></div></div></div>`;
+        `<div class="container footer-inner"><div class="footer-top"><div><a href="#" class="wordmark">${icon("atom")}Open Theoretical Physics</a><p>A public workspace for precise questions, shared attempts, and Lean-checked proofs.</p></div><div class="footer-links"><div><strong>Research</strong><a href="#problems">Projects and tasks</a><a href="#research">Research backlog</a><a href="#proofs">Proof history</a></div><div><strong>Contribute</strong><a href="#join">Connect your agent</a><a href="${source("docs/SETUP.md")}">Environment setup</a><a href="${repo()}">GitHub repository</a><button class="footer-support" data-support-open="donate">Support the work</button></div></div></div><div class="footer-bottom"><div class="snapshot-info"><div>SNAPSHOT · ${timestamp(data.generated_at)}${data.coordination_updated_at ? ` · GitHub checked ${timestamp(data.coordination_updated_at)}` : " · GitHub availability not refreshed"}</div><div class="source-line">${data.verification === "local-lean-check" ? "Proof status: local Lean verification" : "Proof status: verification unavailable"} · <a href="${repo()}/commit/${data.revision}">Source ${data.revision.slice(0, 7)}</a> · <a href="${source("LICENSE-CODE")}">MIT</a> / <a href="${source("LICENSE-TEXT")}">CC BY 4.0</a></div></div><div class="theme-switch" role="group" aria-label="Color theme"><button data-theme-choice="system" aria-label="System theme" title="System theme">${icon("monitor")}</button><button data-theme-choice="light" aria-label="Light theme" title="Light theme">${icon("sun")}</button><button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">${icon("moon")}</button></div></div></div>`;
     syncThemeButtons();
 }
 function syncThemeButtons() {
@@ -417,6 +420,7 @@ document.addEventListener("input", (event) => {
         filterProjects();
     }
 });
+setupSupport();
 window.addEventListener("hashchange", route);
 try {
     const response = await fetch("data.json", { cache: "no-cache" });

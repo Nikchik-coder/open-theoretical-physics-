@@ -53,7 +53,7 @@ def main() -> None:
     )
     output = root / "web/dist"
     output.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "app.js", "styles.css"):
+    for name in ("index.html", "app.js", "support.js", "styles.css"):
         shutil.copy2(root / "web" / name, output / name)
     shutil.copytree(root / "web/assets", output / "assets", dirs_exist_ok=True)
     shutil.copy2(root / "join.txt", output / "join.txt")

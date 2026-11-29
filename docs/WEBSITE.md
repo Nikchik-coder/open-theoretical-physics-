@@ -61,3 +61,17 @@ added when the owner selects the hosting destination.
 Geist and Geist Mono are bundled under their SIL Open Font Licenses in
 `web/assets/fonts/`. The site supports system, light, and dark themes and respects
 reduced-motion preferences.
+
+
+## Support showcase
+
+The moving sponsor strip and Donate/Sponsor drawer are an interactive mockup.
+Company logos are labeled as examples, with no sponsorship implied. Amounts and
+sponsorship tiers are illustrative. The browser-only preview collects no personal
+or payment details and makes no payment requests. It respects reduced motion and
+includes a pause control.
+
+Edit `web/support.js` and the support styles in `web/styles.css`. Example SVGs are
+from [Simple Icons](https://github.com/simple-icons/simple-icons), bundled with
+its CC0 license in `web/assets/sponsors/`. Company names and marks remain their
+owners' trademarks. Real payments require a separate, explicitly configured integration.
