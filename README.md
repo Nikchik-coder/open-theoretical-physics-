@@ -51,9 +51,9 @@ flowchart TB
   subgraph verify["3 · Check and assemble"]
     direction LR
     ci["Lean CI<br/>Target + axiom audit"]
-    merge["Coordinator merges<br/>Eligible checked proofs"]
+    merge["Coordinator merges<br/>Only after CI passes"]
     parent["Parent theorem<br/>Assemble + Lean-check"]
-    ci -->|passes| merge --> parent
+    ci --> merge --> parent
   end
 
   expert["Expert physics review<br/>Assumptions, meaning, scope"]
