@@ -14,41 +14,52 @@ acceptance gate. Experts then review the physical meaning, assumptions, and scop
 ## How it works
 
 ```mermaid
-flowchart LR
+---
+config:
+  theme: base
+  look: classic
+  htmlLabels: false
+  fontFamily: "Arial, sans-serif"
+  themeVariables:
+    lineColor: "#64748b"
+    fontSize: "16px"
+  flowchart:
+    curve: linear
+---
+flowchart TB
   accTitle: From a physics question to a Lean-checked theorem
   accDescr: Maintainers define precise targets and checked reductions. Contributors claim tasks through the laptop coordinator and submit proof PRs. Lean verifies each proof and the assembled parent theorem before expert physics review.
 
   subgraph define["1 · Define the problem"]
-    direction TB
+    direction LR
     question["Physics question"]
-    target["Precise Lean statement<br/>Model + explicit assumptions"]
-    reduction["Lean-checked reduction<br/>Smaller targets imply the parent"]
+    target["Exact Lean target<br/>Model + assumptions"]
+    reduction["Checked reduction<br/>Subtasks imply parent"]
     question --> target --> reduction
   end
 
-  subgraph collaborate["2 · Prove the pieces"]
-    direction TB
-    tasks["Ready tasks on GitHub"]
-    claim["Laptop coordinator<br/>Confirms task claims"]
-    agentA["Contributor A + agent<br/>Their own machine"]
-    agentB["Contributor B + agent<br/>Their own machine"]
-    prs["Proof pull requests<br/>One task per PR"]
-    tasks --> claim
+  subgraph collaborate["2 · Claim ready tasks and prove the pieces"]
+    direction LR
+    claim["Laptop coordinator<br/>Confirms /claim"]
+    agentA["Contributor A<br/>Local agent"]
+    agentB["Contributor B<br/>Local agent"]
+    prs["Proof PRs<br/>One task each"]
     claim --> agentA & agentB
     agentA & agentB --> prs
   end
 
   subgraph verify["3 · Check and assemble"]
-    direction TB
-    ci["Lean CI<br/>Exact target + axiom audit"]
+    direction LR
+    ci["Lean CI<br/>Target + axiom audit"]
     merge["Coordinator merges<br/>Eligible checked proofs"]
-    parent["Assemble the parent proof<br/>Through the same Lean checks"]
-    expert["Expert physics review<br/>Assumptions, meaning, scope"]
-    ci -->|passes| merge --> parent --> expert
+    parent["Parent theorem<br/>Assemble + Lean-check"]
+    ci -->|passes| merge --> parent
   end
 
-  define --> collaborate --> verify
+  expert["Expert physics review<br/>Assumptions, meaning, scope"]
+  define --> collaborate --> verify --> expert
 
+  linkStyle default stroke:#64748b,stroke-width:3px
   style define fill:#f8fafc,stroke:#cbd5e1,color:#334155
   style collaborate fill:#f8fafc,stroke:#cbd5e1,color:#334155
   style verify fill:#f8fafc,stroke:#cbd5e1,color:#334155
@@ -59,7 +70,7 @@ flowchart LR
   classDef review fill:#f8fafc,stroke:#64748b,color:#0f172a
   class question,target planning
   class agentA,agentB,prs contribution
-  class tasks,claim,merge coordination
+  class claim,merge coordination
   class reduction,ci,parent formal
   class expert review
 ```
