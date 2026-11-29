@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from open_theoretical_physics.adapters.public_site import PublicGitHubSnapshot, site_content
+from open_theoretical_physics.adapters.static_site import render_static_catalog, render_static_index
 from open_theoretical_physics.application import build_site_snapshot
 from open_theoretical_physics.catalog import load_catalog
 from open_theoretical_physics.coordination import CoordinatorConfig, TaskState, state_body
@@ -166,3 +167,52 @@ def test_checked_starter_warmups_do_not_mark_the_parent_checked(projects):
     assert project["goal_status"] == "open"
     assert project["tasks"][0]["difficulty"] == "starter"
     assert project["tasks"][0]["guidance"]
+
+
+def test_static_page_exposes_exact_contracts_and_claim_without_javascript(projects):
+    publications = {
+        "tasks": {"constant-acceleration:initial-conditions": {"status": "ready", "issue": 18}}
+    }
+    data = snapshot(projects, report_for(projects, {"work-energy-reduction"}), publications)
+    template = (ROOT / "web/index.html").read_text()
+    html = render_static_index(template, data)
+    assert "Loading the research catalog" not in html
+    assert 'href="https://github.com/owner/research/issues/18"' in html
+    assert "gh issue comment 18 --repo owner/research" in html
+    assert "Claim first, install Lean after confirmation" in html
+    for project in data["projects"]:
+        for task in project["tasks"]:
+            assert task["target"] in html
+            assert task["proof_declaration"] in html
+            assert task["proof_path"] in html
+    assert html.count('id="task-') == data["counts"]["targets"]
+    assert html.count('src="app.js"') == 1
+
+
+@pytest.mark.parametrize("status", ["in-progress", "blocked", "accepted"])
+def test_static_page_never_offers_claim_commands_for_unavailable_tasks(projects, status):
+    publications = {
+        "tasks": {"constant-acceleration:initial-conditions": {"status": status, "issue": 18}}
+    }
+    html = render_static_catalog(snapshot(projects, None, publications))
+    assert "gh issue comment 18" not in html
+    assert "No ready tasks are confirmed" in html
+
+
+def test_static_page_escapes_titles_guidance_and_github_owners(projects):
+    data = snapshot(projects, None)
+    task = data["projects"][0]["tasks"][0]
+    task.update(title="<script>alert(1)</script>", guidance='<img src=x onerror="alert(1)">')
+    task["owner"] = '<iframe src="bad">'
+    html = render_static_catalog(data)
+    assert "<script>" not in html and "<img " not in html and "<iframe " not in html
+    assert "&lt;script&gt;" in html
+
+
+@pytest.mark.parametrize(
+    "template",
+    ["missing", "<!-- catalog:end --><!-- catalog:start -->", "<!-- catalog:start -->" * 2],
+)
+def test_static_render_rejects_missing_duplicate_or_reversed_markers(projects, template):
+    with pytest.raises(ValueError, match="catalog"):
+        render_static_index(template, snapshot(projects, None))

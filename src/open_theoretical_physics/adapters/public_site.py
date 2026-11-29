@@ -1,10 +1,11 @@
 """Read public coordination records and curated site content; never issue GitHub writes."""
 
 import json
+from datetime import datetime
 from pathlib import Path
 
 from open_theoretical_physics.adapters.github import GitHub
-from open_theoretical_physics.coordination import CoordinatorConfig, read_state
+from open_theoretical_physics.coordination import CoordinatorConfig, command, expired, read_state
 from open_theoretical_physics.coordinator import task_issues
 
 
@@ -33,17 +34,48 @@ class PublicGitHubSnapshot:
 
     def read(self, *, updated_at: str, proof_prs: list[int]) -> dict:
         tasks = {}
+        events = []
         pulls = set(proof_prs)
         for key, issue in task_issues(self.github.issues(), self.config.operator).items():
-            comment_id, state = read_state(key, self.github.comments(issue["number"]), self.config)
+            comments = self.github.comments(issue["number"])
+            comment_id, state = read_state(key, comments, self.config)
             if comment_id is None:
                 continue
+            owner_comments = [
+                c["created_at"] for c in comments if c["user"]["login"] == state.owner
+            ]
+            claim_expired = bool(state.owner) and expired(
+                state, comments, datetime.fromisoformat(updated_at), self.config
+            )
             tasks[key] = {
                 "issue": issue["number"],
-                "status": state.status,
-                "owner": state.owner,
+                "status": "expired" if claim_expired else state.status,
+                "owner": None if claim_expired else state.owner,
+                "claimed_at": state.claimed_at,
+                "last_activity_at": max(owner_comments, default=state.claimed_at),
                 "accepted_pr": state.accepted_pr,
             }
+            for comment in comments:
+                cmd = command(comment["body"])
+                if not cmd or comment["id"] not in state.handled:
+                    continue
+                # Handled requests may have been declined. Never present them as
+                # successful assignments; the current trusted state decides ownership.
+                events.append(
+                    {
+                        "id": f"comment-{comment['id']}",
+                        "task": key,
+                        "issue": issue["number"],
+                        "comment": comment["id"],
+                        "kind": {
+                            "claim": "claim-requested",
+                            "release": "release-requested",
+                            "update": "progress-reported",
+                        }[cmd[0]],
+                        "actor": comment["user"]["login"],
+                        "at": comment["created_at"],
+                    }
+                )
             if state.accepted_pr:
                 pulls.add(state.accepted_pr)
         activity = []
@@ -62,4 +94,4 @@ class PublicGitHubSnapshot:
                         "merged_at": pull["merged_at"],
                     }
                 )
-        return {"updated_at": updated_at, "tasks": tasks, "activity": activity}
+        return {"updated_at": updated_at, "tasks": tasks, "activity": activity, "events": events}

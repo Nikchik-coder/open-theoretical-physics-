@@ -148,7 +148,7 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
     if args.command == "watch":
         if not 1 <= args.cycles <= 288:
             raise ValueError("cycles must be between 1 and 288")
-        for _ in range(args.cycles):
+        for index in range(args.cycles):
             issue = github.api(github.repo(f"/issues/{args.issue}"))
             key = next((k for k, v in issues.items() if v["number"] == args.issue), None)
             if key is None:
@@ -161,7 +161,8 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
                 print("STOP: no confirmed claim for this account; wait or request another task.")
                 return
             print(f"CONTINUE: #{args.issue}, owner {state.owner}", flush=True)
-            time.sleep(config.poll_seconds)
+            if index + 1 < args.cycles:
+                time.sleep(config.poll_seconds)
         return
     tasks = {
         f"{project.id}:{task.id}": task

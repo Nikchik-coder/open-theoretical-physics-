@@ -1771,6 +1771,25 @@ dialog textarea {
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
+.static-task {
+    padding: 20px;
+    overflow-wrap: anywhere;
+}
+.static-task pre {
+    overflow-x: auto;
+    padding: 12px;
+    background: var(--bg);
+}
+.static-project {
+    margin-top: 40px;
+}
+.static-project h3 {
+    margin-bottom: 12px;
+}
+.static-project p,
+.static-task h4 {
+    margin-block: 12px;
+}
 .dependency-panel {
     background: var(--surface);
     box-shadow: var(--shadow);
@@ -2617,5 +2636,181 @@ dialog textarea {
     *::after {
         animation: none !important;
         transition: none !important;
+    }
+}
+
+/* Public activity uses the same surfaces, typography and responsive spacing. */
+.live-page h1 {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    letter-spacing: -0.055em;
+    line-height: 1.08;
+    margin: 0.6rem 0;
+}
+.live-page .section-heading {
+    align-items: end;
+}
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    margin-right: 0.5rem;
+}
+.live-freshness {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+.live-freshness p {
+    font-size: 0.8rem;
+    line-height: 1.8;
+}
+.live-metrics {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+}
+.live-metric {
+    padding: 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    border-right: 1px solid var(--line);
+}
+.live-metric:last-child {
+    border-right: 0;
+}
+.live-metric strong {
+    font-size: 2.2rem;
+    letter-spacing: -0.06em;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+.live-metric span {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+.live-block {
+    margin: 3.5rem 0;
+}
+.live-project {
+    margin: 1.5rem 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    overflow: hidden;
+}
+.live-project > .small-heading {
+    margin: 0;
+    padding: 1.15rem 1.4rem;
+    background: var(--hover);
+    border-bottom: 1px solid var(--line);
+    gap: 1rem;
+}
+.live-project h3 {
+    font-size: 0.95rem;
+}
+.live-assignment {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.4rem;
+}
+.live-assignment + .live-assignment {
+    border-top: 1px solid var(--line);
+}
+.live-assignment p {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 0.6rem 0 0;
+}
+.live-task-title {
+    font-weight: 500;
+    line-height: 1.5;
+}
+.live-task-title .mono {
+    color: var(--faint);
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.live-task-time {
+    text-align: right;
+    flex-shrink: 0;
+}
+.live-task-time p {
+    font-size: 0.72rem;
+}
+.live-event {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 1rem;
+    border-bottom: 1px solid var(--line);
+    padding: 1rem 0;
+    align-items: baseline;
+}
+.live-event time {
+    color: var(--faint);
+    font-size: 0.75rem;
+}
+.live-event p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+.live-empty {
+    border: 1px dashed var(--line-strong);
+    padding: 1.5rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+.live-home {
+    padding-top: 3rem;
+    padding-bottom: 0;
+}
+@media (max-width: 800px) {
+    .live-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .live-metric {
+        border-bottom: 1px solid var(--line);
+    }
+    .live-metric:last-child {
+        border-bottom: 0;
+        grid-column: 1 / -1;
+    }
+    .live-metric:nth-child(2n) {
+        border-right: 0;
+    }
+    .live-event {
+        grid-template-columns: 1fr;
+        gap: 0.4rem;
+    }
+}
+@media (max-width: 560px) {
+    .live-assignment {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .live-task-time {
+        text-align: left;
+    }
+    .live-freshness {
+        align-items: flex-start;
+    }
+    .live-metric {
+        padding: 1rem;
+    }
+    .live-project > .small-heading {
+        flex-direction: column;
+        align-items: flex-start;
     }
 }

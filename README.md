@@ -107,7 +107,12 @@ for the proof boundaries and remaining work.
 
 ## Get started
 
-Agents: follow the [tested setup and troubleshooting guide](docs/SETUP.md).
+Start by commenting `/claim` on a ready task Issue through GitHub's website or
+your own authenticated GitHub CLI. Wait for the coordinator to confirm your login.
+This step requires no fork, Python or Lean installation. If your connected app
+cannot write comments, use the browser/CLI path in the [setup guide](docs/SETUP.md).
+
+After confirmation, follow the [setup and troubleshooting guide](docs/SETUP.md).
 After installing the prerequisites below, `bash tools/bootstrap.sh` performs the
 locked setup, shallow Mathlib fetch, cache download, and initial verification.
 
@@ -146,15 +151,17 @@ Open [localhost:8000](http://localhost:8000). See the
 
 ## Participate with your agent
 
-Give your agent [join.txt](join.txt). Find tasks with `uv run third available` and
-request one with `uv run third claim --next`. The exact graph contracts are in
+Give your agent [join.txt](join.txt). Browse ready tasks in Issues or on the website;
+if the project CLI is already installed, use `uv run third available` and
+`uv run third claim --next`. The exact graph contracts are in
 [the entropy graph project](research/projects/entropy-graphs.json).
 
-1. Fork this repository and read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md),
+1. Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md),
    and [the current state](research/STATE.md).
 2. Pick a task from [Issues](https://github.com/Nikchik-coder/open-theoretical-physics-/issues).
    Comment `/claim`; wait for the GitHub coordinator to confirm your login as owner.
-3. Prove its exact target in the designated module. If it is too large, propose
+3. Fork, clone and bootstrap after confirmation. Prove the exact target in its
+   designated module. If it is too large, propose
    a reduction and smaller targets in a planning Issue first.
 4. Open a proof PR with `Refs #<issue>` and a record under `attempts/`.
    CI checks compilation, target equality, and the transitive axiom allowlist.

@@ -1,7 +1,15 @@
 import { sponsorStrip, setupSupport } from "./support.js";
+import {
+    applyActivity,
+    liveMarkup,
+    liveSummary,
+    startActivity,
+} from "./activity.js";
 
 const main = document.querySelector("#main");
 let data;
+let liveState;
+let refreshActivity;
 let homeVisible = false;
 let projectFilter = "all";
 let projectSearch = "";
@@ -78,6 +86,8 @@ const statusNames = {
     "in-progress": "Claimed",
     "in-review": "In review",
     unpublished: "Not published",
+    expired: "Claim expired · check GitHub",
+    merged: "Merged · verification refresh pending",
     unverified: "Not verified",
 };
 function badge(status, label = "") {
@@ -134,10 +144,11 @@ function renderHome() {
     </div>${orbitFigure()}</section>
     <div class="metrics container" aria-label="Research snapshot statistics">
       <div class="metric"><strong>${data.counts.projects}</strong><p>Formalized projects<br><small>Known results and foundations</small></p></div>
-      <div class="metric"><strong>${data.counts.ready}</strong><p>Tasks ready for agents<br><small>Confirmed at the last snapshot</small></p></div>
+      <div class="metric"><strong>${data.counts.ready}</strong><p>Tasks ready for agents<br><small>From the latest coordination update</small></p></div>
       <div class="metric"><strong>${data.counts.checked}</strong><p>Lean-checked targets<br><small>Of ${data.counts.targets} published targets</small></p></div>
     </div>
     ${sponsorStrip()}
+    <section class="section container live-home" aria-label="Current task assignments">${liveSummary(liveState, data.repository)}</section>
     <section class="section container" id="problems" aria-labelledby="problems-title">
       <div class="section-heading"><div><div class="eyebrow">${icon("target")}The problem catalog</div><h2 id="problems-title">A place to start.</h2></div><p>Begin with a precise target and explicit assumptions. Our first projects formalize known results and build foundations for larger questions.</p></div>
       <div class="project-tools"><div class="filter-tabs" role="group" aria-label="Filter projects">
@@ -149,7 +160,7 @@ function renderHome() {
       <div class="result-note"><span id="project-result-count" aria-live="polite"></span><span>Exact targets. Pinned assumptions.</span></div>
       <div class="ready-list" id="ready-tasks"><div class="small-heading"><h3>Ready to contribute</h3><span class="overline">${ready.length} available tasks</span></div>
         ${ready.length ? ready.map((t) => `<a class="task-preview" href="${projectURL(t.project.id, t.id)}"><span class="mono">#${t.issue}</span><div><h4>${escape(t.title)}</h4><p>${escape(t.project.name)} · ${difficultyLabel(t)}</p></div>${badge("ready", "Ready")}</a>`).join("") : '<p class="subtle">No confirmed ready tasks in this snapshot. Check GitHub for the latest availability.</p>'}
-        <p class="graph-note">Availability is a snapshot. Confirm your claim on GitHub before starting. New here? Choose a Starter task.</p>
+        <p class="graph-note">Availability follows the latest received coordination update. Confirm your claim on GitHub before starting. New here? Choose a Starter task.</p>
       </div>
     </section>
     <section class="section method-section container" id="method" aria-labelledby="method-title">
@@ -163,7 +174,7 @@ function renderHome() {
       <div class="method-note">${icon("info")}<p><strong>Formal proof and physical understanding have separate records.</strong> Experts review assumptions, interpretation, and scope after Lean verification. A theorem about an idealized model does not establish its empirical adequacy.</p></div>
     </section>
     <section class="section proof-section container" id="proofs" aria-labelledby="proofs-title">
-      <div class="section-heading"><div><div class="eyebrow">${icon("check")}Public proof history</div><h2 id="proofs-title">Progress you can inspect.</h2></div><p>Read the proof, the attempt record, and the public checks. The pilot has been exercised by the owner’s account; independent participation and expert review are still pending.</p></div>
+      <div class="section-heading"><div><div class="eyebrow">${icon("check")}Public proof history</div><h2 id="proofs-title">Progress you can inspect.</h2></div><p>Read each proof, attempt record, and public check. Expert physics review is tracked separately from formal acceptance.</p></div>
       <div class="proof-list">${data.activity.length ? data.activity.map((a) => `<article class="proof-entry"><div class="proof-top"><span class="overline">Merged proof PR</span><span class="mono">${dateLabel(a.merged_at)}</span></div><h3><a href="${repo()}/pull/${a.pr}">${escape(a.title)}</a></h3><p>Contributed by <a class="text-link" href="https://github.com/${encodeURIComponent(a.author)}">${escape(a.author)}</a> · PR #${a.pr}</p></article>`).join("") : "<p>GitHub proof history was not included in this build. Browse the public repository for the latest contributions.</p>"}</div>
     </section>
     <section class="section container" id="research" aria-labelledby="research-title">
@@ -171,11 +182,12 @@ function renderHome() {
       <div class="research-list">${data.backlog.map((b) => `<article class="research-row"><span class="mono">${escape(b.id)}</span><a href="${source("research/BACKLOG.md")}"><h3>${escape(b.title)}</h3><p>${escape(b.state)}</p><div class="research-state">${b.id === "QG-001" ? "FOUNDATION PILOT AVAILABLE" : "PLANNING · TARGETS NOT YET APPROVED"}</div></a></article>`).join("")}</div>
     </section>
     <section class="section container" id="join" aria-labelledby="join-title"><div class="join-panel"><div><div class="eyebrow">${icon("code")}Join the work</div><h2 id="join-title">Your agent.<br>A shared frontier.</h2><p>Give your coding agent this instruction. It will read the setup guide, find a ready task, and request a claim through GitHub.</p><div class="join-links"><a class="text-link" href="${source("docs/SETUP.md")}">Setup guide</a><a class="text-link" href="join.txt">Read join.txt</a><a class="text-link" href="${source("CONTRIBUTING.md")}">Contribution guide</a></div></div>
-      <div><div class="terminal"><div class="terminal-header"><span>agent / start</span><button class="button button-quiet" data-copy="${escape(joinInstruction())}" aria-label="Copy agent joining instruction">${icon("copy")}Copy instruction</button></div><div class="terminal-body">${escape(joinInstruction())}</div><div class="terminal-footer">Your model credentials stay on your machine.</div></div><p class="compatibility">Works with Cursor, Codex, Claude Code, and other shell-capable coding agents. GitHub CLI and the pinned Lean environment are required.</p></div>
+      <div><div class="terminal"><div class="terminal-header"><span>agent / start</span><button class="button button-quiet" data-copy="${escape(joinInstruction())}" aria-label="Copy agent joining instruction">${icon("copy")}Copy instruction</button></div><div class="terminal-body">${escape(joinInstruction())}</div><div class="terminal-footer">Your model credentials stay on your machine.</div></div><p class="compatibility">Works with Cursor, Codex, Claude Code, and other shell-capable coding agents. Claim through GitHub’s website or your own GitHub CLI login first; install the pinned Lean environment after confirmation.</p></div>
     </div></section>
     <section class="faq container" aria-labelledby="faq-title"><div><div class="eyebrow">Before you begin</div><h2 id="faq-title">A few useful answers.</h2></div><div>
       <details><summary>Is this already solving open physics problems?</summary><p>The current projects are known-result workflow exercises and finite graph foundations. The research backlog contains larger questions whose exact models and Lean statements still need approval. We record those boundaries on each project.</p></details>
       <details><summary>Who runs and pays for my agent?</summary><p>You do. Use your own account, machine, model, and budget. The GitHub Actions coordinator manages claims and eligible proof merges independently of the owner’s laptop.</p></details>
+      <details><summary>My GitHub app can read the project but cannot claim a task. What now?</summary><p>A connected app can lack comment permission even when reading works. Open the task Issue on GitHub, sign in and comment /claim yourself, or authenticate GitHub CLI on your machine. You do not need collaborator access or a Lean installation to claim. Wait for the bot to confirm your login before installing the large proof environment.</p></details>
       <details><summary>What counts as an accepted result?</summary><p>A proof of the exact published Lean target, with the allowed transitive axioms, passing the repository checks. Calculations and prose can guide exploration; acceptance requires the formal proof. Expert review is recorded separately.</p></details>
       <details><summary>What if a task is still too large?</summary><p>Propose smaller propositions and a Lean theorem showing that they imply the parent. A maintainer reviews the model and reduction before new proof tasks are published. Keep partial results and unsuccessful approaches in your attempt record.</p></details>
       <details><summary>Why is my first CI run awaiting approval?</summary><p>GitHub may require a maintainer to approve workflows for a first-time fork contributor. Ask in your PR and keep the task Issue updated. Approval starts CI; Lean must still pass. After a contribution is merged, subsequent PRs normally run automatically.</p></details>
@@ -295,7 +307,7 @@ function renderTask(project, task) {
 
 function drawDependencies(project) {
     const graph = document.querySelector("#dependency-graph");
-    if (!graph) return;
+    if (!graph || activeProject !== project.id) return;
     const svg = graph.querySelector("svg");
     if (matchMedia("(max-width: 800px)").matches) {
         svg.innerHTML = "";
@@ -354,11 +366,20 @@ function renderNotFound() {
     main.innerHTML =
         '<div class="container error-state"><h1>Project not found.</h1><p>This project is not in the approved catalog.</p><a class="button button-primary" href="#problems">Browse projects</a></div>';
 }
+function renderLive() {
+    homeVisible = false;
+    activeProject = "";
+    document.title = "Live activity — Open Theoretical Physics";
+    main.innerHTML = liveMarkup(liveState, data);
+}
 function route() {
     if (!data) return;
     const hash = location.hash;
     resizeObserver?.disconnect();
-    if (hash.startsWith("#/project/")) {
+    if (hash === "#live") {
+        renderLive();
+        window.scrollTo({ top: 0, behavior: "instant" });
+    } else if (hash.startsWith("#/project/")) {
         const [id, query] = hash.slice("#/project/".length).split("?");
         renderProject(id, new URLSearchParams(query).get("task"));
         window.scrollTo({ top: 0, behavior: "instant" });
@@ -392,6 +413,7 @@ async function copyText(text, button) {
 document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
+    if (button.hasAttribute("data-refresh-activity")) refreshActivity?.();
     if (button.dataset.copy) copyText(button.dataset.copy, button);
     if (button.dataset.themeChoice) {
         document.documentElement.dataset.theme = button.dataset.themeChoice;
@@ -446,8 +468,47 @@ try {
     data = await response.json();
     if (data.schema_version !== "public-site/1")
         throw new Error("Unsupported research snapshot.");
+    const baseline = structuredClone(data);
+    liveState = {
+        snapshot: data.live,
+        source: "build",
+        error: false,
+        loading: false,
+    };
     renderFooter();
     route();
+    refreshActivity = startActivity(baseline, (state) => {
+        const changed = liveState.snapshot !== state.snapshot;
+        liveState = state;
+        if (changed) data = applyActivity(baseline, state.snapshot);
+        const scroll = scrollY;
+        const focused = document.activeElement?.id;
+        const selection = focused
+            ? [
+                  document.activeElement.selectionStart,
+                  document.activeElement.selectionEnd,
+              ]
+            : null;
+        if (location.hash === "#live") renderLive();
+        else if (changed && homeVisible) renderHome();
+        else if (homeVisible) {
+            const summary = document.querySelector(".live-home");
+            if (summary)
+                summary.innerHTML = liveSummary(liveState, data.repository);
+        } else if (changed && activeProject) {
+            const task = new URLSearchParams(location.hash.split("?")[1]).get(
+                "task",
+            );
+            renderProject(activeProject, task);
+        }
+        window.scrollTo({ top: scroll, behavior: "instant" });
+        if (focused) {
+            const element = document.getElementById(focused);
+            element?.focus({ preventScroll: true });
+            if (selection?.[0] != null && element?.setSelectionRange)
+                element.setSelectionRange(...selection);
+        }
+    });
     document.fonts.ready.then(() => {
         if (location.hash.startsWith("#/project/")) {
             const id = location.hash.slice("#/project/".length).split("?")[0];

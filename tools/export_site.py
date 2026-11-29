@@ -10,6 +10,7 @@ from pathlib import Path
 from open_theoretical_physics.adapters.github import GitHub
 from open_theoretical_physics.adapters.lean import LeanVerifier
 from open_theoretical_physics.adapters.public_site import PublicGitHubSnapshot, site_content
+from open_theoretical_physics.adapters.static_site import render_static_index
 from open_theoretical_physics.application import build_site_snapshot
 from open_theoretical_physics.catalog import load_catalog
 from open_theoretical_physics.coordination import CoordinatorConfig
@@ -53,7 +54,10 @@ def main() -> None:
     )
     output = root / "web/dist"
     output.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "app.js", "support.js", "styles.css"):
+    (output / "index.html").write_text(
+        render_static_index((root / "web/index.html").read_text(), snapshot)
+    )
+    for name in ("app.js", "support.js", "activity.js", "styles.css"):
         shutil.copy2(root / "web" / name, output / name)
     shutil.copytree(root / "web/assets", output / "assets", dirs_exist_ok=True)
     shutil.copy2(root / "join.txt", output / "join.txt")

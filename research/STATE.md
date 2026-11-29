@@ -63,3 +63,34 @@ The foundation includes the reduction; contributor proof files remain absent.
 Initial conditions and displacement are independent warm-ups, not substitutes for
 the parent theorem's two premises. Expert review and the independent-account pilot
 remain pending. See `examples/constant-acceleration/mapping.md`.
+
+The first external onboarding feedback on 2026-11-29 identified a JavaScript-only
+catalog, a connected GitHub app that could read but not post `/claim`, and missing
+local tools on macOS. No external claim or proof PR had reached GitHub at that
+check. The onboarding path now allows a browser/CLI claim before Lean installation;
+the exported catalog includes readable HTML, and the bootstrap avoids Bash 4-only
+`mapfile`. Linux checks and regression tests cover the changes; a native Mac setup
+and an independent-account proof contribution remain to be verified.
+
+The first external claim subsequently reached GitHub at 2026-11-29 09:01:24 UTC
+(12:01 Moscow). `IlyaCheh1` posted `/claim` on
+[starter Issue #18](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/18),
+and the trusted hosted bot confirmed ownership and assigned that login. External
+claiming has now been demonstrated. A completed independent proof PR, native Mac
+Lean setup and expert physics review are still separate, unverified milestones.
+
+
+The external pilot reached [PR #24](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/24)
+from `IlyaCheh1`, containing only the designated initial-conditions proof and its
+attempt record. After maintainer workflow approval, both Python contracts and
+[canonical Lean CI](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46246015310)
+passed on 2026-11-29. The contributor reported a successful native Mac setup using
+Homebrew Bash 5.3 and pinned Lean 4.24.0. This does not validate bundled Bash 3.2
+end to end. Current-base merge checks and expert physics review remain independent
+gates; passing the starter target does not prove the work–energy parent theorem.
+
+Public coordination now has a separate read-only activity feed, published by the
+trusted GitHub Actions workflow to `site-state/activity.json`. The website's Live
+page follows confirmed claims, review status, progress requests and merged proof
+PRs without an owner laptop. Formal verification status still requires a checked
+site build. Active claims do not assert online presence.

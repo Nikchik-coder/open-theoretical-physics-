@@ -436,3 +436,32 @@ def test_single_laptop_lock_prevents_two_coordinators(tmp_path):
     with laptop_lock(tmp_path), pytest.raises(ValueError, match="another coordinator"):
         with laptop_lock(tmp_path):
             pytest.fail("second process obtained lock")
+
+
+def test_one_shot_claim_watch_returns_without_sleeping(monkeypatch, tmp_path):
+    from argparse import Namespace
+
+    gh = FakeGitHub()
+    gh.notes[20] = [comment(1, "owner", state_body(KEY, TaskState(owner="alice"), "confirmed"))]
+    gh.actor = lambda: "alice"
+    gh.repo = lambda path: path
+    gh.api = lambda path: {"state": "open"}
+    monkeypatch.setattr(
+        "open_theoretical_physics.local_coordination.time.sleep",
+        lambda seconds: pytest.fail("one-shot watch must not sleep"),
+    )
+    participant(Namespace(command="watch", issue=20, cycles=1, root=tmp_path), gh, CONFIG)
+
+
+def test_behind_branch_feedback_explains_pull_and_recheck():
+    gh = FakeGitHub()
+    proof(gh)
+    gh.pull = lambda number: {
+        "head": {"sha": "head"},
+        "mergeable_state": "behind",
+        "body": "Refs #20",
+    }
+    run(gh, merge=True)
+    assert "stale branch" in gh.notes[30][0]["body"]
+    assert "Update your proof branch" in gh.notes[30][0]["body"]
+    assert not any(event[0] == "merge" for event in gh.events)
