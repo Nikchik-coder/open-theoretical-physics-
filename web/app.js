@@ -163,7 +163,7 @@ function renderHome() {
       <div class="method-note">${icon("info")}<p><strong>Formal proof and physical understanding have separate records.</strong> Experts review assumptions, interpretation, and scope after Lean verification. A theorem about an idealized model does not establish its empirical adequacy.</p></div>
     </section>
     <section class="section proof-section container" id="proofs" aria-labelledby="proofs-title">
-      <div class="section-heading"><div><div class="eyebrow">${icon("check")}Public proof history</div><h2 id="proofs-title">Progress you can inspect.</h2></div><p>Read the proof, the attempt record, and the public checks. The pilot has been exercised by the owner’s account; independent participation and expert review are still pending.</p></div>
+      <div class="section-heading"><div><div class="eyebrow">${icon("check")}Public proof history</div><h2 id="proofs-title">Progress you can inspect.</h2></div><p>Read each proof, attempt record, and public check. Expert physics review is tracked separately from formal acceptance.</p></div>
       <div class="proof-list">${data.activity.length ? data.activity.map((a) => `<article class="proof-entry"><div class="proof-top"><span class="overline">Merged proof PR</span><span class="mono">${dateLabel(a.merged_at)}</span></div><h3><a href="${repo()}/pull/${a.pr}">${escape(a.title)}</a></h3><p>Contributed by <a class="text-link" href="https://github.com/${encodeURIComponent(a.author)}">${escape(a.author)}</a> · PR #${a.pr}</p></article>`).join("") : "<p>GitHub proof history was not included in this build. Browse the public repository for the latest contributions.</p>"}</div>
     </section>
     <section class="section container" id="research" aria-labelledby="research-title">

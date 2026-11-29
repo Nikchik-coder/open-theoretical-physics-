@@ -71,3 +71,10 @@ check. The onboarding path now allows a browser/CLI claim before Lean installati
 the exported catalog includes readable HTML, and the bootstrap avoids Bash 4-only
 `mapfile`. Linux checks and regression tests cover the changes; a native Mac setup
 and an independent-account proof contribution remain to be verified.
+
+The first external claim subsequently reached GitHub at 2026-11-29 09:01:24 UTC
+(12:01 Moscow). `IlyaCheh1` posted `/claim` on
+[starter Issue #18](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/18),
+and the trusted hosted bot confirmed ownership and assigned that login. External
+claiming has now been demonstrated. A completed independent proof PR, native Mac
+Lean setup and expert physics review are still separate, unverified milestones.
