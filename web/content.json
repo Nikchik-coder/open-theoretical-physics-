@@ -1,0 +1,36 @@
+{
+  "proof_prs": [6],
+  "projects": {
+    "harmonic-oscillator": {
+      "name": "Harmonic oscillator",
+      "discipline": "Classical mechanics",
+      "summary": "Prove that every motion obeying Newton and Hooke conserves its total energy.",
+      "formula": "E(t) = ½mv(t)² + ½kx(t)²",
+      "scope": "One classical degree of freedom, constant positive mass and stiffness, no damping or driving. A globally differentiable trajectory is assumed; existence for arbitrary initial data is separate.",
+      "boundary": "A known textbook result used to test the contribution workflow. Formal completion does not establish a new physical discovery or an expert endorsement.",
+      "manifest": "research/project.json",
+      "statements_path": "lean/OpenTheoreticalPhysics/Statements/HarmonicOscillator.lean",
+      "mapping_path": "examples/harmonic-oscillator/mapping.md",
+      "review_issue": 8,
+      "task_issues": {
+        "energy-derivative": 2,
+        "force-cancellation": 3,
+        "conservation-reduction": 4,
+        "energy-conservation": 5
+      }
+    },
+    "entropy-graphs": {
+      "name": "Holographic entropy graphs",
+      "discipline": "Quantum information",
+      "summary": "Build the finite graph foundations for exact holographic entropy certificates.",
+      "formula": "S(A) = min W(C)",
+      "scope": "A finite undirected network with symmetric, nonnegative rational weights and zero diagonal. Boundary selections are subsets of the terminals; all other vertices are internal.",
+      "boundary": "This pilot proves properties of finite weighted cuts. The full 63-coordinate entropy certificates and any claim about continuum holography remain separate targets.",
+      "manifest": "research/projects/entropy-graphs.json",
+      "statements_path": "lean/OpenTheoreticalPhysics/Statements/EntropyGraph.lean",
+      "mapping_path": "examples/entropy-graphs/mapping.md",
+      "review_issue": null,
+      "task_issues": {}
+    }
+  }
+}

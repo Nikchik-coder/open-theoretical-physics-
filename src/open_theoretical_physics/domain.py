@@ -11,6 +11,7 @@ LeanName = Annotated[
 ]
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[a-f0-9]{64}$")]
 Texts = Annotated[tuple[Text, ...], Field(min_length=1)]
+ALLOWED_AXIOMS = frozenset({"propext", "Classical.choice", "Quot.sound"})
 
 
 class Record(BaseModel):
@@ -94,3 +95,36 @@ class Project(Record):
                     done.add(task.id)
                     del remaining[task.id]
         return tuple(ordered)
+
+
+def checked_report_tasks(project: Project, report: dict | None, toolchain: str) -> dict:
+    """Validate display evidence; Issue labels and proof-file existence are not evidence."""
+    if report is None:
+        return {}
+    if report.get("schema_version") != "catalog-check/1":
+        raise ValueError("expected a catalog verification report")
+    matches = [r for r in report.get("projects", []) if r.get("project") == project.id]
+    if len(matches) != 1:
+        raise ValueError(f"missing or duplicate report for {project.id}")
+    result = matches[0]
+    if result.get("schema_version") != "lean-check/1" or result.get("toolchain") != toolchain:
+        raise ValueError("verification report has the wrong schema or toolchain")
+    tasks = {t.id: t for t in project.tasks}
+    checked = {}
+    for item in result.get("tasks", []):
+        key = item.get("task")
+        if key not in tasks or key in checked:
+            raise ValueError("unknown or duplicate verified task")
+        task = tasks[key]
+        if (
+            item.get("status") != "lean-checked"
+            or item.get("target") != task.target
+            or item.get("declaration") != task.proof_declaration
+            or not isinstance(item.get("axioms"), list)
+            or set(item["axioms"]) - ALLOWED_AXIOMS
+        ):
+            raise ValueError(f"invalid verification evidence for {project.id}:{key}")
+        checked[key] = item
+    if set(result.get("open_tasks", [])) != tasks.keys() - checked.keys():
+        raise ValueError("verification report does not account for every task")
+    return checked

@@ -6,9 +6,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from open_theoretical_physics.domain import Project
+from open_theoretical_physics.domain import ALLOWED_AXIOMS, Project
 
-ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 FORBIDDEN = re.compile(
     r"\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|partial|"
     r"opaque|macro\w*|elab\w*|syntax\w*|notation\w*|infix\w*|prefix|postfix|"

@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from open_theoretical_physics.domain import Project
+from open_theoretical_physics.domain import Project, checked_report_tasks
 
 
 class ProjectReader(Protocol):
@@ -53,3 +53,77 @@ def verify_project(
     source: str, reader: ProjectReader, verifier: ProofVerifier, *, allow_open: bool = False
 ) -> dict:
     return verifier.verify(reader.load(source), allow_open=allow_open)
+
+
+def build_site_snapshot(
+    projects: dict[str, Project],
+    report: dict | None,
+    publications: dict,
+    content: dict,
+    *,
+    toolchain: str,
+    generated_at: str,
+    revision: str,
+    repository: str,
+) -> dict:
+    """Produce a read-only public view without granting claims or scientific acceptance."""
+    public_projects = []
+    for project in projects.values():
+        checked = checked_report_tasks(project, report, toolchain)
+        material = content["projects"][project.id]
+        tasks = []
+        for task in project.ordered_tasks():
+            published = publications.get("tasks", {}).get(f"{project.id}:{task.id}", {})
+            status = "unpublished"
+            if published:
+                status = published["status"]
+                if status == "accepted":
+                    status = "unverified"
+                elif set(task.depends_on) - checked.keys():
+                    status = "blocked"
+                elif status == "ready" and report is None:
+                    status = "unverified"
+            if task.id in checked:
+                status = "lean-checked"
+            tasks.append(
+                {
+                    **task.model_dump(mode="json"),
+                    "status": status,
+                    "issue": published.get("issue", material.get("task_issues", {}).get(task.id)),
+                    "owner": published.get("owner"),
+                    "accepted_pr": published.get("accepted_pr"),
+                    "axioms": checked.get(task.id, {}).get("axioms"),
+                    "proof_path": "lean/" + task.proof_module.replace(".", "/") + ".lean",
+                    "brief_command": (
+                        f"uv run third --project {material['manifest']} brief {task.id}"
+                    ),
+                }
+            )
+        public_projects.append(
+            {
+                **material,
+                **project.model_dump(mode="json", exclude={"tasks", "pinned_files"}),
+                "tasks": tasks,
+                "checked_count": len(checked),
+                "ready_count": sum(t["status"] == "ready" for t in tasks),
+                "goal_status": "lean-checked" if project.goal_task in checked else "open",
+            }
+        )
+    return {
+        "schema_version": "public-site/1",
+        "generated_at": generated_at,
+        "revision": revision,
+        "repository": repository,
+        "toolchain": toolchain,
+        "verification": "local-lean-check" if report is not None else "unavailable",
+        "coordination_updated_at": publications.get("updated_at"),
+        "projects": public_projects,
+        "backlog": content["backlog"],
+        "activity": publications.get("activity", []),
+        "counts": {
+            "projects": len(public_projects),
+            "checked": sum(p["checked_count"] for p in public_projects),
+            "ready": sum(p["ready_count"] for p in public_projects),
+            "targets": sum(len(p["tasks"]) for p in public_projects),
+        },
+    }

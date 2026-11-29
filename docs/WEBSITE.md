@@ -1,0 +1,63 @@
+# Run the research website locally
+
+The read-only website lives in `web/`. It is plain HTML, CSS, and JavaScript with
+locally hosted Geist fonts. It needs no Node installation or frontend dependencies
+to build or serve. Follow [SETUP.md](SETUP.md) for Python, Lean, and GitHub CLI.
+
+From the repository root:
+
+```bash
+uv run python tools/export_site.py --check --github
+python -m http.server 8000 --bind 127.0.0.1 --directory web/dist
+```
+
+Open **http://localhost:8000**. Keep the server terminal open; Ctrl+C stops it.
+The server binds to loopback and serves only the generated `web/dist/` directory.
+No domain or public deployment is configured by these commands.
+
+## Data and proof boundaries
+
+The exporter loads the approved project catalog and statement sources. `--check`
+runs the real Lean verifier, including pinned targets and transitive axiom checks.
+Only results from that invocation can supply a `Lean-checked` display status.
+The site validates report targets, declarations, toolchain, missing tasks, and
+axioms. An Issue closing or a proof file existing does not count as verification.
+
+`--github` uses local `gh` authorization for read-only API calls. It reads managed
+Issues and operator-authored status comments, plus merged proof PR metadata. The
+browser receives only the public snapshot; no credentials, raw Issue comments, or
+local configuration files are included. No GitHub writes are made by the website
+or exporter. Claims and PRs still follow [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+Both options are explicit:
+
+- Without `--check`, proof status is unverified and no target is counted as checked.
+- Without `--github`, current claim availability is unknown and no task is advertised
+  as ready. You can still inspect the projects and their exact target contracts.
+- Scientific scope and expert review come from the approved project manifest;
+  neither merged PRs nor editorial copy can grant expert endorsement.
+- The research backlog is displayed as planning work, separate from claimable tasks.
+
+The footer records snapshot time, verification mode, GitHub refresh time, and
+source commit. This is a snapshot, not an online-status monitor. Rebuild and reload
+after proofs, claims, or contracts change. The coordinating laptop's availability
+is described separately in [COORDINATOR.md](COORDINATOR.md).
+
+## Editing and future hosting
+
+Edit `web/index.html`, `web/styles.css`, and `web/app.js`. `web/content.json`
+contains short project descriptions and source mappings; mathematical contracts
+remain in `research/` and `lean/`. The exporter reads the research-program table
+from `research/BACKLOG.md` instead of maintaining a second backlog.
+
+Re-run the exporter after edits. Output in `web/dist/` is gitignored. Serve that
+directory, not the repository root. The local brandbook is gitignored and is not
+copied into the build.
+
+The generated folder is suitable for static hosting later. Hash-based project
+links work without server routing rules. A domain and publishing workflow can be
+added when the owner selects the hosting destination.
+
+Geist and Geist Mono are bundled under their SIL Open Font Licenses in
+`web/assets/fonts/`. The site supports system, light, and dark themes and respects
+reduced-motion preferences.
