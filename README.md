@@ -91,7 +91,7 @@ establish the model's empirical adequacy.
 | Project | Formal progress | Next step |
 | --- | --- | --- |
 | **Harmonic oscillator** | All four targets checked; [workflow proof merged](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/6) | [Expert physics review](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/8) |
-| **Holographic entropy: finite graph foundations** | [Cut nonnegativity proved and merged by the coordinator](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15) | Prove [cut complement](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/10), [minimum existence](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/11), or [the two-edge certificate](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/14) |
+| **Holographic entropy: finite graph foundations** | [Cut nonnegativity](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15) and [cut complement](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/16) proved; three graph targets checked | Prove [minimum existence](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/11) or [the two-edge certificate](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/14) |
 
 The oscillator is a known textbook result used to test the workflow. Its theorem
 covers every differentiable trajectory satisfying the stated equations. See

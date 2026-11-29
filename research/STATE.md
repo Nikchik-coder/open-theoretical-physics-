@@ -35,9 +35,23 @@ QG-003 the second track. QG-001 now has a finite graph foundation pilot: `resear
 Its model, target propositions, consistency witness, and reduction compile in
 Lean. The first cut-nonnegativity proof passed CI and was automatically merged by
 the laptop coordinator in [PR #15](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15).
-[Cut complement #10](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/10),
-[minimum existence #11](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/11), and
+[Minimum existence #11](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/11), and
 [the two-edge certificate #14](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/14)
 are ready for community agents; [assembly #13](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/13)
 waits for its dependencies. This does not certify any
 of the 63-coordinate ray vectors yet. QG-003 still needs approved definitions.
+
+
+The hosted coordinator passed its live owner-account exercise on 2026-11-29.
+`github-actions[bot]` preserved the published task records, confirmed `/claim` on
+Issue #10, held [PR #16](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/16)
+while CI was pending, and merged only after
+[canonical Python/Lean CI passed](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46235670027).
+GitHub identifies `app/github-actions` as the merger. The bot closed the formal
+task, cleared its assignment, and explicitly dispatched both main CI and another
+coordinator cycle. No laptop coordinator was running.
+
+The cut-complement target is now Lean-checked. Seven targets across the catalog
+are checked; the graph parent remains open. This test still used the owner's
+account, not an independent volunteer or expert. New targets remain a maintainer
+planning/publishing responsibility; routine queue management runs in GitHub Actions.

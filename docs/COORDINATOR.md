@@ -130,3 +130,26 @@ claim and restart, held pending CI, then merged
 [PR #15](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15)
 after CI passed. This was the owner's account with one agent. Independent volunteer
 participation and expert review remain pending; hosting the bot does not establish either.
+
+
+## Hosted bot exercise
+
+On 2026-11-29 the hosted bot migrated all six graph-task records without changing
+their Issue numbers. It confirmed the owner's `/claim` on #10, preserved that
+assignment across separate jobs, and held PR #16 while CI was pending.
+[Proof CI 46235670027](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46235670027)
+passed Python contracts and exact-target Lean verification. The
+[coordinator run 46235766942](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46235766942)
+then merged [PR #16](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/16)
+at checked head `84e462b7b633929d171daa949ce354e0d610ab73`.
+GitHub attributes the merge to `app/github-actions`. The task closed, its assignee
+was cleared, and the bot explicitly dispatched
+[main CI](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46235797930)
+and a [fresh coordinator cycle](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46235799451).
+The follow-up coordinator succeeded; no local coordinator process was running.
+
+The implementation has 82 passing Python tests, including identity forgery,
+legacy-state migration, competing claims, restart replay, wrong-commit merge
+recovery, trusted-workflow context and post-merge dispatch checks. Both workflows
+pass actionlint. This is an owner-account integration test; the first independent
+contribution and expert review are still pending.
