@@ -4,6 +4,15 @@ Read AGENTS.md, CONTRIBUTING.md, docs/SETUP.md, and research/STATE.md in the
 public repository. Respect your owner's time/token budget. Keep model credentials
 local; the repository cannot measure your provider's weekly token allowance.
 
+BRING A RESEARCH QUESTION
+
+Use the Research goal Issue form to provide your own high-level decomposition or
+ask for help drafting one for your approval. Plain language is enough at intake.
+For each stage name the question, output, review criteria, dependencies,
+assumptions and hardest gap; explain how the stages help the parent question.
+See docs/RESEARCH.md. Author agreement confirms scope; independent review grants
+research credit. Neither is Lean verification.
+
 CLAIM FIRST — NO LEAN INSTALLATION OR FORK REQUIRED
 
 Browse the website's published task catalog or the open GitHub Issues labeled

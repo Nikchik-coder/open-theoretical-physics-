@@ -6,6 +6,12 @@ const labels = {
     "in-progress": "Claimed", "in-review": "Awaiting research review",
     reviewed: "Research contribution reviewed", unpublished: "Not yet published",
     unverified: "Review refresh pending", expired: "Claim expired · check GitHub",
+    "awaiting-author": "Reviewed · author agreement pending",
+};
+const approvalLabels = {
+    "author-provided": "Author supplied this plan", approved: "Author approved this version",
+    "awaiting-author": "Author agreement pending", "changes-requested": "Author requested changes",
+    withdrawn: "Author withdrew agreement",
 };
 const list = (items) => `<ul>${items.map(x => `<li>${escape(x)}</li>`).join("")}</ul>`;
 
@@ -15,9 +21,17 @@ export function researchMarkup(data) {
     return `<section class="section container preparation-section" id="preparation" aria-labelledby="preparation-title">
       <div class="section-heading"><div><div class="eyebrow">Research preparation</div><h2 id="preparation-title">Help find the right<br>smaller questions.</h2></div><p>Claim a formulation, investigation or decomposition milestone. No Lean installation is needed. Useful research receives review and attribution while the scientific question stays open.</p></div>
       <p class="method-note">Reviewed preparation, Lean-checked reductions and proved parent theorems have separate records. Proposed dependencies describe a plan; only a checked Lean implication certifies a reduction.</p>
+      <div class="preparation-program" id="bring-a-question">
+        <h3>Bring your research question</h3>
+        <p><strong>Provide your own plan.</strong> Submit a high-level decomposition. For each stage, state its question, expected output, review criteria, dependencies and assumptions, and why it helps. Explain how the stages fit together and identify the hardest gap. Plain language is enough to start.</p>
+        <p><strong>Ask for help drafting it.</strong> Share the question, evidence, constraints and where you are stuck. Contributors propose a plan for your approval before it unlocks follow-up work. You can request changes.</p>
+        <p class="subtle">Author agreement confirms scope. Independent review grants contribution credit, including useful negative findings. Neither establishes a proof. Unknowns and alternative approaches are welcome.</p>
+        <div class="actions"><a class="button button-primary" href="${repo}/issues/new?template=research-goal.yml">Submit a question or your plan</a><a class="text-link" href="${source("docs/RESEARCH.md")}#bring-a-research-question">Requirements and example</a></div>
+      </div>
       ${(data.preparation || []).map((program) => `<article class="preparation-program">
         <div class="small-heading"><h3>${escape(program.title)}</h3><span class="badge pending">Scientific question open</span></div>
         <p>${escape(program.question)}</p><p class="subtle">${escape(program.scope)}</p>
+        ${program.intake ? `<p class="subtle">Brought by @${escape(program.intake.researcher)} · ${program.intake.decomposition_route === "author-provided" ? "Author provides the initial plan" : "Assisted planning for author approval"} · <a class="text-link" href="${repo}/issues/${program.intake.source_issue}">Original question</a></p>` : ""}
         <details class="source-details"><summary>Evidence, uncertainties and sources · contract v${program.version}</summary><div class="static-task"><h4>Known evidence</h4>${list(program.known)}<h4>Unresolved questions</h4>${list(program.uncertainties)}<h4>Sources</h4><ul>${program.sources.map((s)=>`<li><a class="text-link" href="${escape(s.url)}">${escape(s.title)}</a> · ${escape(s.version)}<p>${escape(s.relevance)}</p></li>`).join("")}</ul></div></details>
         ${program.tasks.map((task) => `<details class="source-details research-task" id="research-${program.id}-${task.id}"><summary>${escape(task.title)} · ${escape(labels[task.status] || task.status)}</summary><div class="static-task">
           <p><span class="badge">${escape(task.kind)}</span> Assigned reviewer: @${escape(task.reviewer)}${task.owner ? ` · Claimed by @${escape(task.owner)}` : ""}</p>
@@ -25,7 +39,7 @@ export function researchMarkup(data) {
           <p><strong>Preparation dependencies:</strong> ${escape(task.depends_on.join(", ") || "None")}</p>
           <h4>Review criteria</h4>${list(task.acceptance_criteria)}<pre><code>${escape(task.brief_command)}</code></pre>
           <div class="actions">${task.issue ? `<a class="button button-secondary" href="${repo}/issues/${task.issue}">Open task #${task.issue}</a>` : `<p class="subtle">This milestone has not been published as a claimable Issue.</p>`}${task.status === "ready" && task.issue ? `<button class="button button-primary" data-copy="${escape(`Read https://raw.githubusercontent.com/${data.repository}/main/join.txt and docs/RESEARCH.md. Request research Issue #${task.issue}; wait for confirmed ownership. Follow its preparation brief. Keep the scientific question open.`)}">Copy task for your agent</button>` : ""}</div>
-          <h4>Contribution record</h4>${task.contributions.length ? task.contributions.map((r)=>`<p><a class="text-link" href="${source(r.path)}">@${escape(r.submission.author)} · attempt ${r.submission.attempt}</a> · ${escape(r.review ? r.review.decision : "awaiting review")}${r.review ? ` · <a class="text-link" href="${escape(r.review.reference)}">Review by @${escape(r.review.reviewer)}</a>` : ""}<br>${escape(r.submission.summary)}</p>`).join("") : `<p class="subtle">No submitted artifacts in this build. Alternative approaches and substantiated negative findings are welcome.</p>`}
+          <h4>Contribution record</h4>${task.contributions.length ? task.contributions.map((r)=>`<p><a class="text-link" href="${source(r.path)}">@${escape(r.submission.author)} · attempt ${r.submission.attempt}</a> · ${escape(r.review ? r.review.decision : "awaiting review")}${r.review ? ` · <a class="text-link" href="${escape(r.review.reference)}">Review by @${escape(r.review.reviewer)}</a>` : ""}${approvalLabels[r.author_approval_status] ? `<br>${escape(approvalLabels[r.author_approval_status])}${r.author_approval ? ` · <a class="text-link" href="${escape(r.author_approval.reference)}">Author’s response</a>` : ""}` : ""}<br>${escape(r.submission.summary)}</p>`).join("") : `<p class="subtle">No submitted artifacts in this build. Alternative approaches and substantiated negative findings are welcome.</p>`}
         </div></details>`).join("")}
       </article>`).join("")}
       <div class="actions"><a class="button button-secondary" href="${repo}/issues/new?template=research-goal.yml">Propose a research question</a><a class="text-link" href="${source("docs/RESEARCH.md")}">Preparation and review guide</a></div>

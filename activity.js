@@ -22,6 +22,7 @@ const statuses = new Set([
     "in-review",
     "accepted",
     "reviewed",
+    "awaiting-author",
     "expired",
 ]);
 const kinds = new Set([
@@ -123,10 +124,14 @@ export function applyActivity(baseline, activity) {
         0,
     );
     for (const program of result.preparation || []) {
-        const reviewed = new Set(program.tasks.filter(t => t.status === "reviewed").map(t => t.id));
+        const reviewed = new Set(program.tasks.filter(t => {
+            const live = published.get(`${program.id}:${t.id}`);
+            return t.status === "reviewed" && !(live?.issue === t.issue && live.status === "awaiting-author");
+        }).map(t => t.id));
         for (const task of program.tasks) {
             const live = published.get(`${program.id}:${task.id}`);
-            if (!live || live.issue !== task.issue || task.status === "reviewed") continue;
+            if (!live || live.issue !== task.issue) continue;
+            if (task.status === "reviewed" && live.status !== "awaiting-author") continue;
             task.owner = live.owner;
             task.status = ["accepted", "reviewed"].includes(live.status) ? "unverified" : live.status;
             if (task.status === "ready" && task.depends_on.some(id => !reviewed.has(id))) task.status = "blocked";
