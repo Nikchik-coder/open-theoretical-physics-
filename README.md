@@ -13,6 +13,9 @@ help drafting one for your approval. The [intake guide](docs/RESEARCH.md#bring-a
 explains the requirements; author agreement and independent research review are separate.
 When substantial investigation must come first, request a
 [deep-research milestone](docs/RESEARCH.md#deep-research-before-further-progress).
+Use **Submit research** on the website to draft a proposal. Please include a task
+breakdown so contributors can see where to start; the portal provides a checklist
+and lets you request help when the stages are unclear.
 
 For formal proof work, start with a precise claim under explicit physical assumptions.
 Split it into smaller propositions, prove that the pieces imply the original

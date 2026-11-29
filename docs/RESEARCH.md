@@ -8,6 +8,10 @@ prove the conjecture, certify a proposed reduction or endorse the physics.
 ## Bring a research question
 
 Researchers can start in plain language using the **Research goal** Issue form.
+The website's **Submit research** portal helps draft the same proposal and prompts
+for a task breakdown so contributors can understand its stages and find a starting
+point. It opens the existing GitHub intake for review and publication through your
+own account. A maintainer reviews the submission before publishing contributor tasks.
 No Lean statement, JSON file or complete solution is required at intake. Choose:
 
 - **Provide my own decomposition.** Bring a high-level plan and receive help with

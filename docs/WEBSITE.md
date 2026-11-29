@@ -98,6 +98,21 @@ milestones, assigned reviewers and attributed artifact/review records. Its count
 and statuses remain separate from formal targets. Both static HTML and JavaScript
 expose the same contracts. The activity feed cannot grant preparation review credit.
 
+**Submit research** in the main/mobile navigation, homepage and footer opens
+`#submit-research`. The portal prompts for the question, evidence, starting route,
+task breakdown, deep-research needs and open gaps. Its checklist explains how a
+breakdown helps contributors choose useful work. Authors can request help when a
+plan does not yet exist.
+
+The form is authored once in the index template and shared by the interactive
+route and readable static build. Drafts stay in page memory while navigating;
+catalog/activity refreshes do not redraw the portal. Publication happens only
+after the researcher reviews and submits on GitHub with their own account. The
+handoff uses [GitHub's documented issue-form URL prefills](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-a-url-query).
+Long encoded proposals use a complete copyable draft and blank GitHub proposal
+instead of truncating text. Without JavaScript the native form still opens the
+GitHub intake; long proposals can use the direct GitHub link.
+
 Researchers can bring their own high-level plan or request assisted decomposition
 for their approval. Both the readable HTML and interactive research section explain
 the requirements and link to the intake form. Author agreement is displayed separately

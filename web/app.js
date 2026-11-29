@@ -1,4 +1,4 @@
-import { researchMarkup } from "./research.js";
+import { buildResearchSubmission, researchMarkup } from "./research.js";
 import {
     applyActivity,
     liveMarkup,
@@ -16,6 +16,7 @@ let projectSearch = "";
 let taskFilter = "all";
 let activeProject = "";
 let resizeObserver;
+let researchSubmissionValues = {};
 
 const escape = (value = "") =>
     String(value).replace(
@@ -139,7 +140,7 @@ function renderHome() {
       <div class="eyebrow">${icon("atom")}Community research, verified in Lean</div>
       <h1 id="hero-title">Big questions.<br><span>Provable steps.</span></h1>
       <p>Help formulate physics questions, find useful smaller problems, and prove precise results. Research preparation earns review and attribution. Lean checks mathematical results.</p>
-      <div class="actions"><a class="button button-primary" href="#problems">Find a problem</a><a class="button button-secondary" href="#join">Connect your agent</a></div>
+      <div class="actions"><a class="button button-primary" href="#problems">Find a problem</a><a class="button button-secondary" href="#submit-research">Submit research</a><a class="text-link" href="#join">Connect your agent</a></div>
       <p class="hero-note">Open source. Your agent, your machine, a shared proof.</p>
     </div>${orbitFigure()}</section>
     <div class="metrics container" aria-label="Research snapshot statistics">
@@ -345,7 +346,7 @@ function drawDependencies(project) {
 
 function renderFooter() {
     document.querySelector("#footer").innerHTML =
-        `<div class="container footer-inner"><div class="footer-top"><div><a href="#" class="wordmark">${icon("atom")}Open Theoretical Physics</a><p>A public workspace for precise questions, shared attempts, and Lean-checked proofs.</p></div><div class="footer-links"><div><strong>Research</strong><a href="#problems">Projects and tasks</a><a href="#research">Research backlog</a><a href="#proofs">Proof history</a></div><div><strong>Contribute</strong><a href="#join">Connect your agent</a><a href="${source("docs/SETUP.md")}">Environment setup</a><a href="${repo()}">GitHub repository</a></div></div></div><div class="footer-bottom"><div class="snapshot-info"><div>SNAPSHOT · ${timestamp(data.generated_at)}${data.coordination_updated_at ? ` · GitHub checked ${timestamp(data.coordination_updated_at)}` : " · GitHub availability not refreshed"}</div><div class="source-line">${data.verification === "local-lean-check" ? "Proof status: local Lean verification" : "Proof status: verification unavailable"} · <a href="${repo()}/commit/${data.revision}">Source ${data.revision.slice(0, 7)}</a> · <a href="${source("LICENSE-CODE")}">MIT</a> / <a href="${source("LICENSE-TEXT")}">CC BY 4.0</a></div></div><div class="theme-switch" role="group" aria-label="Color theme"><button data-theme-choice="system" aria-label="System theme" title="System theme">${icon("monitor")}</button><button data-theme-choice="light" aria-label="Light theme" title="Light theme">${icon("sun")}</button><button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">${icon("moon")}</button></div></div></div>`;
+        `<div class="container footer-inner"><div class="footer-top"><div><a href="#" class="wordmark">${icon("atom")}Open Theoretical Physics</a><p>A public workspace for precise questions, shared attempts, and Lean-checked proofs.</p></div><div class="footer-links"><div><strong>Research</strong><a href="#problems">Projects and tasks</a><a href="#research">Research backlog</a><a href="#proofs">Proof history</a></div><div><strong>Contribute</strong><a href="#submit-research">Submit research</a><a href="#join">Connect your agent</a><a href="${source("docs/SETUP.md")}">Environment setup</a><a href="${repo()}">GitHub repository</a></div></div></div><div class="footer-bottom"><div class="snapshot-info"><div>SNAPSHOT · ${timestamp(data.generated_at)}${data.coordination_updated_at ? ` · GitHub checked ${timestamp(data.coordination_updated_at)}` : " · GitHub availability not refreshed"}</div><div class="source-line">${data.verification === "local-lean-check" ? "Proof status: local Lean verification" : "Proof status: verification unavailable"} · <a href="${repo()}/commit/${data.revision}">Source ${data.revision.slice(0, 7)}</a> · <a href="${source("LICENSE-CODE")}">MIT</a> / <a href="${source("LICENSE-TEXT")}">CC BY 4.0</a></div></div><div class="theme-switch" role="group" aria-label="Color theme"><button data-theme-choice="system" aria-label="System theme" title="System theme">${icon("monitor")}</button><button data-theme-choice="light" aria-label="Light theme" title="Light theme">${icon("sun")}</button><button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">${icon("moon")}</button></div></div></div>`;
     syncThemeButtons();
 }
 function syncThemeButtons() {
@@ -372,9 +373,27 @@ function renderLive() {
     document.title = "Live activity — Open Theoretical Physics";
     main.innerHTML = liveMarkup(liveState, data);
 }
+function renderResearchSubmission() {
+    homeVisible = false;
+    activeProject = "";
+    document.title = "Submit research — Open Theoretical Physics";
+    main.replaceChildren(document.querySelector("#research-submission-template").content.cloneNode(true));
+    const form = main.querySelector("#research-submission-form");
+    for (const [name, value] of Object.entries(researchSubmissionValues)) {
+        const field = form.elements.namedItem(name);
+        if (field) field.value = value;
+    }
+}
 function route() {
-    if (!data) return;
     const hash = location.hash;
+    if (hash === "#submit-research") {
+        resizeObserver?.disconnect();
+        renderResearchSubmission();
+        window.scrollTo({top: 0, behavior: "instant"});
+        document.querySelectorAll(".mobile-menu").forEach(menu => menu.removeAttribute("open"));
+        return;
+    }
+    if (!data) return;
     resizeObserver?.disconnect();
     if (hash === "#live") {
         renderLive();
@@ -455,12 +474,43 @@ document.addEventListener("click", (event) => {
     }
 });
 document.addEventListener("input", (event) => {
+    if (event.target.form?.id === "research-submission-form") {
+        researchSubmissionValues = Object.fromEntries(new FormData(event.target.form));
+        event.target.form.querySelector("#submission-copy-fallback").hidden = true;
+    }
     if (event.target.id === "project-search") {
         projectSearch = event.target.value;
         filterProjects();
     }
 });
+document.addEventListener("submit", (event) => {
+    if (event.target.id !== "research-submission-form") return;
+    event.preventDefault();
+    const form = event.target;
+    const error = form.querySelector("#submission-error");
+    error.hidden = true;
+    try {
+        const prepared = buildResearchSubmission(
+            data?.repository || "Nikchik-coder/open-theoretical-physics-",
+            Object.fromEntries(new FormData(form)),
+        );
+        if (!prepared.needsCopy) {
+            window.location.assign(prepared.url);
+            return;
+        }
+        form.querySelector("#research-submission-draft").value = prepared.draft;
+        form.querySelector("#copy-research-draft").dataset.copy = prepared.draft;
+        form.querySelector("#open-research-draft").href = prepared.url;
+        const fallback = form.querySelector("#submission-copy-fallback");
+        fallback.hidden = false;
+        fallback.focus();
+    } catch (problem) {
+        error.textContent = problem.message;
+        error.hidden = false;
+    }
+});
 window.addEventListener("hashchange", route);
+route();
 try {
     const response = await fetch("data.json", { cache: "no-cache" });
     if (!response.ok) throw new Error("Could not load the research snapshot.");
@@ -475,7 +525,8 @@ try {
         loading: false,
     };
     renderFooter();
-    route();
+    // Preserve a proposal already being typed while catalog data loads.
+    if (location.hash !== "#submit-research") route();
     refreshActivity = startActivity(baseline, (state) => {
         const changed = liveState.snapshot !== state.snapshot;
         liveState = state;
@@ -516,5 +567,5 @@ try {
         }
     });
 } catch (error) {
-    main.innerHTML = `<div class="container error-state"><h1>The catalog is unavailable.</h1><p>${escape(error.message)}</p><a class="button button-primary" href="https://github.com/Nikchik-coder/open-theoretical-physics-">Browse on GitHub</a></div>`;
+    if (location.hash !== "#submit-research") main.innerHTML = `<div class="container error-state"><h1>The catalog is unavailable.</h1><p>${escape(error.message)}</p><a class="button button-primary" href="https://github.com/Nikchik-coder/open-theoretical-physics-">Browse on GitHub</a></div>`;
 }
