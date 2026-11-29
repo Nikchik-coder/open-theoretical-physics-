@@ -98,6 +98,12 @@ milestones, assigned reviewers and attributed artifact/review records. Its count
 and statuses remain separate from formal targets. Both static HTML and JavaScript
 expose the same contracts. The activity feed cannot grant preparation review credit.
 
+Researchers can bring their own high-level plan or request assisted decomposition
+for their approval. Both the readable HTML and interactive research section explain
+the requirements and link to the intake form. Author agreement is displayed separately
+from independent review. A newer author hold can block follow-up work in the live
+view, but the activity feed cannot grant agreement or review completion.
+
 The former sponsor/donation demonstration is removed from public builds.
 `research.js` replaces the demo module. See `docs/DEPLOYMENT.md` for verified main-CI
 builds, isolated hosting at the institute URL, and automatic static release updates.

@@ -123,6 +123,11 @@ trusted main completes a preparation milestone or unlocks its dependents. The
 scientific question remains open. Research PRs require maintainer merge and never
 enter the proof auto-merge path. See [research preparation](RESEARCH.md).
 
+Programs with researcher intake also require author agreement on a decomposition
+before it unlocks follow-up work. The `awaiting-author` status leaves the plan Issue
+open and its dependents blocked without reserving a contributor claim. Hash-bound
+author approval can change this status; independent review credit remains separate.
+
 ## Maintenance and costs
 
 The workflow uses the built-in `GITHUB_TOKEN`. No GitHub App registration or model

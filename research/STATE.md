@@ -13,6 +13,11 @@ milestones. It cannot satisfy a formal proposition, grant Lean status or close a
 scientific question. The existing formal models, targets and pinned toolchain are
 unchanged by this infrastructure update, tracked in Issue #25.
 
+Issue #30 adds optional researcher intake: author-provided decomposition or assisted
+planning for author agreement. Agreement on an exact plan and independent research
+review are separate. The existing wormhole v1 contract remains unchanged; there is
+no fabricated author approval, submitted plan or new scientific result.
+
 Project: `harmonic-oscillator`, a known textbook result used for workflow testing.
 
 The authoritative task contracts and dependency graph are in `project.json`.

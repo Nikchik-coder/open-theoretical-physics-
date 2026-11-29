@@ -59,6 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     research_commands = research.add_subparsers(dest="research_command", required=True)
     for name in ("validate", "tasks", "schema"):
         research_commands.add_parser(name)
+    research_commands.choices["schema"].add_argument(
+        "--record", choices=("submission", "program", "review", "approval"), default="submission"
+    )
     research_brief = research_commands.add_parser("brief")
     research_brief.add_argument("task", help="program:task")
     research_template = research_commands.add_parser("template")
@@ -74,7 +77,12 @@ def main(argv: list[str] | None = None) -> int:
                 research_records,
             )
             from open_theoretical_physics.application import preparation_brief
-            from open_theoretical_physics.domain import ResearchSubmission
+            from open_theoretical_physics.domain import (
+                ResearchApproval,
+                ResearchProgram,
+                ResearchReview,
+                ResearchSubmission,
+            )
             from open_theoretical_physics.local_coordination import load_config
 
             programs = load_research(args.root)
@@ -86,7 +94,13 @@ def main(argv: list[str] | None = None) -> int:
                     f"{len(records)} submissions. No scientific result verified."
                 )
             elif args.research_command == "schema":
-                print(json.dumps(ResearchSubmission.model_json_schema(), indent=2))
+                model = {
+                    "submission": ResearchSubmission,
+                    "program": ResearchProgram,
+                    "review": ResearchReview,
+                    "approval": ResearchApproval,
+                }[args.record]
+                print(json.dumps(model.model_json_schema(), indent=2))
             elif args.research_command == "tasks":
                 for program in programs.values():
                     for task in program.ordered_tasks():

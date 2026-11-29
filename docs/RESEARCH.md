@@ -5,6 +5,104 @@ investigation, reproduction and decomposition milestones are claimable research
 work. A reviewed artifact earns attribution for its contribution. It does not
 prove the conjecture, certify a proposed reduction or endorse the physics.
 
+## Bring a research question
+
+Researchers can start in plain language using the **Research goal** Issue form.
+No Lean statement, JSON file or complete solution is required at intake. Choose:
+
+- **Provide my own decomposition.** Bring a high-level plan and receive help with
+  checking its scope, interfaces and missing steps. You do not need to solve the
+  subproblems first.
+- **Help me draft a decomposition.** Describe the question, evidence, constraints
+  and where you are stuck. Contributors propose a plan; you approve it or request
+  changes before that plan unlocks follow-up tasks.
+
+For your own plan, a few meaningful stages are usually enough. There is no fixed
+number of tasks. Use these requirements:
+
+1. State the parent question and what would count as answering it. Define the
+   physical model and distinguish numerical observations from a proposed theorem.
+2. Link the evidence and say what is already known and what remains uncertain.
+3. For each stage, give a question or subclaim, a concrete output, and a way for
+   someone else to judge that output. “Study stability” alone is too broad.
+4. Name its inputs, dependencies and assumptions. Mark unknowns explicitly.
+5. Explain why the stages help the parent question and what remains between them
+   and the desired conclusion. Do not assume the parent result inside a child.
+6. Identify the hardest unresolved step, at least one alternative route or
+   possible counterexample, and the help you need.
+
+For example, an initial wormhole plan could be: define exactly which stability
+claim is intended; audit growing modes that the numerical observations cannot
+exclude; then propose a sufficient analytical criterion or a route to refutation.
+Each stage needs its own output and review criteria. This example supplies no
+stability proof and does not assume the analytical criterion exists.
+
+If you cannot yet suggest stages, choose assisted planning and explain the obstacle.
+Finding a useful breakdown is itself a contribution. Splitting work into many
+trivial tasks, or renaming the original hard problem, does not establish progress.
+
+## Agree on the plan before using it
+
+A maintainer checks the intake and records the actual originating researcher's
+GitHub login, source Issue and selected route in the program's optional `intake`:
+
+```json
+"intake": {
+  "researcher": "researcher-login",
+  "source_issue": 123,
+  "decomposition_route": "author-provided"
+}
+```
+
+Use `assisted` for the other route. Verify who brought the question from the
+original public Issue; do not infer consent from someone naming another person.
+Publish a bounded decomposition milestone and agree an independent reviewer.
+The originating researcher cannot be that milestone's reviewer. Existing programs
+without this optional intake keep their published workflow; add a new contract
+version to adopt this route, never rewrite a published version in place.
+
+The author can refine the plan in the Issue before a maintainer converts it to
+versioned program tasks. A program must retain a decomposition milestone, and
+follow-up tasks that use the plan must depend on it. The plan's own formulation or
+investigation prerequisites can proceed while the plan is being prepared.
+
+There are two separate decisions:
+
+- **Independent review:** is the contribution useful, scoped and honest about its
+  gaps? Accepted review grants credit, including useful negative findings.
+- **Author agreement:** does this exact plan address the question the researcher
+  brought? It allows the reviewed plan to unlock follow-up tasks. It does not
+  endorse a proof, erase disagreement or authorize changes to a frozen Lean target.
+
+When the researcher submits their own decomposition artifact, that exact submission
+records their scope agreement. Independent review is still required. If another
+person submits or translates the plan, the researcher posts an explicit response
+linking the artifact path and SHA-256, for example: “I approve this version as the
+plan for my question; these scope limits apply: …”. Silence is never approval.
+Requesting changes or withdrawing agreement keeps the dependent tasks blocked.
+
+A maintainer records that real response in `research/approvals/*.json`, using
+`uv run third research schema --record approval`. Fields are `schema_version`
+(`research-approval/1`), `submission`, `submission_sha256`, `researcher`, `decision`
+(`approved`, `changes-requested`, or `withdrawn`), `reference` (the public comment
+URL), and `rationale`. The maintainer verifies the comment's actual author and
+contents; schema validation cannot authenticate them. Never impersonate the
+researcher when transferring their text into an artifact; preserve the original
+Issue attribution and name the actual submitter.
+
+Approval binds one exact artifact. Revised attempts and new program versions need
+their own agreement and review. An author can withdraw agreement to their own
+submitted plan with the same approval-record mechanism. A withdrawal does not
+delete the artifact or independent review credit. A reviewed plan still awaiting
+agreement shows **Reviewed · author agreement pending** and cannot unlock its
+dependents. A rejected plan can remain an attributed alternative; a different
+scope needs a separate proposal, never a claim that the author approved it.
+
+An earlier agreed plan remains usable until its agreement is withdrawn or its
+independent review is marked superseded. Merely posting an alternative attempt
+does not revoke existing work. When adopting a replacement, record which earlier
+review it supersedes; never display the old approval as approval of the new text.
+
 ## Choose and claim
 
 Read the research program, its version and the milestone Issue. Use the website's
@@ -91,8 +189,9 @@ landing the record. The schema checks identity, hash binding and a same-reposito
 comment URL; it cannot judge the review's substance or independently authenticate
 a manually recorded comment. This is an explicit maintainer trust boundary.
 
-Only an accepted review in trusted main unlocks dependent preparation milestones
-and displays reviewed contribution credit. No review record can set `lean-checked`
+Only an accepted review in trusted main grants reviewed contribution credit.
+Decompositions using researcher intake also need author agreement before unlocking
+dependent preparation milestones. No review or approval record can set `lean-checked`
 or close the scientific question. An accepted artifact can later be challenged;
 change its review through maintainer review, preserving the history in Git.
 

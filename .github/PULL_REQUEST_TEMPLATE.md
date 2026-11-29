@@ -7,6 +7,7 @@ Track (proof / research preparation / maintainer engineering):
 Exact Lean proposition:
 Proof declaration and module:
 Research artifact and contract version (if applicable):
+Author scope agreement (for researcher-intake decomposition; separate from review):
 Attempt record:
 
 ## Validation

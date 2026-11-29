@@ -26,6 +26,7 @@ from open_theoretical_physics.coordinator import (
     preparation_issue_body,
     task_issues,
 )
+from open_theoretical_physics.domain import preparation_completed, preparation_reviewed
 
 
 @contextmanager
@@ -117,9 +118,13 @@ def publish(
     accepted = {
         f"{r['submission']['program']}:{r['submission']['task']}"
         for r in records
-        if r["review"]
-        and r["review"]["decision"] == "accepted"
-        and r["submission"]["program_version"] == programs[r["submission"]["program"]].version
+        if preparation_completed(r, programs[r["submission"]["program"]])
+    }
+    waiting = {
+        f"{r['submission']['program']}:{r['submission']['task']}"
+        for r in records
+        if preparation_reviewed(r, programs[r["submission"]["program"]])
+        and not preparation_completed(r, programs[r["submission"]["program"]])
     }
     if apply:
         github.labels()
@@ -134,6 +139,8 @@ def publish(
             status = (
                 "reviewed"
                 if key in accepted
+                else "awaiting-author"
+                if key in waiting
                 else "blocked"
                 if any(f"{program.id}:{dep}" not in accepted for dep in task.depends_on)
                 else "ready"
@@ -228,7 +235,12 @@ def participant(args, github: GitHub, config: CoordinatorConfig) -> None:
             if key is None:
                 raise ValueError("not a managed task")
             _, state = read_state(key, github.comments(args.issue), config)
-            if issue["state"] == "closed" or state.status in {"accepted", "reviewed", "blocked"}:
+            if issue["state"] == "closed" or state.status in {
+                "accepted",
+                "reviewed",
+                "blocked",
+                "awaiting-author",
+            }:
                 print("STOP: task completed or unavailable; preserve your work in an update.")
                 return
             if state.owner != github.actor():
