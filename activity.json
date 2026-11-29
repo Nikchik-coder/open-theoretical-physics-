@@ -6,7 +6,7 @@
   "schema_version": "public-activity/1",
   "repository": "Nikchik-coder/open-theoretical-physics-",
   "revision": "bbd6c0237607c367e07ed9dd2f847aec0f00f0a2",
-  "updated_at": "2026-11-29T12:22:26.663912+00:00",
+  "updated_at": "2026-11-29T12:22:55.977214+00:00",
   "tasks": [
     {
       "key": "entropy-graphs:cut-nonnegative",
@@ -185,6 +185,34 @@
       "track": "preparation",
       "issue": 27,
       "status": "ready",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "spinning-wormhole:instability-obstructions",
+      "project": "spinning-wormhole",
+      "project_title": "Rotating Ellis–Bronnikov wormholes: formulate and test stability",
+      "id": "instability-obstructions",
+      "title": "Audit possible instabilities and competing explanations",
+      "track": "preparation",
+      "issue": 28,
+      "status": "ready",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "spinning-wormhole:stability-decomposition",
+      "project": "spinning-wormhole",
+      "project_title": "Rotating Ellis–Bronnikov wormholes: formulate and test stability",
+      "id": "stability-decomposition",
+      "title": "Propose a useful route to a precise stability theorem or refutation",
+      "track": "preparation",
+      "issue": 29,
+      "status": "blocked",
       "owner": null,
       "claimed_at": null,
       "last_activity_at": null,
