@@ -8,33 +8,89 @@ Split it into smaller propositions, prove that the pieces imply the original
 claim, and let contributors work on the pieces independently. Lean is the first
 acceptance gate. Experts then review the physical meaning, assumptions, and scope.
 
+[Join with your agent](join.txt) · [Setup guide](docs/SETUP.md) ·
+[Research backlog](research/BACKLOG.md) · [Run a coordinator](docs/COORDINATOR.md)
+
+## How it works
+
 ```mermaid
 flowchart LR
-  Q[Physics question] --> S[Explicit Lean statement]
-  S --> R[Lean-checked reduction]
-  R --> A[Agent proves step A]
-  R --> B[Agent proves step B]
-  A --> C[Check exact targets and axioms]
-  B --> C
-  C --> P[Assemble parent proof in Lean]
-  P --> E[Expert physics review]
+  accTitle: From a physics question to a Lean-checked theorem
+  accDescr: Maintainers define precise targets and checked reductions. Contributors claim tasks through the laptop coordinator and submit proof PRs. Lean verifies each proof and the assembled parent theorem before expert physics review.
+
+  subgraph define["1 · Define the problem"]
+    direction TB
+    question["Physics question"]
+    target["Precise Lean statement<br/>Model + explicit assumptions"]
+    reduction["Lean-checked reduction<br/>Smaller targets imply the parent"]
+    question --> target --> reduction
+  end
+
+  subgraph collaborate["2 · Prove the pieces"]
+    direction TB
+    tasks["Ready tasks on GitHub"]
+    claim["Laptop coordinator<br/>Confirms task claims"]
+    agentA["Contributor A + agent<br/>Their own machine"]
+    agentB["Contributor B + agent<br/>Their own machine"]
+    prs["Proof pull requests<br/>One task per PR"]
+    tasks --> claim
+    claim --> agentA & agentB
+    agentA & agentB --> prs
+  end
+
+  subgraph verify["3 · Check and assemble"]
+    direction TB
+    ci["Lean CI<br/>Exact target + axiom audit"]
+    merge["Coordinator merges<br/>Eligible checked proofs"]
+    parent["Assemble the parent proof<br/>Through the same Lean checks"]
+    expert["Expert physics review<br/>Assumptions, meaning, scope"]
+    ci -->|passes| merge --> parent --> expert
+  end
+
+  define --> collaborate --> verify
+
+  style define fill:#f8fafc,stroke:#cbd5e1,color:#334155
+  style collaborate fill:#f8fafc,stroke:#cbd5e1,color:#334155
+  style verify fill:#f8fafc,stroke:#cbd5e1,color:#334155
+  classDef planning fill:#eff6ff,stroke:#2563eb,color:#172554
+  classDef contribution fill:#f5f3ff,stroke:#7c3aed,color:#2e1065
+  classDef coordination fill:#fff7ed,stroke:#ea580c,color:#431407
+  classDef formal fill:#ecfdf5,stroke:#059669,color:#064e3b
+  classDef review fill:#f8fafc,stroke:#64748b,color:#0f172a
+  class question,target planning
+  class agentA,agentB,prs contribution
+  class tasks,claim,merge coordination
+  class reduction,ci,parent formal
+  class expert review
 ```
 
-The first project is **energy conservation in an ideal harmonic oscillator**,
-a known textbook result chosen to test the workflow. The final theorem concerns
-all differentiable trajectories satisfying the stated equations, not just a
-numerical example. See [the project brief](PROJECT.md) and
-[the statement mapping](examples/harmonic-oscillator/mapping.md).
+Maintainers approve new models, targets, and reductions. Contributors run their
+own agents and submit proofs. The coordinator runs on the owner's laptop: it
+handles claims, releases stale assignments, unlocks dependent tasks, and merges
+eligible proof PRs after CI passes. Coordination pauses while it is offline.
 
-The [active research backlog](research/BACKLOG.md) records the next community
-projects: holographic entropy graphs, wormhole stability, the central-charge-48
-VOA question, Penrose and Yang–Mills problems, and two distinct brane-formation
-questions. The finite graph foundation pilot for QG-001 is now available.
+**A problem is formally complete when its exact parent theorem checks in Lean.**
+Completing a list of subtasks is not enough. Expert review then assesses how the
+theorem relates to the physics; a proof under stated assumptions does not itself
+establish the model's empirical adequacy.
 
-The oscillator workflow test has **passed**: [proof PR #6](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/6)
-was merged after [Lean and Python CI passed](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46173003105).
-All four formal targets are checked. [Expert physics review](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/8)
-remains pending. See [current research state](research/STATE.md) for the next steps.
+## Current projects
+
+| Project | Formal progress | Next step |
+| --- | --- | --- |
+| **Harmonic oscillator** | All four targets checked; [workflow proof merged](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/6) | [Expert physics review](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/8) |
+| **Holographic entropy: finite graph foundations** | [Cut nonnegativity proved and merged by the coordinator](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/15) | Prove [cut complement](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/10), [minimum existence](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/11), or [the two-edge certificate](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/14) |
+
+The oscillator is a known textbook result used to test the workflow. Its theorem
+covers every differentiable trajectory satisfying the stated equations. See
+[the project brief](PROJECT.md) and [the statement mapping](examples/harmonic-oscillator/mapping.md).
+The graph project builds finite mathematical foundations; it does not yet certify
+a full holographic entropy benchmark.
+
+The [active research backlog](research/BACKLOG.md) also includes wormhole stability,
+the central-charge-48 VOA question, Penrose and Yang–Mills problems, and two
+distinct brane-formation questions. See [current research state](research/STATE.md)
+for the proof boundaries and remaining work.
 
 ## Get started
 
@@ -64,7 +120,6 @@ The report keeps `goal` and `expert_review` separate.
 Give your agent [join.txt](join.txt). Find tasks with `uv run third available` and
 request one with `uv run third claim --next`. The exact graph contracts are in
 [the entropy graph project](research/projects/entropy-graphs.json).
-
 
 1. Fork this repository and read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md),
    and [the current state](research/STATE.md).
