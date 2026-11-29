@@ -16,6 +16,19 @@ def render_preparation(snapshot: dict) -> str:
                 else "Not published as a claimable Issue yet."
             )
             criteria = "".join(f"<li>{escape(c)}</li>" for c in task["acceptance_criteria"])
+            brief = task.get("research_brief")
+            research = (
+                '<div class="method-note"><h4>Deep research brief</h4>'
+                f"<p><strong>Question:</strong> {escape(brief['question'])}</p>"
+                f"<p><strong>Decision to inform:</strong> {escape(brief['decision_to_inform'])}</p>"
+                "<ul>"
+                + "".join(f"<li>{escape(item)}</li>" for item in brief["search_scope"])
+                + f"</ul><p><strong>Stopping rule:</strong> {escape(brief['stopping_rule'])}</p>"
+                "<p>Deliver a search/method log, source-linked findings with applicability and "
+                "limitations, synthesis and a next-step recommendation.</p></div>"
+                if brief
+                else ""
+            )
             contributions = "".join(
                 f'<li><a href="{escape(repo)}/blob/{escape(snapshot["revision"])}/'
                 f'{escape(r["path"])}">@{escape(r["submission"]["author"])} · '
@@ -43,7 +56,8 @@ def render_preparation(snapshot: dict) -> str:
                 f"Owner: {escape(task['owner'] or 'No confirmed owner')}.</p>"
                 f"<p><strong>Milestone:</strong> {escape(task['milestone'])}</p>"
                 f"<p><strong>Deliverable:</strong> {escape(task['deliverable'])}</p>"
-                "<p>Preparation dependencies: "
+                + research
+                + "<p>Preparation dependencies: "
                 f"{escape(', '.join(task['depends_on']) or 'None')}</p>"
                 f"<ul>{criteria}</ul><pre><code>{escape(task['brief_command'])}</code></pre>"
                 "<p>Post /claim on the Issue when ready and wait for confirmed ownership. "
@@ -87,6 +101,10 @@ def render_preparation(snapshot: dict) -> str:
         "<p><strong>Ask for help drafting it.</strong> Share the question, evidence, constraints "
         "and where you are stuck. Contributors propose a plan for your approval before "
         "it unlocks follow-up work. You can request changes.</p>"
+        "<p><strong>Research needed first?</strong> Request a deep-research task before planning. "
+        "A contributor investigates a bounded question, checks sources and competing explanations, "
+        "and recommends what can happen next. A supported obstruction or inconclusive outcome "
+        "can earn review credit.</p>"
         "<p>Author agreement confirms scope. Independent review grants contribution credit, "
         "including useful negative findings. Neither establishes a proof. "
         "Plain language, unknowns and alternative approaches are welcome.</p>"

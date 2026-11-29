@@ -1,5 +1,5 @@
 name: Research goal
-description: Bring your own decomposition or ask for help drafting one. No Lean target is required.
+description: Bring a plan, ask for decomposition help, or propose deep research before planning.
 title: "[Goal] "
 body:
   - type: markdown
@@ -7,6 +7,7 @@ body:
       value: |
         Start in plain language. A high-level plan is enough; an unsolved step is welcome.
         You can supply your own decomposition or ask contributors to propose one for your approval.
+        If substantial research is needed first, request a bounded deep-research milestone.
         Author agreement concerns scope; independent review assesses usefulness; Lean verifies proofs.
         See [requirements and example](https://github.com/Nikchik-coder/open-theoretical-physics-/blob/main/docs/RESEARCH.md#bring-a-research-question).
   - type: dropdown
@@ -16,8 +17,20 @@ body:
       options:
         - I will provide a high-level decomposition
         - I would like help drafting a decomposition for my approval
+        - Research is needed before I choose a decomposition route
     validations:
       required: true
+  - type: textarea
+    id: deep_research
+    attributes:
+      label: Deep research needed before progress (optional)
+      description: You can request research before a useful plan exists. State the uncertainty, decision it should inform, coverage and a stopping rule; contributors need not prove the parent claim.
+      placeholder: |
+        Research question:
+        What next-step decision depends on it:
+        Sources, methods or competing explanations to investigate:
+        Expected report and review criteria:
+        When this bounded milestone is complete, including an inconclusive outcome:
   - type: textarea
     id: question
     attributes:

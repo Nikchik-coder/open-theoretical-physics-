@@ -1,6 +1,6 @@
 {
   "schema_version": "research-preparation/1",
   "programs": [
-    "research/programs/spinning-wormhole-v1.json"
+    "research/programs/spinning-wormhole-v2.json"
   ]
 }

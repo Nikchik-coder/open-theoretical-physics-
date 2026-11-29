@@ -81,16 +81,30 @@ class ResearchSource(Record):
     relevance: Text
 
 
+class DeepResearchBrief(Record):
+    question: Text
+    decision_to_inform: Text
+    search_scope: Texts
+    stopping_rule: Text
+
+
 class PreparationTask(Record):
     id: Identifier
     title: Text
-    kind: Literal["formulation", "decomposition", "investigation", "reproduction"]
+    kind: Literal["formulation", "decomposition", "investigation", "reproduction", "deep-research"]
     difficulty: Literal["starter", "standard", "advanced"] = "advanced"
     depends_on: tuple[Identifier, ...] = ()
     milestone: Text
     deliverable: Text
     acceptance_criteria: Texts
     reviewer: Login
+    research_brief: DeepResearchBrief | None = None
+
+    @model_validator(mode="after")
+    def check_research_brief(self) -> Self:
+        if (self.kind == "deep-research") != (self.research_brief is not None):
+            raise ValueError("only deep-research tasks require a bounded research brief")
+        return self
 
 
 class ResearchIntake(Record):
@@ -140,6 +154,28 @@ class ProposedStep(Record):
     remaining_difficulty: Text
 
 
+class ResearchFinding(Record):
+    statement: Text
+    evidence_kind: Literal[
+        "reported-result",
+        "numerical-evidence",
+        "conjecture",
+        "negative-finding",
+        "open-question",
+        "proposed-route",
+    ]
+    source_urls: Annotated[tuple[HttpsUrl, ...], Field(min_length=1)]
+    applicability: Text
+    limitations: Text
+
+
+class DeepResearchReport(Record):
+    search_log: Texts
+    findings: Annotated[tuple[ResearchFinding, ...], Field(min_length=1)]
+    synthesis: Text
+    recommendation: Text
+
+
 class ResearchSubmission(Record):
     schema_version: Literal["research-submission/1"]
     program: Identifier
@@ -157,6 +193,7 @@ class ResearchSubmission(Record):
     unresolved: Texts
     alternatives: Texts
     supersedes: tuple[Text, ...] = ()
+    research_report: DeepResearchReport | None = None
 
     @model_validator(mode="after")
     def check_steps(self) -> Self:
@@ -233,6 +270,17 @@ def validate_research_submission(submission: ResearchSubmission, programs: dict)
         raise ValueError("submission names an unknown preparation task")
     if task.kind == "decomposition" and not submission.steps:
         raise ValueError("a decomposition needs explicit proposed steps")
+    if task.kind == "deep-research" and submission.research_report is None:
+        raise ValueError(
+            "deep research needs a search log, evidenced findings and a recommendation"
+        )
+    if submission.research_report:
+        sources = {source.url for source in submission.sources}
+        for finding in submission.research_report.findings:
+            if set(finding.source_urls) - sources:
+                raise ValueError(
+                    "research finding cites a source absent from the submission bibliography"
+                )
 
 
 class Assumption(Record):

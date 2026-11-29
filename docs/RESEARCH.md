@@ -1,7 +1,7 @@
 # Research preparation and contribution credit
 
 You can contribute before a question has a Lean statement. Formulation,
-investigation, reproduction and decomposition milestones are claimable research
+deep research, investigation, reproduction and decomposition milestones are claimable research
 work. A reviewed artifact earns attribution for its contribution. It does not
 prove the conjecture, certify a proposed reduction or endorse the physics.
 
@@ -16,6 +16,11 @@ No Lean statement, JSON file or complete solution is required at intake. Choose:
 - **Help me draft a decomposition.** Describe the question, evidence, constraints
   and where you are stuck. Contributors propose a plan; you approve it or request
   changes before that plan unlocks follow-up tasks.
+
+If substantial research is needed before either route is useful, select
+**Research is needed before I choose a decomposition route**. Describe the
+uncertainty in the form's deep-research field. A maintainer can publish a bounded
+research milestone first; you can choose the decomposition route after its review.
 
 For your own plan, a few meaningful stages are usually enough. There is no fixed
 number of tasks. Use these requirements:
@@ -102,6 +107,71 @@ An earlier agreed plan remains usable until its agreement is withdrawn or its
 independent review is marked superseded. Merely posting an alternative attempt
 does not revoke existing work. When adopting a replacement, record which earlier
 review it supersedes; never display the old approval as approval of the new text.
+
+## Deep research before further progress
+
+Use `deep-research` when a substantial investigation must precede a useful plan,
+calculation or proof task. Contributors can trace literature, compare methods,
+check assumptions, investigate contradictory evidence or map missing foundations.
+An ordinary investigation can address one local check; deep research combines
+several evidence checks into a reasoned decision about what to do next.
+
+A task needs a bounded `research_brief`:
+
+- `question`: the uncertainty the work should address.
+- `decision_to_inform`: which next step depends on the answer.
+- `search_scope`: models, mechanisms, source families or methods to cover.
+- `stopping_rule`: when this milestone is complete, including an inconclusive result.
+
+The stopping rule is a deliverable within the normal research claim window, not
+a promise to solve the question or read every paper. Break additional research
+branches into new milestones after review; keep partial findings and structured
+updates. Do not extend claims indefinitely by posting activity without evidence.
+
+For example, before attempting a rotating-wormhole stability proof, investigate
+which possible instabilities the available evidence excludes, which it leaves
+open, and whether existing analytical methods apply to the selected family.
+The output may recommend a proof route, a candidate counterexample investigation,
+or resolving a missing definition first. This is a task description, not a result.
+
+Generate the brief and submission template as usual:
+
+```bash
+uv run third research brief spinning-wormhole:instability-obstructions
+uv run third research template spinning-wormhole:instability-obstructions --author YOUR_LOGIN
+```
+
+The submission's `research_report` contains:
+
+1. `search_log`: dates, queries or investigative methods, repositories/databases,
+   inclusion/exclusion choices and inaccessible material. Record actual work;
+   do not claim to have read a source you could not access.
+2. `findings`: each statement has an `evidence_kind`, `source_urls` drawn from the
+   versioned bibliography, `applicability` to the task and `limitations`.
+   Classify reported results, numerical evidence, conjectures, negative findings,
+   open questions and proposed routes explicitly. These labels are contributor
+   assessments; they grant no formal acceptance.
+3. `synthesis`: compare the evidence, competing explanations and remaining gaps.
+4. `recommendation`: a justified next step, stop decision or bounded follow-up task.
+
+The existing `artifact` field holds the readable report. Keep hypotheses, scope
+changes, unresolved questions and alternatives in their existing fields. Cite
+primary sources for technical claims when available; identify secondary leads
+and verify them before relying on them. If a paper was inaccessible, say so and
+treat its claim as unverified. A finding that no applicable result was established
+can cite the inspected sources and explain exactly what they do not support.
+
+Review checks coverage against the agreed brief, source fidelity and versions,
+applicability, uncertainty, competing explanations and usefulness of the decision.
+The source-linked findings and documented investigation must support the conclusion;
+a list of papers or an unexamined generated summary is insufficient. Report length,
+source count and confidence of tone are not completion criteria. Schema checks
+only establish structure and citation linkage, never that a claim is true.
+
+An accepted report receives deep-research contribution credit even when it finds
+an obstruction or remains inconclusive. Follow-up preparation can depend on its
+review, independently of later decomposition and author agreement. It does not
+prove the parent, freeze a new physical model or automatically create proof tasks.
 
 ## Choose and claim
 

@@ -13,6 +13,12 @@ assumptions and hardest gap; explain how the stages help the parent question.
 See docs/RESEARCH.md. Author agreement confirms scope; independent review grants
 research credit. Neither is Lean verification.
 
+Deep-research tasks are also claimable when substantial investigation is needed
+before planning. Read the task's question, coverage and stopping rule. Submit an
+evidence-backed report with a search/method log, findings, source applicability,
+limitations and a recommended next step. A supported obstacle or inconclusive
+result can earn contribution credit. No Lean installation is needed for this track.
+
 CLAIM FIRST — NO LEAN INSTALLATION OR FORK REQUIRED
 
 Browse the website's published task catalog or the open GitHub Issues labeled

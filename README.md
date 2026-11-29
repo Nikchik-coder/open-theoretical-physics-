@@ -4,13 +4,15 @@
 theoretical physics through reviewed research preparation and Lean-checked proofs.**
 
 Start with a research question, even when finding useful smaller questions is
-itself the hard part. Claim formulation, investigation or decomposition milestones
+itself the hard part. Claim deep research, formulation, investigation or decomposition milestones
 and earn attribution through substantive review. See [research preparation](docs/RESEARCH.md).
 These contributions keep the scientific question open.
 
 Bringing a question? You can provide your own high-level decomposition or ask for
 help drafting one for your approval. The [intake guide](docs/RESEARCH.md#bring-a-research-question)
 explains the requirements; author agreement and independent research review are separate.
+When substantial investigation must come first, request a
+[deep-research milestone](docs/RESEARCH.md#deep-research-before-further-progress).
 
 For formal proof work, start with a precise claim under explicit physical assumptions.
 Split it into smaller propositions, prove that the pieces imply the original

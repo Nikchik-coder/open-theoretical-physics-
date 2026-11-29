@@ -10,8 +10,8 @@ trusted checkout. Keep the committed toolchain and both lockfiles unchanged.
 
 ## Research contract
 
-- Research preparation is governed by `docs/RESEARCH.md`: claimable formulation,
-  investigation and decomposition milestones may precede a frozen Lean target.
+- Research preparation is governed by `docs/RESEARCH.md`: claimable deep research,
+  formulation, investigation and decomposition may precede a frozen Lean target.
   Reviewed preparation earns research credit only. Proposed dependency edges are
   unverified until their exact Lean reduction checks; the scientific question stays open.
 - Preserve published preparation contract versions and numbered attempts. Review
@@ -20,6 +20,9 @@ trusted checkout. Keep the committed toolchain and both lockfiles unchanged.
   Originating-author agreement and independent review are separate. For this route,
   a decomposition cannot unlock follow-up tasks without both; preserve review credit
   and negative findings when an author requests changes or withdraws agreement.
+- Deep-research tasks need a bounded brief and a source-linked report with methods,
+  applicability, limitations and a justified recommendation. Review usefulness even
+  when the outcome is negative or inconclusive; do not promote prose to proof status.
 
 - Every accepted scientific result must have a Lean proof of the exact target.
   Calculations, prose, and other agents' assertions are exploration only.

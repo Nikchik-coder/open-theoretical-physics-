@@ -7,6 +7,12 @@ interfaces, alternatives and remaining gaps. Proposed edges remain unverified.
 Assigned substantive review grants preparation credit only; keep the scientific
 question open. Preserve failed routes and never hide the parent in an assumption.
 
+If substantial research is needed before a useful plan, publish a deep-research
+milestone with a question, decision to inform, coverage and stopping rule. Review
+the search/method history, source-linked findings, applicability, limitations and
+next-step recommendation. Supported negative or inconclusive findings can earn
+credit. Do not demand a proof or a successful decomposition as its deliverable.
+
 At intake offer both routes: the researcher provides a high-level decomposition,
 or contributors draft it for their approval. Give the author the plain-language
 requirements in the guide. Record origin and scope agreement separately from

@@ -104,6 +104,11 @@ the requirements and link to the intake form. Author agreement is displayed sepa
 from independent review. A newer author hold can block follow-up work in the live
 view, but the activity feed cannot grant agreement or review completion.
 
+Deep-research tasks expose a bounded question, decision to inform, coverage and
+stopping rule in both HTML and JavaScript views. The intake form can request this
+work before choosing a decomposition route. Evidence-backed negative or inconclusive
+reports receive preparation credit after review; formal counts remain separate.
+
 The former sponsor/donation demonstration is removed from public builds.
 `research.js` replaces the demo module. See `docs/DEPLOYMENT.md` for verified main-CI
 builds, isolated hosting at the institute URL, and automatic static release updates.
