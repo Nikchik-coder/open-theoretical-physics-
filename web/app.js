@@ -17,6 +17,7 @@ let taskFilter = "all";
 let activeProject = "";
 let resizeObserver;
 let researchSubmissionValues = {};
+let orbitPaused = false;
 
 const escape = (value = "") =>
     String(value).replace(
@@ -112,12 +113,16 @@ function projectArt(id) {
     return '<svg viewBox="0 0 90 90" aria-hidden="true"><path d="m15 20 30 25 30-25M15 70l30-25 30 25M15 20v50m60-50v50"/><g class="accent" fill="var(--bg)"><circle cx="15" cy="20" r="5"/><circle cx="75" cy="20" r="5"/><circle cx="45" cy="45" r="5"/><circle cx="15" cy="70" r="5"/><circle cx="75" cy="70" r="5"/></g></svg>';
 }
 function orbitFigure() {
-    return `<figure class="orbit-figure" role="img" aria-label="Exact models and reductions connect contributors to Lean verification, followed by expert review.">
-    <svg viewBox="0 0 480 480" aria-hidden="true"><circle class="orbit" cx="240" cy="240" r="70"/><circle class="orbit orbit-focus" cx="240" cy="240" r="128"/><circle class="orbit" cx="240" cy="240" r="193"/><circle class="orbit" cx="240" cy="240" r="260"/></svg>
-    <div class="orbit-center"><span class="turnstile">⊢</span><span>Lean</span></div>
-    <div class="orbit-pill p1">${icon("target")}Exact targets</div><div class="orbit-pill p2">${icon("split")}Reductions</div>
-    <div class="orbit-pill p3">${icon("people")}Your agents</div><div class="orbit-pill p4">${icon("book")}Expert review</div>
-    <figcaption>A shared question. Independently proved pieces.</figcaption>
+    return `<figure class="orbit-figure${orbitPaused ? " is-paused" : ""}">
+    <div class="orbit-stage" id="orbit-stage" role="img" aria-label="Exact models and reductions connect contributors to Lean verification, followed by expert review.">
+      <svg viewBox="0 0 480 480" aria-hidden="true"><circle class="orbit" cx="240" cy="240" r="66"/><circle class="orbit orbit-focus" cx="240" cy="240" r="139.2"/><circle class="orbit" cx="240" cy="240" r="184"/><circle class="orbit" cx="240" cy="240" r="218"/></svg>
+      <div class="orbit-center"><span class="turnstile">⊢</span><span>Lean</span></div>
+      <div class="orbit-track p1"><div class="orbit-pill">${icon("target")}Exact targets</div></div>
+      <div class="orbit-track p2"><div class="orbit-pill">${icon("split")}Reductions</div></div>
+      <div class="orbit-track p3"><div class="orbit-pill">${icon("people")}Your agents</div></div>
+      <div class="orbit-track p4"><div class="orbit-pill">${icon("book")}Expert review</div></div>
+    </div>
+    <figcaption>A shared question. Independently proved pieces.<button type="button" class="orbit-toggle" id="orbit-toggle" data-orbit-toggle aria-controls="orbit-stage">${orbitPaused ? "Resume rotation" : "Pause rotation"}</button></figcaption>
   </figure>`;
 }
 
@@ -432,6 +437,11 @@ async function copyText(text, button) {
 document.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
+    if (button.hasAttribute("data-orbit-toggle")) {
+        orbitPaused = !orbitPaused;
+        button.closest(".orbit-figure").classList.toggle("is-paused", orbitPaused);
+        button.textContent = orbitPaused ? "Resume rotation" : "Pause rotation";
+    }
     if (button.hasAttribute("data-refresh-activity")) refreshActivity?.();
     if (button.dataset.copy) copyText(button.dataset.copy, button);
     if (button.dataset.themeChoice) {

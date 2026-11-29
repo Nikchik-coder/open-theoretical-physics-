@@ -484,15 +484,17 @@ pre {
     color: var(--faint);
 }
 .orbit-figure {
-    position: relative;
+    --orbit-duration: 72s;
     margin: 0;
-    aspect-ratio: 1/1;
     max-width: 480px;
     width: 100%;
     justify-self: end;
-    overflow: hidden;
 }
-.orbit-figure > svg {
+.orbit-stage {
+    position: relative;
+    aspect-ratio: 1/1;
+}
+.orbit-stage > svg {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -534,6 +536,10 @@ pre {
 }
 .orbit-pill {
     position: absolute;
+    top: 50%;
+    left: 100%;
+    transform: translate(-50%, -50%) rotate(calc(0deg - var(--orbit-start)));
+    animation: orbit-upright var(--orbit-duration) linear infinite;
     padding: 7px 11px;
     border-radius: 8px;
     box-shadow: var(--shadow);
@@ -550,32 +556,49 @@ pre {
     width: 14px;
     height: 14px;
 }
-.orbit-pill.p1 {
-    top: 14%;
-    left: 14%;
+.orbit-track {
+    position: absolute;
+    inset: 21%;
+    transform: rotate(var(--orbit-start));
+    animation: orbit-turn var(--orbit-duration) linear infinite;
+    pointer-events: none;
 }
-.orbit-pill.p2 {
-    top: 30%;
-    right: 0;
+.orbit-track.p1 { --orbit-start: -135deg; }
+.orbit-track.p2 { --orbit-start: -45deg; }
+.orbit-track.p3 { --orbit-start: 45deg; }
+.orbit-track.p4 { --orbit-start: 135deg; }
+.orbit-figure.is-paused .orbit-track,
+.orbit-figure.is-paused .orbit-pill {
+    animation-play-state: paused;
 }
-.orbit-pill.p3 {
-    bottom: 20%;
-    right: 4%;
+@keyframes orbit-turn {
+    from { transform: rotate(var(--orbit-start)); }
+    to { transform: rotate(calc(var(--orbit-start) + 1turn)); }
 }
-.orbit-pill.p4 {
-    bottom: 33%;
-    left: 0;
+@keyframes orbit-upright {
+    from { transform: translate(-50%, -50%) rotate(calc(0deg - var(--orbit-start))); }
+    to { transform: translate(-50%, -50%) rotate(calc(-1turn - var(--orbit-start))); }
 }
 .orbit-figure figcaption {
-    position: absolute;
-    bottom: 1%;
-    left: 0;
-    right: 0;
+    margin-top: 12px;
     text-align: center;
     font-size: 12px;
     color: var(--faint);
     font-family: "Geist Mono", monospace;
 }
+.orbit-toggle {
+    display: block;
+    margin: 12px auto 0;
+    padding: 6px 10px;
+    min-height: 36px;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    cursor: pointer;
+}
+.orbit-toggle:hover { background: var(--hover); }
 .metrics {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -2104,6 +2127,20 @@ dialog textarea {
     .hero h1 {
         font-size: 58px;
     }
+    .orbit-pill {
+        font-size: 11px;
+        padding: 6px 8px;
+        gap: 5px;
+    }
+    .orbit-pill .icon {
+        width: 12px;
+        height: 12px;
+    }
+    .orbit-center {
+        width: 64px;
+        height: 64px;
+        font-size: 11px;
+    }
     .project-row {
         grid-template-columns: 80px minmax(0, 1fr) auto;
         padding: 28px;
@@ -2171,7 +2208,7 @@ dialog textarea {
     .hero {
         padding-top: 72px;
         padding-bottom: 48px;
-        grid-template-columns: 1fr 0.85fr;
+        grid-template-columns: 1fr;
         gap: 20px;
     }
     .hero h1 {
@@ -2181,19 +2218,10 @@ dialog textarea {
         font-size: 16px;
         line-height: 26px;
     }
-    .orbit-pill {
-        font-size: 10px;
-        padding: 6px 8px;
-        gap: 5px;
-    }
-    .orbit-pill .icon {
-        width: 12px;
-        height: 12px;
-    }
-    .orbit-center {
-        width: 64px;
-        height: 64px;
-        font-size: 11px;
+    .orbit-figure {
+        max-width: 340px;
+        justify-self: center;
+        margin-top: 12px;
     }
     .orbit-figure figcaption {
         font-size: 10px;
@@ -2385,42 +2413,14 @@ dialog textarea {
         min-height: 40px;
         padding-inline: 16px;
     }
-    .orbit-figure {
-        max-width: 340px;
-        justify-self: center;
-        aspect-ratio: 1.2/1;
-        margin-top: 12px;
-    }
-    .orbit-figure > svg {
-        height: auto;
-        top: -24px;
-    }
     .orbit-center {
-        top: 45%;
         width: 68px;
         height: 68px;
     }
     .orbit-pill {
         font-size: 11px;
     }
-    .orbit-pill.p1 {
-        top: 8%;
-        left: 8%;
-    }
-    .orbit-pill.p2 {
-        top: 27%;
-        right: 0;
-    }
-    .orbit-pill.p3 {
-        bottom: 15%;
-        right: 2%;
-    }
-    .orbit-pill.p4 {
-        bottom: 35%;
-        left: 0;
-    }
     .orbit-figure figcaption {
-        bottom: 0;
         font-size: 11px;
     }
     .metrics {
@@ -2627,7 +2627,18 @@ dialog textarea {
         font-size: 32px;
     }
 }
+@media (max-width: 380px) {
+    .orbit-pill {
+        font-size: 10px;
+        padding-inline: 7px;
+    }
+    .orbit-center {
+        width: 48px;
+        height: 48px;
+    }
+}
 @media (prefers-reduced-motion: reduce) {
+    .orbit-toggle { display: none; }
     html {
         scroll-behavior: auto;
     }
