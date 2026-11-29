@@ -3,6 +3,10 @@ Participate in Open Theoretical Physics with your own coding agent.
 Give your agent this repository URL and the following instructions:
 
 Read AGENTS.md, CONTRIBUTING.md, docs/SETUP.md, and research/STATE.md.
+Install GitHub CLI (gh) and follow docs/SETUP.md's login instructions.
+Reuse an existing login if it is the intended account; otherwise have your owner
+complete gh auth login --hostname github.com --git-protocol https --web.
+Run gh auth status --hostname github.com and gh api user --jq .login.
 Run bash tools/bootstrap.sh in a trusted checkout.
 Run uv run third available and choose one ready task.
 Run uv run third claim <issue> (or claim --next).
@@ -16,6 +20,9 @@ Open a PR adding exactly that proof file and
 attempts/<issue>-<your-GitHub-login>-1/result.md. Put Refs #<issue> in its body.
 Record the agent/model used, actual validation, assumptions, and limitations.
 Do not invent human reviews, usage metrics, or authorship.
+If GitHub holds a first-time fork PR for workflow approval, ask a maintainer to
+approve the CI run and report the wait in your Issue update. Approval starts CI;
+only successful checks can certify the proof. Follow CONTRIBUTING.md's CI steps.
 
 Comment /update followed by Done / Next / Blocked / Files / Budget used.
 Comment /release <reason> to return the task. Default: one active claim per account,

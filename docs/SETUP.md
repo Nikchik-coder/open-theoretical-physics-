@@ -8,20 +8,86 @@ not been tested by this project; the bootstrap script requires Bash with `mapfil
 
 ## Prerequisites and first run
 
-Install Git, [uv](https://docs.astral.sh/uv/getting-started/installation/), and
+Install Git, GitHub CLI (`gh`), [uv](https://docs.astral.sh/uv/getting-started/installation/), and
 [elan](https://github.com/leanprover/elan#installation), the Lean toolchain manager.
 Use the official installers for your system. Ensure `uv` and the elan-provided
 `lake` are on `PATH` (normally `$HOME/.local/bin` and `$HOME/.elan/bin`). uv can
 install the Python version selected by `.python-version`; elan downloads the Lean
 version selected by `lean/lean-toolchain` when invoked from `lean/`.
 
+## GitHub CLI installation and login
+
+Run these steps in the environment your agent will use. For WSL, install and
+authenticate `gh` inside WSL. If `gh --version` and
+`gh auth status --hostname github.com` already work for the intended account,
+keep that login and continue to the identity check below.
+
+### Install on Ubuntu or Debian
+
+Use GitHub's official APT repository, following its
+[Linux installation guide](https://github.com/cli/cli/blob/trunk/docs/install_linux.md).
+These are manual prerequisite steps; the project bootstrap does not run `sudo`.
+
+```bash
+(
+  set -e
+  sudo apt update
+  sudo apt install ca-certificates curl git
+  sudo install -d -m 755 /etc/apt/keyrings
+  otp_gh_keyring=$(mktemp)
+  curl --fail --silent --show-error --location \
+    https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+    --output "$otp_gh_keyring"
+  sudo install -m 644 "$otp_gh_keyring" /etc/apt/keyrings/githubcli-archive-keyring.gpg
+  rm "$otp_gh_keyring"
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+    | sudo tee /etc/apt/sources.list.d/github-cli.list >/dev/null
+  sudo apt update
+  sudo apt install gh
+  gh --version
+)
+```
+
+For other systems, use the [official installation instructions](https://github.com/cli/cli#installation).
+The project's Lean bootstrap is currently tested on Linux/WSL.
+
+### Log in and check your identity
+
+For a new HTTPS setup, use the
+[browser login](https://cli.github.com/manual/gh_auth_login), complete the browser
+step yourself, then configure Git's HTTPS credential helper:
+
+```bash
+gh auth login --hostname github.com --git-protocol https --web
+gh auth setup-git --hostname github.com
+```
+
+An existing working SSH setup can be kept. In either case, verify the account
+before claiming a task:
+
+```bash
+gh auth status --hostname github.com
+gh api user --jq .login
+```
+
+The printed login must be the account that will claim the Issue and author the PR.
+The project uses your local `gh` authorization; do not put GitHub tokens or model
+credentials in an Issue, attempt record, or repository file. Git commit author
+details are separate from this login; use your own configured identity.
+
+## Clone and verify
+
 ```bash
 git clone --single-branch https://github.com/Nikchik-coder/open-theoretical-physics-.git
 cd open-theoretical-physics-
 bash tools/bootstrap.sh
-uv run third tasks
-uv run third brief energy-derivative
+uv run third available
+uv run third --project research/projects/entropy-graphs.json brief cut-complement
 ```
+
+This clones the trusted upstream for setup and inspection. For submitting a proof,
+follow the [fork instructions](../CONTRIBUTING.md#prepare-your-contribution).
+The sample brief describes a target; `available` shows which tasks are ready now.
 
 Setup needs network access to GitHub, Python package registries, Lean releases,
 and the Mathlib binary cache. Allow several GB of disk space: this local setup's

@@ -66,6 +66,11 @@ The pilot has no separate archive repository or reputation penalties.
 
 ## Proof merging
 
+First-time fork contributors may need a maintainer to
+[approve their CI workflows](../CONTRIBUTING.md#ci-approval-for-first-time-contributors).
+The coordinator holds PRs without successful verification; it does not grant
+GitHub's workflow approval or bypass the checks while approval is pending.
+
 The coordinator does not check out or execute an unmerged PR on the laptop. It
 independently retrieves the changed-file list and proof source as data, applies
 the trusted source lint, and requires:

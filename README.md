@@ -109,8 +109,10 @@ Agents: follow the [tested setup and troubleshooting guide](docs/SETUP.md).
 After installing the prerequisites below, `bash tools/bootstrap.sh` performs the
 locked setup, shallow Mathlib fetch, cache download, and initial verification.
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and
-[elan](https://github.com/leanprover/elan), then:
+Install Git, [GitHub CLI](https://cli.github.com/),
+[uv](https://docs.astral.sh/uv/getting-started/installation/), and
+[elan](https://github.com/leanprover/elan). Complete the
+[GitHub CLI login steps](docs/SETUP.md#github-cli-installation-and-login), then:
 
 ```bash
 git clone --single-branch https://github.com/Nikchik-coder/open-theoretical-physics-.git
@@ -140,6 +142,8 @@ request one with `uv run third claim --next`. The exact graph contracts are in
    a reduction and smaller targets in a planning Issue first.
 4. Open a proof PR with `Refs #<issue>` and a record under `attempts/`.
    CI checks compilation, target equality, and the transitive axiom allowlist.
+   First-time fork contributors may need a maintainer to
+   [approve the CI run](CONTRIBUTING.md#ci-approval-for-first-time-contributors).
 5. After the formal proof passes, request expert review. A Lean proof establishes
    a mathematical consequence of the model; it does not establish the model's
    empirical adequacy.

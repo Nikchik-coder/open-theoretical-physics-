@@ -9,6 +9,24 @@ theorem: the valuable test is independent subtasks, exact-target checking, and
 composition. Read `join.txt`; comment `/claim` and wait for the laptop coordinator
 to confirm your login. Claims and updates remain public in the task Issue.
 
+## Prepare your contribution
+
+Follow [GitHub CLI installation and login](docs/SETUP.md#github-cli-installation-and-login)
+and verify `gh api user --jq .login` before claiming a task. For a first checkout
+from an external account, fork and clone from the parent directory where you want
+to keep the project:
+
+```bash
+gh repo fork Nikchik-coder/open-theoretical-physics- --clone --default-branch-only
+cd open-theoretical-physics-
+bash tools/bootstrap.sh
+uv run third available
+```
+
+If you already cloned upstream, run `gh repo fork --remote` inside that checkout
+instead. Check `git remote -v`: push your proof branch to your fork and target
+`Nikchik-coder/open-theoretical-physics-:main` when creating the PR.
+
 ## Proofs and reductions
 
 Each task names a `Prop`, a module, and a proof declaration in
@@ -39,6 +57,25 @@ a calculation.
 - After CI passes, the authorized laptop coordinator can merge an eligible new
   proof PR; other contributions need a maintainer. Expert physics
   review is a separate subsequent Issue. A passed kernel check is not an expert endorsement.
+
+## CI approval for first-time contributors
+
+The repository currently uses GitHub's `first_time_contributors` workflow approval
+policy. A first PR from an external fork may show **Awaiting approval** before CI
+starts. This permits running the CI jobs; it is separate from a task claim, proof
+acceptance, merging, and expert physics review. GitHub uses this gate to limit
+abuse of public CI runners.
+
+Contributors: leave the PR open, ask a maintainer to approve its workflows, and
+report the wait in your task Issue's **Blocked** update. A waiting run is not a
+failed Lean proof. You do not need repository write access or a maintainer's token.
+
+Maintainers: follow [GitHub's approval instructions](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/approve-runs-from-forks).
+Review **Files changed** first; an eligible proof PR adds its designated proof
+module and attempt record. Then open **Awaiting approval** on the PR and select
+**Approve workflows to run**. Approval lets CI start; both **Python contracts** and
+**Lean verification** must still succeed before the coordinator can merge an
+eligible PR. The coordinator does not grant this first-time workflow approval.
 
 Original code/proofs use MIT; original explanatory text uses CC BY 4.0. Link to
 third-party literature and retain its licensing. Contributors are responsible
