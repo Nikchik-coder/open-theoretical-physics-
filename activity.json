@@ -1,0 +1,244 @@
+{
+  "counts_24h": {
+    "claim_requests": 3,
+    "proof_prs_merged": 3
+  },
+  "schema_version": "public-activity/1",
+  "repository": "Nikchik-coder/open-theoretical-physics-",
+  "revision": "25422256c7755dae5249319fd5bf86dfcc482386",
+  "updated_at": "2026-11-29T09:26:23.004253+00:00",
+  "tasks": [
+    {
+      "key": "entropy-graphs:cut-nonnegative",
+      "project": "entropy-graphs",
+      "project_title": "Finite graph foundations for holographic entropy certificates",
+      "id": "cut-nonnegative",
+      "title": "Prove all cut weights are nonnegative",
+      "issue": 9,
+      "status": "accepted",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": 15
+    },
+    {
+      "key": "entropy-graphs:cut-complement",
+      "project": "entropy-graphs",
+      "project_title": "Finite graph foundations for holographic entropy certificates",
+      "id": "cut-complement",
+      "title": "Prove a cut and its complement have equal weight",
+      "issue": 10,
+      "status": "accepted",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": 16
+    },
+    {
+      "key": "entropy-graphs:minimum-exists",
+      "project": "entropy-graphs",
+      "project_title": "Finite graph foundations for holographic entropy certificates",
+      "id": "minimum-exists",
+      "title": "Prove every admissible terminal selection has a minimum cut",
+      "issue": 11,
+      "status": "ready",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "entropy-graphs:symmetry-reduction",
+      "project": "entropy-graphs",
+      "project_title": "Finite graph foundations for holographic entropy certificates",
+      "id": "symmetry-reduction",
+      "title": "Check the reduction to boundary min-cut symmetry",
+      "issue": 12,
+      "status": "accepted",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "entropy-graphs:boundary-symmetry",
+      "project": "entropy-graphs",
+      "project_title": "Finite graph foundations for holographic entropy certificates",
+      "id": "boundary-symmetry",
+      "title": "Assemble complementary boundary min-cut certificates",
+      "issue": 13,
+      "status": "blocked",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "entropy-graphs:two-edge-certificate",
+      "project": "entropy-graphs",
+      "project_title": "Finite graph foundations for holographic entropy certificates",
+      "id": "two-edge-certificate",
+      "title": "Certify the exact entropy of a two-edge path",
+      "issue": 14,
+      "status": "ready",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "constant-acceleration:initial-conditions",
+      "project": "constant-acceleration",
+      "project_title": "Constant acceleration: a starter work–energy proof",
+      "id": "initial-conditions",
+      "title": "Check the initial position and velocity",
+      "issue": 18,
+      "status": "in-review",
+      "owner": "IlyaCheh1",
+      "claimed_at": "2026-11-29T09:01:24Z",
+      "last_activity_at": "2026-11-29T09:10:37Z",
+      "accepted_pr": null
+    },
+    {
+      "key": "constant-acceleration:energy-scaling",
+      "project": "constant-acceleration",
+      "project_title": "Constant acceleration: a starter work–energy proof",
+      "id": "energy-scaling",
+      "title": "Factor a kinetic-energy difference",
+      "issue": 19,
+      "status": "ready",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "constant-acceleration:displacement-formula",
+      "project": "constant-acceleration",
+      "project_title": "Constant acceleration: a starter work–energy proof",
+      "id": "displacement-formula",
+      "title": "Check displacement over a time interval",
+      "issue": 20,
+      "status": "ready",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "constant-acceleration:velocity-square",
+      "project": "constant-acceleration",
+      "project_title": "Constant acceleration: a starter work–energy proof",
+      "id": "velocity-square",
+      "title": "Relate squared velocities to displacement",
+      "issue": 21,
+      "status": "ready",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "constant-acceleration:work-energy-reduction",
+      "project": "constant-acceleration",
+      "project_title": "Constant acceleration: a starter work–energy proof",
+      "id": "work-energy-reduction",
+      "title": "Check the reduction to constant-force work and energy",
+      "issue": 22,
+      "status": "accepted",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    },
+    {
+      "key": "constant-acceleration:work-energy",
+      "project": "constant-acceleration",
+      "project_title": "Constant acceleration: a starter work–energy proof",
+      "id": "work-energy",
+      "title": "Assemble the constant-force work–energy theorem",
+      "issue": 23,
+      "status": "blocked",
+      "owner": null,
+      "claimed_at": null,
+      "last_activity_at": null,
+      "accepted_pr": null
+    }
+  ],
+  "events": [
+    {
+      "id": "comment-7253587190",
+      "task": "constant-acceleration:initial-conditions",
+      "issue": 18,
+      "comment": 7253587190,
+      "kind": "progress-reported",
+      "actor": "IlyaCheh1",
+      "at": "2026-11-29T09:10:37Z",
+      "title": "Check the initial position and velocity"
+    },
+    {
+      "id": "comment-7253483565",
+      "task": "constant-acceleration:initial-conditions",
+      "issue": 18,
+      "comment": 7253483565,
+      "kind": "claim-requested",
+      "actor": "IlyaCheh1",
+      "at": "2026-11-29T09:01:24Z",
+      "title": "Check the initial position and velocity"
+    },
+    {
+      "id": "pr-16",
+      "kind": "proof-merged",
+      "at": "2026-11-29T06:57:32Z",
+      "actor": "Nikchik-coder",
+      "title": "Prove equal weights for complementary graph cuts",
+      "pr": 16
+    },
+    {
+      "id": "comment-7252158602",
+      "task": "entropy-graphs:cut-complement",
+      "issue": 10,
+      "comment": 7252158602,
+      "kind": "progress-reported",
+      "actor": "Nikchik-coder",
+      "at": "2026-11-29T06:56:09Z",
+      "title": "Prove a cut and its complement have equal weight"
+    },
+    {
+      "id": "comment-7252127260",
+      "task": "entropy-graphs:cut-complement",
+      "issue": 10,
+      "comment": 7252127260,
+      "kind": "claim-requested",
+      "actor": "Nikchik-coder",
+      "at": "2026-11-29T06:53:02Z",
+      "title": "Prove a cut and its complement have equal weight"
+    },
+    {
+      "id": "pr-15",
+      "kind": "proof-merged",
+      "at": "2026-11-29T05:28:46Z",
+      "actor": "Nikchik-coder",
+      "title": "Prove nonnegative cut weights in Lean",
+      "pr": 15
+    },
+    {
+      "id": "comment-7251227226",
+      "task": "entropy-graphs:cut-nonnegative",
+      "issue": 9,
+      "comment": 7251227226,
+      "kind": "claim-requested",
+      "actor": "Nikchik-coder",
+      "at": "2026-11-29T05:23:33Z",
+      "title": "Prove all cut weights are nonnegative"
+    },
+    {
+      "id": "pr-6",
+      "kind": "proof-merged",
+      "at": "2026-11-28T17:56:48Z",
+      "actor": "Nikchik-coder",
+      "title": "Prove harmonic oscillator energy conservation in Lean",
+      "pr": 6
+    }
+  ]
+}
