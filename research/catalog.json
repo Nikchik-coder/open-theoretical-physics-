@@ -1,0 +1,7 @@
+{
+  "schema_version": "lean-catalog/1",
+  "projects": [
+    "research/project.json",
+    "research/projects/entropy-graphs.json"
+  ]
+}

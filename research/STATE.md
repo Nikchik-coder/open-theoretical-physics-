@@ -3,8 +3,10 @@
 Project: `harmonic-oscillator`, a known textbook result used for workflow testing.
 
 The authoritative task contracts and dependency graph are in `project.json`.
-Physical definitions and targets are pinned by SHA-256. Issue assignment is the
-current coordination mechanism; no agents are claimed automatically.
+Physical definitions and targets are pinned by SHA-256. `research/catalog.json`
+now also registers the entropy-graph foundation project. The owner’s laptop
+coordinator processes `/claim`, `/release`, expiry and eligible new proof merges;
+it is available only while its process is running.
 
 The first workflow exercise passed on 2026-11-28. The foundation was pushed first;
 the derivative, force-cancellation, and assembly proofs were then submitted through
@@ -29,4 +31,8 @@ verification output and failed proof-tactic attempts. Environment lessons are in
 The oscillator release gate is satisfied. The [active backlog](BACKLOG.md), tracked
 in [Issue #7](https://github.com/Nikchik-coder/open-theoretical-physics-/issues/7), is
 ready for subsequent planning. QG-001 is the first proposed next benchmark and
-QG-003 the second track. Their Lean statements still need to be defined and approved.
+QG-003 the second track. QG-001 now has a finite graph foundation pilot: `research/projects/entropy-graphs.json`.
+Its model, five open targets, consistency witness, and reduction are compiled in
+Lean. The three generic cut lemmas and two-edge path certificate are ready first;
+boundary-symmetry assembly waits for its dependencies. This does not certify any
+of the 63-coordinate ray vectors yet. QG-003 still needs approved definitions.

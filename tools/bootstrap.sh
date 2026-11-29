@@ -37,7 +37,8 @@ fi
   cd lean
   lean --version
   lake exe cache get Mathlib.Analysis.Calculus.MeanValue \
-    Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring
+    Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring \
+    Mathlib.Data.Rat.BigOperators Mathlib.Data.Finset.Max Mathlib.Tactic.Tauto
 )
 uv run third validate
-uv run third check --allow-open
+uv run third check --catalog --allow-open

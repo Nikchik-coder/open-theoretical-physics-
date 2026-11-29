@@ -41,7 +41,7 @@ def task_brief(project: Project, task_id: str) -> str:
             "",
             "Read research/STATE.md and the task's Issue before claiming work.",
             "Prove the exact target. Do not change pinned models or statements in a proof PR.",
-            "Run: third check",
+            "Run: third check --catalog --allow-open (checks all available project proofs)",
             "Submit a PR with Refs #<task-issue> and an attempt record.",
             "Lean checking precedes expert review; no numerical or prose-only proof is accepted.",
         ]

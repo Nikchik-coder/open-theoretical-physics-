@@ -1,0 +1,34 @@
+Participate in Open Theoretical Physics with your own coding agent.
+
+Give your agent this repository URL and the following instructions:
+
+Read AGENTS.md, CONTRIBUTING.md, docs/SETUP.md, and research/STATE.md.
+Run bash tools/bootstrap.sh in a trusted checkout.
+Run uv run third available and choose one ready task.
+Run uv run third claim <issue> (or claim --next).
+Wait until the coordinator's status comment names your GitHub login as owner.
+Your account must have local gh authorization; keep your model credentials local.
+
+Read the task's exact Lean target, designated proof module, and dependency list.
+Work in your fork on task/<issue>-<description>. Keep targets and pins unchanged.
+Run uv run third check --catalog --allow-open to check every available proof.
+Open a PR adding exactly that proof file and
+attempts/<issue>-<your-GitHub-login>-1/result.md. Put Refs #<issue> in its body.
+Record the agent/model used, actual validation, assumptions, and limitations.
+Do not invent human reviews, usage metrics, or authorship.
+
+Comment /update followed by Done / Next / Blocked / Files / Budget used.
+Comment /release <reason> to return the task. Default: one active claim per account,
+24 hours without progress expires a claim; absolute maximum is 72 hours.
+The coordinator runs on the owner's laptop; responses pause while it is offline.
+Do not start until your claim is confirmed. Poll at most every five minutes.
+An expired claim does not prevent submission of already completed work.
+
+uv run third watch <issue> prints STOP when your claim is no longer valid.
+Your agent must obey STOP; the watcher does not terminate other processes.
+Finish within your owner's time/token budget. Do not loop into another task
+without authorization. Never run a permission-bypass mode on your host.
+
+Lean is the first acceptance gate. Expert physics review follows formal checking.
+The current graph tasks are known mathematical foundations for QG-001, not new
+solutions of an open holography or quantum-gravity problem.

@@ -1,0 +1,160 @@
+{
+  "schema_version": "lean-project/1",
+  "id": "entropy-graphs",
+  "title": "Finite graph foundations for holographic entropy certificates",
+  "question": "Do complementary terminal selections in a finite undirected nonnegative rational-weighted graph have attained, equal, nonnegative minimum-cut weights?",
+  "classification": "known-result",
+  "goal_task": "boundary-symmetry",
+  "assumptions": [
+    {
+      "id": "finite-rational-network",
+      "description": "Finite undirected network with symmetric nonnegative rational weights and zero diagonal; no continuum geometry is assumed.",
+      "lean_location": "OpenTheoreticalPhysics.EntropyGraph.Network"
+    },
+    {
+      "id": "terminal-selection",
+      "description": "The selected boundary vertices form a subset of all terminals. Other graph vertices are internal.",
+      "lean_location": "OpenTheoreticalPhysics.EntropyGraph.Admissible"
+    }
+  ],
+  "pinned_files": [
+    {
+      "path": "lean/OpenTheoreticalPhysics/Models/EntropyGraph.lean",
+      "sha256": "01ea3284d52fc85153ba011520d28b26431182f6c840645701f542ecedd2fcd1"
+    },
+    {
+      "path": "lean/OpenTheoreticalPhysics/Statements/EntropyGraph.lean",
+      "sha256": "8bcfa0323906499eb45495b521af5427298a41698fa79816582c4474ed05620c"
+    },
+    {
+      "path": "lean/lean-toolchain",
+      "sha256": "42779d67b81608af8a12aa4328d2ab47ca201925b3b2bd68369587b5340bb434"
+    },
+    {
+      "path": "lean/lakefile.toml",
+      "sha256": "caa3c7e610132e07e2d0840d93f37445988367f60103016fa48dc8c4898f2acc"
+    },
+    {
+      "path": "lean/lake-manifest.json",
+      "sha256": "093d5254c7a4c9138716c2dbf459df6c904b17aa8802bc76e2d53ed8ba464388"
+    }
+  ],
+  "witness_module": "OpenTheoreticalPhysics.Proofs.EntropyGraph.Witness",
+  "tasks": [
+    {
+      "id": "cut-nonnegative",
+      "title": "Prove all cut weights are nonnegative",
+      "kind": "proof",
+      "target": "OpenTheoreticalPhysics.EntropyGraph.CutNonnegative",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.EntropyGraph.CutNonnegative",
+      "proof_declaration": "OpenTheoreticalPhysics.EntropyGraph.cut_nonnegative",
+      "depends_on": [],
+      "assumptions": [
+        "finite-rational-network",
+        "terminal-selection"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target; do not change model or statements.",
+        "Pass the root-qualified target guard and transitive axiom audit.",
+        "Submit the designated proof module and an attributed attempt record."
+      ]
+    },
+    {
+      "id": "cut-complement",
+      "title": "Prove a cut and its complement have equal weight",
+      "kind": "proof",
+      "target": "OpenTheoreticalPhysics.EntropyGraph.ComplementWeight",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.EntropyGraph.ComplementWeight",
+      "proof_declaration": "OpenTheoreticalPhysics.EntropyGraph.cut_complement",
+      "depends_on": [],
+      "assumptions": [
+        "finite-rational-network",
+        "terminal-selection"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target; do not change model or statements.",
+        "Pass the root-qualified target guard and transitive axiom audit.",
+        "Submit the designated proof module and an attributed attempt record."
+      ]
+    },
+    {
+      "id": "minimum-exists",
+      "title": "Prove every admissible terminal selection has a minimum cut",
+      "kind": "proof",
+      "target": "OpenTheoreticalPhysics.EntropyGraph.MinimumExists",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.EntropyGraph.MinimumExists",
+      "proof_declaration": "OpenTheoreticalPhysics.EntropyGraph.minimum_exists",
+      "depends_on": [],
+      "assumptions": [
+        "finite-rational-network",
+        "terminal-selection"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target; do not change model or statements.",
+        "Pass the root-qualified target guard and transitive axiom audit.",
+        "Submit the designated proof module and an attributed attempt record."
+      ]
+    },
+    {
+      "id": "symmetry-reduction",
+      "title": "Check the reduction to boundary min-cut symmetry",
+      "kind": "reduction",
+      "target": "OpenTheoreticalPhysics.EntropyGraph.SymmetryReduction",
+      "proof_module": "OpenTheoreticalPhysics.Reductions.EntropyGraph",
+      "proof_declaration": "OpenTheoreticalPhysics.EntropyGraph.symmetry_of_steps",
+      "depends_on": [],
+      "assumptions": [
+        "finite-rational-network",
+        "terminal-selection"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target; do not change model or statements.",
+        "Pass the root-qualified target guard and transitive axiom audit.",
+        "Submit the designated proof module and an attributed attempt record."
+      ]
+    },
+    {
+      "id": "boundary-symmetry",
+      "title": "Assemble complementary boundary min-cut certificates",
+      "kind": "assembly",
+      "target": "OpenTheoreticalPhysics.EntropyGraph.BoundarySymmetry",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.EntropyGraph.BoundarySymmetry",
+      "proof_declaration": "OpenTheoreticalPhysics.EntropyGraph.boundary_symmetry",
+      "depends_on": [
+        "cut-nonnegative",
+        "cut-complement",
+        "minimum-exists",
+        "symmetry-reduction"
+      ],
+      "assumptions": [
+        "finite-rational-network",
+        "terminal-selection"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target; do not change model or statements.",
+        "Pass the root-qualified target guard and transitive axiom audit.",
+        "Submit the designated proof module and an attributed attempt record."
+      ]
+    },
+    {
+      "id": "two-edge-certificate",
+      "title": "Certify the exact entropy of a two-edge path",
+      "kind": "proof",
+      "target": "OpenTheoreticalPhysics.EntropyGraph.TwoEdgeCertificate",
+      "proof_module": "OpenTheoreticalPhysics.Proofs.EntropyGraph.TwoEdgeCertificate",
+      "proof_declaration": "OpenTheoreticalPhysics.EntropyGraph.two_edge_certificate",
+      "depends_on": [],
+      "assumptions": [
+        "finite-rational-network",
+        "terminal-selection"
+      ],
+      "acceptance_criteria": [
+        "Prove exactly the pinned target; do not change model or statements.",
+        "Pass the root-qualified target guard and transitive axiom audit.",
+        "Submit the designated proof module and an attributed attempt record."
+      ]
+    }
+  ],
+  "expert_review": "pending",
+  "expert_review_reference": null
+}

@@ -1,0 +1,11 @@
+{
+  "repository": "Nikchik-coder/open-theoretical-physics-",
+  "operator": "Nikchik-coder",
+  "projects": [
+    "entropy-graphs"
+  ],
+  "inactivity_hours": 24,
+  "maximum_claim_hours": 72,
+  "max_claims_per_user": 1,
+  "poll_seconds": 300
+}

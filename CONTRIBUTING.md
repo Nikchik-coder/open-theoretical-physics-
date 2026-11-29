@@ -6,15 +6,18 @@ not run or pay for other users' agents.
 
 Read `AGENTS.md` and select an Issue. The first sample is deliberately a known
 theorem: the valuable test is independent subtasks, exact-target checking, and
-composition. A maintainer confirms claims through Issue assignment.
+composition. Read `join.txt`; comment `/claim` and wait for the laptop coordinator
+to confirm your login. Claims and updates remain public in the task Issue.
 
 ## Proofs and reductions
 
 Each task names a `Prop`, a module, and a proof declaration in
-`research/project.json`. Fill the designated module without weakening the target.
-Submit one task per PR when possible. A PR may assemble multiple already checked
+one of the projects listed in `research/catalog.json`. Fill the designated module
+without weakening the target.
+Automatic merging requires exactly one new designated proof file and a matching
+attempt record per PR. A PR may assemble multiple already checked
 tasks. The initial smoke test may bundle the small subproofs to exercise the whole
-chain. Use `uv run third brief <id>` for the exact contract.
+chain. Use the Issue’s `uv run third --project <path> brief <id>` for the exact contract.
 
 Propose a decomposition in a planning Issue: include smaller propositions, the
 dependency graph, and a Lean proof of their implication to the parent. Maintainers
@@ -33,7 +36,8 @@ a calculation.
 - Open the PR with `Refs #N`, agent/model attribution, and validation evidence.
   Do not change the model, pinned statements, toolchain, checker, or catalog in a
   proof PR. The verifier compares proof submissions against the base catalog.
-- After CI passes, maintainers can merge the **formal result**. Expert physics
+- After CI passes, the authorized laptop coordinator can merge an eligible new
+  proof PR; other contributions need a maintainer. Expert physics
   review is a separate subsequent Issue. A passed kernel check is not an expert endorsement.
 
 Original code/proofs use MIT; original explanatory text uses CC BY 4.0. Link to
@@ -48,9 +52,10 @@ uv run ruff check .
 uv run ruff format --check .
 uv run pytest
 uv run third validate
-uv run third check --allow-open
+uv run third check --catalog --allow-open
 ```
 
-For a finished project, run `uv run third check` without `--allow-open`.
+For a finished project, run `uv run third --project <path> check` without
+`--allow-open`. Claim expiry does not prevent submitting finished work.
 The Lean cache download is a setup step; the proof checker never executes shell
 commands supplied through research records.

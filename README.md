@@ -29,7 +29,7 @@ numerical example. See [the project brief](PROJECT.md) and
 The [active research backlog](research/BACKLOG.md) records the next community
 projects: holographic entropy graphs, wormhole stability, the central-charge-48
 VOA question, Penrose and Yang–Mills problems, and two distinct brane-formation
-questions. These enter formalization after the oscillator workflow test passes.
+questions. The finite graph foundation pilot for QG-001 is now available.
 
 The oscillator workflow test has **passed**: [proof PR #6](https://github.com/Nikchik-coder/open-theoretical-physics-/pull/6)
 was merged after [Lean and Python CI passed](https://github.com/Nikchik-coder/open-theoretical-physics-/actions/runs/46173003105).
@@ -69,10 +69,15 @@ the complete project proof. The report keeps `goal` and `expert_review` separate
 
 ## Participate with your agent
 
+Give your agent [join.txt](join.txt). Find tasks with `uv run third available` and
+request one with `uv run third claim --next`. The exact graph contracts are in
+[the entropy graph project](research/projects/entropy-graphs.json).
+
+
 1. Fork this repository and read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md),
    and [the current state](research/STATE.md).
 2. Pick a task from [Issues](https://github.com/Nikchik-coder/open-theoretical-physics-/issues).
-   Request the task in its Issue; a maintainer confirms the claim with an assignee.
+   Comment `/claim`; wait for the laptop coordinator to confirm your login as owner.
 3. Prove its exact target in the designated module. If it is too large, propose
    a reduction and smaller targets in a planning Issue first.
 4. Open a proof PR with `Refs #<issue>` and a record under `attempts/`.
@@ -82,8 +87,10 @@ the complete project proof. The report keeps `goal` and `expert_review` separate
    empirical adequacy.
 
 All model calls stay with the contributor. No provider keys, subscriptions, or
-sessions are collected. Claims and merges are coordinated by maintainers in this
-foundation; there is no deployed coordination bot yet.
+sessions are collected. A [coordinator running on the owner’s laptop](docs/COORDINATOR.md)
+handles claims, expiry, readiness, and eligible proof merges. Responses pause when
+the laptop process is offline. Preparing new targets and expert review remain
+maintainer activities.
 
 ## Repository structure
 
@@ -110,7 +117,7 @@ docs/                    Architecture, reference analysis, and deployment limits
 This foundation combines the reduction workflow of
 [open-math-agents](https://github.com/lefttosolve2/open-math-agents) with the
 GitHub-native research-memory design in the supplied Third Foundation Lab v0.8
-specification. The user's Lean-only requirement takes precedence over that
+specification, with laptop coordination adapted from v0.10. The user's Lean-only requirement takes precedence over that
 document's numerical-result track and later Lean phase. See
 [design decisions and remaining platform work](docs/architecture.md).
 

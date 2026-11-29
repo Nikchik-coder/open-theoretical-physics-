@@ -73,10 +73,15 @@ jobs:
         run: >-
           lake exe cache get Mathlib.Analysis.Calculus.MeanValue
           Mathlib.Analysis.Calculus.Deriv.Pow Mathlib.Tactic.Ring
+          Mathlib.Data.Rat.BigOperators Mathlib.Data.Finset.Max Mathlib.Tactic.Tauto
       - name: Check exact targets and audit every available proof
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
         run: >-
           uv run --project trusted third --root "$GITHUB_WORKSPACE/candidate" check
-          --allow-open --approved-project "$GITHUB_WORKSPACE/trusted/research/project.json"
+          --catalog --allow-open --approved-root "$GITHUB_WORKSPACE/trusted"
+          --head-sha "$HEAD_SHA" --base-sha "$BASE_SHA"
           > lean-check.json
       - name: Show formal result
         run: cat lean-check.json

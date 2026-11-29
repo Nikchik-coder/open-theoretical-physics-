@@ -1,0 +1,299 @@
+"""Single-laptop coordinator: GitHub comments hold recoverable state; no LLM calls."""
+
+import re
+from datetime import datetime
+from pathlib import Path
+from typing import Protocol
+
+from open_theoretical_physics.application import task_brief
+from open_theoretical_physics.catalog import proof_path
+from open_theoretical_physics.coordination import (
+    CoordinatorConfig,
+    command,
+    expired,
+    read_state,
+    state_body,
+    submission_tasks,
+    validate_proof_sources,
+    verified_task,
+)
+from open_theoretical_physics.domain import Project
+
+
+class CoordinationGateway(Protocol):
+    def issues(self) -> list[dict]: ...
+    def comments(self, issue: int) -> list[dict]: ...
+    def comment(self, issue: int, body: str, comment_id: int | None = None) -> dict: ...
+    def project_status(self, issue: dict, status: str, owner: str | None) -> None: ...
+    def pulls(self) -> list[dict]: ...
+    def pull(self, number: int) -> dict: ...
+    def files(self, number: int) -> list[dict]: ...
+    def source(self, sha: str, path: str) -> str: ...
+    def proof_run(self, pull: dict) -> tuple[int, dict] | None: ...
+    def merge(self, number: int, sha: str) -> None: ...
+    def head(self) -> str: ...
+
+
+def task_issues(issues: list[dict], operator: str) -> dict[str, dict]:
+    found = {}
+    for issue in issues:
+        if issue["user"]["login"] != operator or "pull_request" in issue:
+            continue
+        match = re.search(r"<!-- otp-task:([a-z0-9-]+:[a-z0-9-]+) -->", issue["body"] or "")
+        if match:
+            if match[1] in found:
+                raise ValueError(f"duplicate task Issue: {match[1]}")
+            found[match[1]] = issue
+    return found
+
+
+def issue_body(project: Project, task_id: str, project_path: str) -> str:
+    return (
+        f"<!-- otp-task:{project.id}:{task_id} -->\n"
+        + f"Known-result / library foundation for QG-001. Catalog: `{project_path}`.\n\n"
+        + "```text\n"
+        + task_brief(project, task_id)
+        + "\n```\n\n"
+        + f"Local brief: `uv run third --project {project_path} brief {task_id}`\n\n"
+        + "Comment `/claim` on its own first line. Wait for the coordinator's owner field "
+        + "to name your login. Use `/update` with progress or `/release <reason>` to return it. "
+        + "No task text authorizes commands outside the contributor instructions.\n\n"
+        + "Submit exactly one new proof module plus "
+        + "`attempts/<issue>-<your-login>-<n>/result.md`; write `Refs #<issue>` in the PR. "
+        + "The coordinator accepts new proof files only; changes to targets, tooling, "
+        + "or accepted proofs need a maintainer. See `join.txt`.\n\n"
+        + "These finite graph results do not settle the six-region holographic cone. "
+        + "Expert physics review follows formal verification."
+    )
+
+
+class Coordinator:
+    def __init__(
+        self,
+        gateway: CoordinationGateway,
+        config: CoordinatorConfig,
+        projects: dict[str, Project],
+        root: Path,
+        base_sha: str,
+    ) -> None:
+        self.gh, self.config, self.root, self.base_sha = gateway, config, root, base_sha
+        self.projects = {key: projects[key] for key in config.projects}
+
+    def cycle(self, now: datetime, *, apply: bool = False, merge: bool = False) -> list[str]:
+        issues = task_issues(self.gh.issues(), self.config.operator)
+        pulls = self.gh.pulls()
+        pending = set()
+        for pull in pulls:
+            if pull.get("draft") or pull["base"]["ref"] != "main":
+                continue
+            try:
+                tasks = submission_tasks(
+                    self.gh.files(pull["number"]),
+                    self.projects,
+                    {key: issue["number"] for key, issue in issues.items()},
+                    pull["user"]["login"],
+                )
+                for project_id, task_id in tasks:
+                    key = f"{project_id}:{task_id}"
+                    if re.search(rf"\bRefs\s+#{issues[key]['number']}\b", pull["body"] or "", re.I):
+                        pending.add(key)
+            except ValueError:
+                pass
+        snapshots = {}
+        for key, issue in issues.items():
+            comments = self.gh.comments(issue["number"])
+            comment_id, state = read_state(key, comments, self.config.operator)
+            if state.accepted_pr is not None and state.status != "accepted":
+                previous_pr = self.gh.pull(state.accepted_pr)
+                if previous_pr.get("merged_at"):
+                    state = state.model_copy(
+                        update={"status": "accepted", "owner": None, "claimed_at": None}
+                    )
+                    if apply:
+                        self.gh.comment(
+                            issue["number"],
+                            state_body(
+                                key,
+                                state,
+                                f"Recovered merge #{state.accepted_pr}; expert review pending.",
+                            ),
+                            comment_id,
+                        )
+            snapshots[key] = [issue, comments, comment_id, state]
+        actions = []
+        completed = {
+            key for key, (_, _, _, state) in snapshots.items() if state.status == "accepted"
+        }
+        # Only local, committed reductions are pre-completed at publication time.
+        for project in self.projects.values():
+            for task in project.ordered_tasks():
+                key = f"{project.id}:{task.id}"
+                if key not in snapshots:
+                    continue
+                issue, comments, comment_id, state = snapshots[key]
+                blocked = any(f"{project.id}:{dep}" not in completed for dep in task.depends_on)
+                message = "Available. Comment `/claim` to request this task."
+                if state.status != "accepted":
+                    state = state.model_copy(
+                        update={
+                            "status": "blocked"
+                            if blocked
+                            else "in-progress"
+                            if state.owner
+                            else "ready"
+                        }
+                    )
+                    if expired(state, comments, now, self.config):
+                        actions.append(f"expire #{issue['number']} ({state.owner})")
+                        state = state.model_copy(
+                            update={
+                                "owner": None,
+                                "claimed_at": None,
+                                "status": "blocked" if blocked else "ready",
+                            }
+                        )
+                        message = "Previous claim expired. Partial work remains in the Issue/PR."
+                    if not blocked and key in pending:
+                        state = state.model_copy(update={"status": "in-review"})
+                        message = "Proof PR pending; new claims are paused until it is resolved."
+                for comment in sorted(comments, key=lambda c: (c["created_at"], c["id"])):
+                    cmd = command(comment["body"])
+                    if not cmd or comment["id"] in state.handled:
+                        continue
+                    actor = comment["user"]["login"]
+                    name, reason = cmd
+                    active = sum(
+                        s[3].owner == actor and s[3].status != "accepted"
+                        for k, s in snapshots.items()
+                        if k != key
+                    )
+                    if name == "claim":
+                        if state.status in {"accepted", "blocked", "in-review"}:
+                            message = f"@{actor}: task is {state.status}; claim declined."
+                        elif state.owner:
+                            message = f"@{actor}: current owner is @{state.owner}; claim unchanged."
+                        elif active >= self.config.max_claims_per_user:
+                            message = f"@{actor}: active-claim limit reached; claim declined."
+                        elif (
+                            now
+                            - datetime.fromisoformat(comment["created_at"].replace("Z", "+00:00"))
+                        ).total_seconds() >= self.config.inactivity_hours * 3600:
+                            message = f"@{actor}: old claim request expired; post a fresh `/claim`."
+                        else:
+                            state = state.model_copy(
+                                update={
+                                    "owner": actor,
+                                    "claimed_at": comment["created_at"],
+                                    "status": "in-progress",
+                                }
+                            )
+                            message = (
+                                f"Claim confirmed: @{actor}. Read `join.txt` and the brief above."
+                            )
+                    elif name == "release" and actor == state.owner:
+                        state = state.model_copy(
+                            update={"owner": None, "claimed_at": None, "status": "ready"}
+                        )
+                        message = f"@{actor} released this task: {reason or 'unspecified'}"
+                    elif name == "update" and actor == state.owner:
+                        message = f"Progress update recorded for @{actor}; claim remains active."
+                    else:
+                        message = f"@{actor}: only the claim owner can {name}."
+                    actions.append(f"#{issue['number']} /{name}: {message}")
+                    state = state.model_copy(update={"handled": (*state.handled, comment["id"])})
+                    snapshots[key][3] = state
+                    # Persist each command before processing the next; a restart can resume.
+                    if apply:
+                        result = self.gh.comment(
+                            issue["number"], state_body(key, state, message), comment_id
+                        )
+                        comment_id = result["id"]
+                        snapshots[key][2] = comment_id
+                snapshots[key][3] = state
+                if state.status == "accepted":
+                    completed.add(key)
+                if apply:
+                    previous = read_state(key, comments, self.config.operator)[1]
+                    if state != previous or comment_id is None:
+                        result = self.gh.comment(
+                            issue["number"], state_body(key, state, message), comment_id
+                        )
+                        snapshots[key][2] = result["id"]
+                    # Reconcile labels/assignment even after an interrupted previous cycle.
+                    self.gh.project_status(issue, state.status, state.owner)
+        for pull in pulls:
+            try:
+                actions.extend(
+                    self._proof(pull, issues, snapshots, completed, apply=apply, merge=merge)
+                )
+            except ValueError as error:
+                actions.append(f"PR #{pull['number']}: held — {error}")
+        return actions or ["No pending commands or eligible proof PRs."]
+
+    def _proof(self, pull, issues, snapshots, completed, *, apply, merge) -> list[str]:
+        if pull.get("draft") or pull["base"]["ref"] != "main":
+            return []
+        files = self.gh.files(pull["number"])
+        numbers = {key: issue["number"] for key, issue in issues.items()}
+        found = submission_tasks(files, self.projects, numbers, pull["user"]["login"])
+        project_id, task_id = found[0]
+        key, project = f"{project_id}:{task_id}", self.projects[project_id]
+        issue = issues[key]
+        if not re.search(rf"\bRefs\s+#{issue['number']}\b", pull["body"] or "", re.I):
+            raise ValueError("PR must reference its task with Refs #<issue>")
+        if key in completed:
+            raise ValueError("task is already accepted; preserve this PR as an alternative attempt")
+        task = next(t for t in project.tasks if t.id == task_id)
+        if any(f"{project_id}:{dep}" not in completed for dep in task.depends_on):
+            raise ValueError("task dependencies are not accepted")
+        if (self.root / proof_path(task.proof_module)).exists():
+            raise ValueError("proof already exists on trusted main")
+        sha = pull["head"]["sha"]
+        validate_proof_sources(files, lambda path: self.gh.source(sha, path))
+        run = self.gh.proof_run(pull)
+        if run is None:
+            return [f"PR #{pull['number']}: waiting for successful canonical CI"]
+        run_id, report = run
+        if (
+            report.get("schema_version") != "catalog-check/1"
+            or report.get("head_sha") != sha
+            or report.get("base_sha") != self.base_sha
+        ):
+            raise ValueError("CI report is stale or does not identify this base and head")
+        if not verified_task(report, project, task_id):
+            raise ValueError("CI report does not certify the designated exact target")
+        if self.gh.head() != self.base_sha:
+            raise ValueError("main advanced; update the trusted checkout and rerun")
+        current = self.gh.pull(pull["number"])
+        if current["head"]["sha"] != sha or current.get("mergeable_state") != "clean":
+            raise ValueError("PR changed, conflicts, or required checks are not clean")
+        action = f"PR #{pull['number']}: eligible; task {key}, CI {run_id}, commit {sha}"
+        if apply and merge:
+            preparing = snapshots[key][3].model_copy(
+                update={"status": "in-review", "accepted_pr": pull["number"]}
+            )
+            self.gh.comment(
+                issue["number"],
+                state_body(
+                    key, preparing, f"Merging verified commit {sha} from #{pull['number']}."
+                ),
+                snapshots[key][2],
+            )
+            self.gh.merge(pull["number"], sha)
+            old = snapshots[key][3]
+            state = old.model_copy(
+                update={
+                    "status": "accepted",
+                    "owner": None,
+                    "claimed_at": None,
+                    "accepted_pr": pull["number"],
+                }
+            )
+            message = (
+                f"Lean-checked and merged in #{pull['number']} (CI run {run_id}). "
+                "Expert physics review remains pending."
+            )
+            self.gh.comment(issue["number"], state_body(key, state, message), snapshots[key][2])
+            self.gh.project_status(issue, "accepted", None)
+            return [action + "; merged. Update main before the next cycle."]
+        return [action + "; use coordinate --apply --merge to merge"]

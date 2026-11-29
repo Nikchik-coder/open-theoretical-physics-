@@ -1,10 +1,11 @@
 """Trusted-base policy for a proof PR; do not execute this from the PR branch."""
 
 import argparse
-import json
 import re
 import subprocess
 from pathlib import Path
+
+from open_theoretical_physics.catalog import load_catalog
 
 
 def main() -> None:
@@ -13,9 +14,11 @@ def main() -> None:
     parser.add_argument("--base", required=True)
     args = parser.parse_args()
     trusted = Path(__file__).resolve().parents[1]
-    project = json.loads((trusted / "research/project.json").read_text())
+    projects = load_catalog(trusted)
     allowed = {
-        "lean/" + task["proof_module"].replace(".", "/") + ".lean" for task in project["tasks"]
+        "lean/" + task.proof_module.replace(".", "/") + ".lean"
+        for project in projects.values()
+        for task in project.tasks
     }
     diff = (
         subprocess.check_output(

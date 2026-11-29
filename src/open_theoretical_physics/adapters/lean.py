@@ -11,7 +11,9 @@ from open_theoretical_physics.domain import Project
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 FORBIDDEN = re.compile(
     r"\b(sorry|admit|axiom|native_decide|unsafe|implemented_by|extern|partial|"
-    r"opaque|macro|elab|syntax|notation|initialize|run_cmd|run_tac)\b"
+    r"opaque|macro\w*|elab\w*|syntax\w*|notation\w*|infix\w*|prefix|postfix|"
+    r"initialize|builtin_initialize|run_cmd|run_tac|run_elab|by_elab|attribute|"
+    r"declare_\w*|meta|IO|Lean)\b"
     r"|debug\.skipKernelTC|(?m:^\s*#)"
 )
 
@@ -56,6 +58,25 @@ def audit_axioms(output: str, declaration: str) -> list[str]:
     return axioms
 
 
+def lint_source(source: str) -> None:
+    """Reject execution-oriented Lean constructs before any compilation."""
+    code = strip_comments(source)
+    if match := FORBIDDEN.search(code):
+        raise ValueError(f"forbidden Lean construct {match[0]}")
+    if '"' in code or "\x00" in code:
+        raise ValueError("Lean proof files cannot contain strings or NUL bytes")
+    for line in code.splitlines():
+        if line.strip().startswith("import "):
+            for module in line.strip().split()[1:]:
+                if not module.startswith(("Mathlib.", "OpenTheoreticalPhysics.")):
+                    raise ValueError(f"unapproved import: {module}")
+    for match in re.finditer(r"\bset_option\s+([^\s]+)\s+([^\s]+)", code):
+        if match[1] not in {"maxHeartbeats", "maxRecDepth", "synthInstance.maxHeartbeats"}:
+            raise ValueError(f"unapproved Lean option: {match[1]}")
+        if not match[2].isdigit():
+            raise ValueError("Lean resource options must be numeric")
+
+
 class LeanVerifier:
     def __init__(self, root: Path, *, timeout: int = 600) -> None:
         self.root = root.resolve()
@@ -91,11 +112,10 @@ class LeanVerifier:
             if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != pin.sha256:
                 raise ValueError(f"approved statement/model changed: {pin.path}")
         for path in (self.lean_root / "OpenTheoreticalPhysics").rglob("*.lean"):
-            code = strip_comments(path.read_text())
-            if match := FORBIDDEN.search(code):
-                raise ValueError(
-                    f"{path.relative_to(self.root)}: forbidden Lean construct {match[0]}"
-                )
+            try:
+                lint_source(path.read_text())
+            except ValueError as error:
+                raise ValueError(f"{path.relative_to(self.root)}: {error}") from error
         checked, missing, imports, guards = [], [], {project.witness_module}, []
         for task in project.ordered_tasks():
             path = self.lean_root / (task.proof_module.replace(".", "/") + ".lean")
