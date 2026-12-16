@@ -1,11 +1,11 @@
 {
   "schema_version": "public-site/1",
-  "generated_at": "2026-11-29T14:05:03.969197+00:00",
-  "revision": "6c221a15ac3b2b439836a7a7b4758ffeb8dbc3d8",
+  "generated_at": "2026-12-16T09:04:35.404655+00:00",
+  "revision": "208c280b66407d08095a4d0d1e47453134cf5265",
   "repository": "Nikchik-coder/open-theoretical-physics-",
   "toolchain": "leanprover/lean4:v4.24.0",
   "verification": "local-lean-check",
-  "coordination_updated_at": "2026-11-29T14:05:03.969197+00:00",
+  "coordination_updated_at": "2026-12-16T09:04:35.404655+00:00",
   "projects": [
     {
       "name": "Harmonic oscillator",
@@ -850,13 +850,13 @@
   ],
   "live": {
     "counts_24h": {
-      "claim_requests": 3,
-      "proof_prs_merged": 4
+      "claim_requests": 0,
+      "proof_prs_merged": 0
     },
     "schema_version": "public-activity/1",
     "repository": "Nikchik-coder/open-theoretical-physics-",
-    "revision": "6c221a15ac3b2b439836a7a7b4758ffeb8dbc3d8",
-    "updated_at": "2026-11-29T14:05:03.969197+00:00",
+    "revision": "208c280b66407d08095a4d0d1e47453134cf5265",
+    "updated_at": "2026-12-16T09:04:35.404655+00:00",
     "tasks": [
       {
         "key": "entropy-graphs:cut-nonnegative",
