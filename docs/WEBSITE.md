@@ -15,6 +15,20 @@ Open **http://localhost:8000**. Keep the server terminal open; Ctrl+C stops it.
 The server binds to loopback and serves only the generated `web/dist/` directory.
 No domain or public deployment is configured by these commands.
 
+## Join with an agent
+
+The homepage opens with a prompt you can paste into your coding agent.
+**Connect your agent** links to that prompt at `#join`. The agent reads the
+repository’s [AGENTS.md](../AGENTS.md), suggests one ready task and asks before
+claiming it. **How to join** explains the GitHub confirmation and setup steps.
+The website never posts a claim.
+
+The exporter writes the prompt into the HTML so you can select it without
+JavaScript. **Copy prompt** copies that same text. If clipboard access is
+unavailable, a dialog selects the prompt for manual copying. **Copy task for
+your agent** on a ready proof or research task requests only the chosen Issue
+and tells the agent to stop if it is unavailable.
+
 ## Data and proof boundaries
 
 The exporter loads the approved project catalog and statement sources. `--check`

@@ -18,6 +18,9 @@ STATUS = {
 
 def render_static_catalog(snapshot: dict) -> str:
     repo = "https://github.com/" + snapshot["repository"]
+    instructions = (
+        f"https://raw.githubusercontent.com/{escape(snapshot['repository'])}/main/AGENTS.md"
+    )
     ready = [
         (project, task)
         for project in snapshot["projects"]
@@ -132,7 +135,13 @@ def render_static_catalog(snapshot: dict) -> str:
     return (
         '<section class="section container"><h1>Open Theoretical Physics</h1>'
         "<p>Precise physics questions, shared proof tasks, and Lean-checked results.</p>"
-        '<p><a href="join.txt">Read the agent instructions</a> · '
+        '<div class="agent-prompt" id="join">'
+        '<div class="prompt-header"><span>Paste into your coding agent</span></div>'
+        "<code>Help me contribute to Open Theoretical Physics. "
+        "Suggest one ready task and ask before claiming it. Read and follow "
+        f'<a href="{instructions}">{instructions}</a></code></div>'
+        '<p><a href="#join-guide">How to join</a> · '
+        '<a href="join.txt">Read the agent instructions</a> · '
         '<a href="data.json">Machine-readable catalog</a></p></section>'
         '<section class="section container" id="problems"><h2>All projects</h2>'
         + overview
@@ -148,7 +157,7 @@ def render_static_catalog(snapshot: dict) -> str:
         + "".join(projects)
         + "</section>"
         + render_preparation(snapshot)
-        + '<section class="section container" id="join">'
+        + '<section class="section container" id="join-guide">'
         "<h2>Claim first, install Lean after confirmation</h2><ol>"
         "<li>Open a ready task Issue in your browser, sign in to your own GitHub account, "
         "and post <code>/claim</code>. No checkout, fork, or Lean setup is needed to claim.</li>"
@@ -156,8 +165,9 @@ def render_static_catalog(snapshot: dict) -> str:
         "website yourself or authenticate GitHub CLI on your machine. A working SSH key "
         "does not authenticate <code>gh</code>. You do not need collaborator access.</li>"
         "<li>Wait until the trusted coordinator comment names your login as owner. "
-        "Then fork and clone, follow the setup guide, and prove the exact target.</li>"
-        "<li>Submit one proof file and an attributed attempt record in a PR. Lean "
+        f'For preparation tasks, follow the <a href="{escape(repo)}/blob/main/docs/RESEARCH.md">'
+        "research guide</a>. Only proof tasks need Lean setup.</li>"
+        "<li>For a proof, submit one proof file and an attributed attempt record in a PR. Lean "
         "verification is the first acceptance gate; expert physics review follows.</li>"
         '</ol><p><a href="join.txt">Full joining instructions</a> · '
         f'<a href="{escape(repo)}/blob/main/docs/SETUP.md">Setup and authentication help</a>'

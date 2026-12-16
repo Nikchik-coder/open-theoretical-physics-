@@ -34,7 +34,7 @@ assert.equal(pendingReview.projects[0].tasks[0].status,'unverified');
 preparation.preparation[0].tasks[0].depends_on=['unreviewed'];
 assert.equal(applyActivity(preparation,{...feed,tasks:[{...task,status:'ready'}]}).preparation[0].tasks[0].status,'blocked');
 const researchCode = await readFile(new URL('../web/research.js', import.meta.url), 'utf8');
-const {researchMarkup, buildResearchSubmission, catalogProjects, catalogReadyTasks} = await import(`data:text/javascript;base64,${Buffer.from(researchCode).toString('base64')}`);
+const {researchMarkup, buildResearchSubmission, catalogProjects, catalogReadyTasks, taskInstruction} = await import(`data:text/javascript;base64,${Buffer.from(researchCode).toString('base64')}`);
 const researchTask = {id:'formulation',title:'Define stability',kind:'formulation',status:'ready',issue:27,reviewer:'reviewer',milestone:'A precise question',deliverable:'A contract',depends_on:[],acceptance_criteria:[],brief_command:'third research brief spinning-wormhole:formulation',contributions:[]};
 const discovery = {
     ...baseline, counts:{projects:2,ready:1,checked:1,targets:2},
@@ -61,6 +61,20 @@ const researchCard = catalogProjects(discovery,'all','wormhole')[0];
 assert.equal(researchCard.goal_status,'open');
 assert.equal(researchCard.ready_count,2);
 const discoveryMarkup = researchMarkup(discovery);
+const proofPrompt = taskInstruction(discovery.repository, 9);
+const researchPrompt = taskInstruction(discovery.repository, 27, 'preparation');
+for (const prompt of [proofPrompt, researchPrompt]) {
+    assert.ok(prompt.includes('https://raw.githubusercontent.com/owner/repo/main/AGENTS.md'));
+    assert.ok(prompt.includes('stop without choosing another task'));
+    assert.ok(prompt.includes('confirm ownership before starting'));
+}
+assert.ok(proofPrompt.includes('Issue #9 only'));
+assert.ok(!proofPrompt.includes('docs/RESEARCH.md'));
+assert.ok(researchPrompt.includes('research Issue #27 only'));
+assert.ok(researchPrompt.includes('docs/RESEARCH.md'));
+assert.ok(discoveryMarkup.includes(`data-copy="${researchPrompt}"`));
+assert.equal(discoveryMarkup.match(/Copy task for your agent/g).length, 2);
+assert.ok(!discoveryMarkup.includes('Issue #29 only'));
 assert.ok(discoveryMarkup.includes(`id="${researchCard.href.slice(1)}"`));
 const discoveredTasks = catalogReadyTasks(discovery);
 assert.deepEqual(discoveredTasks.map(t=>t.issue),[9,27,28]);

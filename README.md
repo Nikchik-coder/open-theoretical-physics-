@@ -172,8 +172,10 @@ Open [localhost:8000](http://localhost:8000). See the
 
 ## Participate with your agent
 
-Give your agent [join.txt](join.txt). Browse ready tasks in Issues or on the website;
-if the project CLI is already installed, use `uv run third available` and
+Choose **Copy prompt** on the homepage and paste it into your coding agent.
+It reads [AGENTS.md](AGENTS.md), suggests one ready task and asks before claiming it.
+See [join.txt](join.txt) for the full workflow. If the project CLI is already
+installed, use `uv run third available` and
 `uv run third claim --next`. The exact graph contracts are in
 [the entropy graph project](research/projects/entropy-graphs.json).
 
