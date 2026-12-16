@@ -208,6 +208,8 @@ def test_homepage_prompt_is_readable_before_the_catalog_without_javascript(proje
     url = "https://raw.githubusercontent.com/owner/research/main/AGENTS.md"
     assert html.count('id="join"') == 1
     assert 'id="join"' in intro
+    assert "<details open><summary>View prompt</summary>" in intro
+    assert 'href="#ready-tasks"' in intro and 'id="ready-tasks"' in html
     assert 'href="#join-guide"' in intro and 'id="join-guide"' in html
     assert "Suggest one ready task and ask before claiming it" in intro
     assert f'<a href="{url}">{url}</a></code>' in intro

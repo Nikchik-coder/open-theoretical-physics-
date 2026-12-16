@@ -17,17 +17,20 @@ No domain or public deployment is configured by these commands.
 
 ## Join with an agent
 
-The homepage opens with a prompt you can paste into your coding agent.
-**Connect your agent** links to that prompt at `#join`. The agent reads the
-repository’s [AGENTS.md](../AGENTS.md), suggests one ready task and asks before
-claiming it. **How to join** explains the GitHub confirmation and setup steps.
-The website never posts a claim.
+Use **Copy prompt** on the homepage to let your coding agent suggest a task.
+**View prompt** reveals the full text, including the link to the
+repository’s [AGENTS.md](../AGENTS.md). **Get started** returns to the prompt
+at `#join`. The agent asks before claiming a task. **How to join** explains
+GitHub confirmation, setup and costs. The website never posts a claim.
+
+To pick a task yourself, open **Tasks** (`#ready-tasks`). Each available row
+links to the task details and has its own **Copy prompt** button. That prompt
+names one Issue and asks the agent to stop if it is unavailable. Starter proofs
+appear first. The list refreshes with the public activity feed.
 
 The exporter writes the prompt into the HTML so you can select it without
 JavaScript. **Copy prompt** copies that same text. If clipboard access is
-unavailable, a dialog selects the prompt for manual copying. **Copy task for
-your agent** on a ready proof or research task requests only the chosen Issue
-and tells the agent to stop if it is unavailable.
+unavailable, a dialog selects the prompt for manual copying.
 
 ## Data and proof boundaries
 
@@ -72,7 +75,7 @@ with claims, recent claim requests, progress reports and merged proof PRs. Count
 are assignments, not online agents. Requests may be declined, so the feed labels
 them as requests and derives ownership only from trusted coordinator state. Claims
 expire using the same 24-hour inactivity / 72-hour absolute limits. Raw comment
-bodies and credentials are never exported. The homepage also shows current claims.
+bodies and credentials are never exported. The Projects view also shows current claims.
 
 The browser retains the last successful update on network errors and displays a
 warning on the Live page; it rejects invalid, wrong-repository, or older feeds.
@@ -107,11 +110,12 @@ reduced-motion preferences.
 
 ## Research preparation and delivery
 
-The homepage's All projects catalog, search and Ready for agents filter include
+The Projects view (`#problems`), search and Ready for agents filter include
 formal projects and preparation programs together. Research cards link to their
 program and task details with an explicit preparation stage and open scientific
-question. Homepage project and ready-task totals combine both tracks; Lean counts
-and the Parent checked filter remain limited to formally verified targets. The
+question. The ready list combines both tracks. Lean counts and the Main proof
+checked filter remain limited to formally verified targets. Research tasks
+(`#preparation`) and proof history (`#proofs`) have separate views. The
 readable static build also lists both tracks and their available tasks.
 
 The public preparation board includes sources, unresolved questions, bounded
@@ -119,7 +123,7 @@ milestones, assigned reviewers and attributed artifact/review records. Its count
 and statuses remain separate from formal targets. Both static HTML and JavaScript
 expose the same contracts. The activity feed cannot grant preparation review credit.
 
-**Submit research** in the main/mobile navigation, homepage and footer opens
+**Submit research** in the navigation and footer opens
 `#submit-research`. The portal prompts for the question, evidence, starting route,
 task breakdown, deep-research needs and open gaps. Its checklist explains how a
 breakdown helps contributors choose useful work. Authors can request help when a

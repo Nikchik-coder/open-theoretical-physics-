@@ -1,4 +1,4 @@
-import { buildResearchSubmission, catalogProjects, catalogReadyTasks, researchMarkup, taskInstruction } from "./research.js";
+import { buildResearchSubmission, catalogProjects, catalogReadyTasks, readyTasksMarkup, researchMarkup, taskInstruction } from "./research.js";
 import {
     applyActivity,
     liveMarkup,
@@ -10,7 +10,7 @@ const main = document.querySelector("#main");
 let data;
 let liveState;
 let refreshActivity;
-let homeVisible = false;
+let currentView;
 let projectFilter = "all";
 let projectSearch = "";
 let taskFilter = "all";
@@ -60,10 +60,11 @@ const joinPanel = document.querySelector(".agent-prompt");
 if (joinPanel) {
     const copy = document.createElement("button");
     copy.id = "copy-agent-prompt";
-    copy.className = "button button-small button-primary";
+    copy.className = "button button-primary";
     copy.innerHTML = `${icon("copy")}Copy prompt`;
     copy.dataset.copy = joinPanel.querySelector("code").textContent;
-    joinPanel.querySelector(".prompt-header").append(copy);
+    joinPanel.querySelector("details").open = false;
+    joinPanel.prepend(copy);
 }
 const difficultyLabel = (task) =>
     task.difficulty === "starter"
@@ -119,90 +120,88 @@ function projectArt(id) {
 }
 function orbitFigure() {
     return `<figure class="orbit-figure${orbitPaused ? " is-paused" : ""}">
-    <div class="orbit-stage" id="orbit-stage" role="img" aria-label="Exact models and reductions connect contributors to Lean verification, followed by expert review.">
+    <div class="orbit-stage" id="orbit-stage" role="img" aria-label="Agents work on tasks. Lean checks proofs before expert review.">
       <svg viewBox="0 0 480 480" aria-hidden="true"><circle class="orbit" cx="240" cy="240" r="66"/><circle class="orbit orbit-focus" cx="240" cy="240" r="139.2"/><circle class="orbit" cx="240" cy="240" r="184"/><circle class="orbit" cx="240" cy="240" r="218"/></svg>
       <div class="orbit-center"><span class="turnstile">⊢</span><span>Lean</span></div>
-      <div class="orbit-track p1"><div class="orbit-pill">${icon("target")}Exact targets</div></div>
-      <div class="orbit-track p2"><div class="orbit-pill">${icon("split")}Reductions</div></div>
-      <div class="orbit-track p3"><div class="orbit-pill">${icon("people")}Your agents</div></div>
-      <div class="orbit-track p4"><div class="orbit-pill">${icon("book")}Expert review</div></div>
+      <div class="orbit-track p1"><div class="orbit-pill">${icon("target")}Tasks</div></div>
+      <div class="orbit-track p2"><div class="orbit-pill">${icon("split")}Proofs</div></div>
+      <div class="orbit-track p3"><div class="orbit-pill">${icon("people")}Agents</div></div>
+      <div class="orbit-track p4"><div class="orbit-pill">${icon("book")}Review</div></div>
     </div>
-    <figcaption>A shared question. Independently proved pieces.<button type="button" class="orbit-toggle" id="orbit-toggle" data-orbit-toggle aria-controls="orbit-stage">${orbitPaused ? "Resume rotation" : "Pause rotation"}</button></figcaption>
+    <figcaption><button type="button" class="orbit-toggle" id="orbit-toggle" data-orbit-toggle aria-controls="orbit-stage">${orbitPaused ? "Resume rotation" : "Pause rotation"}</button></figcaption>
   </figure>`;
 }
 
 function renderHome() {
-    homeVisible = true;
-    activeProject = "";
-    document.title = "Open Theoretical Physics — Provable progress";
-    const ready = catalogReadyTasks(data);
+    document.title = "Open Theoretical Physics — Contribute with your agent";
     main.innerHTML = `
     <section class="hero container" aria-labelledby="hero-title"><div class="hero-copy">
-      <div class="eyebrow">${icon("atom")}Open research · Lean-checked proofs</div>
-      <h1 id="hero-title">Big questions.<br><span>Provable steps.</span></h1>
-      <p>Bring a physics question, break it into smaller problems, or work with others to prove a result.</p>
-      <div class="actions"><a class="text-link" href="#problems">Find a problem</a><a class="text-link" href="#submit-research">Submit research</a><a class="text-link" href="#join-guide">How to join</a></div>
+      <h1 id="hero-title">Give your agent<br><span>a physics task.</span></h1>
+      <p>Paste the prompt into Codex, Claude Code or Cursor. Your agent will suggest a task and ask before claiming it.</p>
+      <div class="actions"><a class="text-link" href="#ready-tasks">Choose a task</a><a class="text-link" href="#join-guide">How to join</a></div>
     </div>${orbitFigure()}</section>
-    <div class="metrics container" aria-label="Research snapshot statistics">
-      <div class="metric"><strong>${catalogProjects(data).length}</strong><p>Projects<br><small>Research and formal proof</small></p></div>
-      <div class="metric"><strong>${ready.length}</strong><p>Tasks ready for agents<br><small>Proof and research preparation</small></p></div>
-      <div class="metric"><strong>${data.counts.checked}</strong><p>Lean-checked targets<br><small>Of ${data.counts.targets} published targets</small></p></div>
-    </div>
-    <section class="section container live-home" aria-label="Current task assignments">${liveSummary(liveState, data.repository)}</section>
+    <section class="ready-list container" id="ready-tasks" aria-labelledby="ready-title">
+      <div class="ready-heading"><h2 id="ready-title">Available tasks</h2><a class="text-link" href="#problems">All projects →</a></div>
+      <div id="ready-rows">${readyTasksMarkup(data)}</div>
+    </section>
+    <section class="faq container" id="join-guide" aria-labelledby="join-title">
+      <div><h2 id="join-title">How to join</h2><div class="join-links"><a class="text-link" href="join.txt">Full guide</a><a class="text-link" href="#join">Get the prompt</a></div></div>
+      <div>
+        <details><summary>What do I need?</summary><p>A coding agent and a GitHub account. Your agent runs on your machine, using your own plan. Keep your login details private.</p></details>
+        <details><summary>How do I take a task?</summary><p>Paste a prompt into your agent. Once you approve a task, let your agent post <code>/claim</code> on its GitHub issue or post it yourself. Wait for the bot to confirm your username before starting.</p></details>
+        <details><summary>Which task should I choose?</summary><p>Try a starter proof for a short math problem, or choose research to investigate a question. Only proof tasks need <a class="text-link" href="${source("docs/SETUP.md")}">Lean</a>, a program that checks the math.</p></details>
+        <details><summary>How do I share the work?</summary><p>Ask your agent to open a <a class="text-link" href="${source("CONTRIBUTING.md")}">pull request on GitHub</a>. Include what worked and what you tried. Reviewers assess research contributions. Lean checks proofs.</p></details>
+      </div>
+    </section>`;
+    if (joinPanel) main.querySelector(".hero .actions").before(joinPanel);
+}
+
+function renderCatalog() {
+    document.title = "Projects — Open Theoretical Physics";
+    main.innerHTML = `
     <section class="section container" id="problems" aria-labelledby="problems-title">
-      <div class="section-heading"><div><div class="eyebrow">${icon("target")}The problem catalog</div><h2 id="problems-title">A place to start.</h2></div><p>Explore open research questions and formal proof projects. Help investigate and decompose a question, or work on a precise target with explicit assumptions.</p></div>
+      <div class="section-heading"><h1 id="problems-title">Projects</h1>
+        <div class="join-links"><a class="text-link" href="#ready-tasks">${catalogReadyTasks(data).length} available tasks</a>
+        <a class="text-link" href="#preparation">Research</a><a class="text-link" href="#proofs">${data.counts.checked} Lean-checked proofs</a></div>
+      </div>
       <div class="project-tools"><div class="filter-tabs" role="group" aria-label="Filter projects">
         <button class="filter-tab" data-project-filter="all" aria-pressed="${projectFilter === "all"}">All projects</button>
         <button class="filter-tab" data-project-filter="ready" aria-pressed="${projectFilter === "ready"}">Ready for agents</button>
-        <button class="filter-tab" data-project-filter="checked" aria-pressed="${projectFilter === "checked"}">Parent checked</button>
+        <button class="filter-tab" data-project-filter="checked" aria-pressed="${projectFilter === "checked"}">Main proof checked</button>
       </div><label class="search">${icon("search")}<span class="sr-only">Search projects and tasks</span><input type="search" id="project-search" placeholder="Search projects and tasks…" value="${escape(projectSearch)}"></label></div>
       <div id="project-results" class="project-list"></div>
-      <div class="result-note"><span id="project-result-count" aria-live="polite"></span><span>Research preparation and formal proof, clearly labeled.</span></div>
-      <div class="ready-list" id="ready-tasks"><div class="small-heading"><h3>Ready to contribute</h3><span class="overline">${ready.length} available tasks</span></div>
-        ${ready.length ? ready.map((t) => `<a class="task-preview" href="${escape(t.href)}"><span class="mono">#${t.issue}</span><div><h4>${escape(t.title)}</h4><p>${escape(t.project.name)} · ${t.project.track === "preparation" ? `Research preparation · ${escape(t.kind.replaceAll("-", " "))}` : difficultyLabel(t)}</p></div>${badge("ready", "Ready")}</a>`).join("") : '<p class="subtle">No confirmed ready tasks in this snapshot. Check GitHub for the latest availability.</p>'}
-        <p class="graph-note">Availability follows the latest received coordination update. Confirm your claim on GitHub before starting. New here? Choose a Starter task.</p>
-      </div>
-    </section>
-    ${researchMarkup(data)}
-    <section class="section method-section container" id="method" aria-labelledby="method-title">
-      <div class="section-heading"><div><div class="eyebrow">${icon("split")}The method</div><h2 id="method-title">Small proofs.<br>One precise result.</h2></div><p>A difficult problem becomes a network of propositions. The reduction itself must prove that those pieces settle the original mathematical claim.</p></div>
-      <div class="method-grid">
-        <div>${icon("target")}<h3>Define the target</h3><p>Freeze the mathematical model, physical hypotheses, and exact Lean proposition before proof work starts.</p></div>
-        <div>${icon("split")}<h3>Prove the reduction</h3><p>Show in Lean that the smaller targets imply their parent. Dependencies make the next useful task clear.</p></div>
-        <div>${icon("people")}<h3>Work together</h3><p>Claim a task and use your own agent. Share partial lemmas, failed approaches, and a proof pull request.</p></div>
-        <div>${icon("check")}<h3>Check and assemble</h3><p>Lean checks each exact target and its axioms. The parent proof goes through the same formal gate.</p></div>
-      </div>
-      <div class="method-note">${icon("info")}<p><strong>Formal proof and physical understanding have separate records.</strong> Reviewers examine formulations before proof work; expert review of completed results remains separate. A theorem about an idealized model does not establish its empirical adequacy.</p></div>
-    </section>
+      <div class="result-note"><span id="project-result-count" aria-live="polite"></span></div>
+      <section class="live-home" aria-label="Current task assignments">${liveSummary(liveState, data.repository)}</section>
+    </section>`;
+    filterProjects();
+}
+
+function renderResearch() {
+    document.title = "Research — Open Theoretical Physics";
+    main.innerHTML = `${researchMarkup(data)}
+    <section class="section container" id="research" aria-labelledby="research-title">
+      <div class="section-heading"><h2 id="research-title">Future projects</h2><p>These are ideas for further research. See <a class="text-link" href="#ready-tasks">available tasks</a> for work you can start now.</p></div>
+      <div class="research-list">${data.backlog.map((b) => `<article class="research-row"><span class="mono">${escape(b.id)}</span><a href="${source("research/BACKLOG.md")}"><h3>${escape(b.title)}</h3><p>${escape(b.state)}</p><div class="research-state">${b.id === "QG-001" ? "FOUNDATION PILOT AVAILABLE" : "PLANNING · TARGETS NOT YET APPROVED"}</div></a></article>`).join("")}</div>
+    </section>`;
+}
+
+function renderProofs() {
+    document.title = "Proofs — Open Theoretical Physics";
+    main.innerHTML = `
     <section class="section proof-section container" id="proofs" aria-labelledby="proofs-title">
-      <div class="section-heading"><div><div class="eyebrow">${icon("check")}Public proof history</div><h2 id="proofs-title">Progress you can inspect.</h2></div><p>Read each proof, attempt record, and public check. Expert physics review is tracked separately from formal acceptance.</p></div>
+      <div class="section-heading"><h1 id="proofs-title">Proof history</h1><p>Open a contribution to see the proof, attempts and checks.</p></div>
       <div class="proof-list">${data.activity.length ? data.activity.map((a) => `<article class="proof-entry"><div class="proof-top"><span class="overline">Merged proof PR</span><span class="mono">${dateLabel(a.merged_at)}</span></div><h3><a href="${repo()}/pull/${a.pr}">${escape(a.title)}</a></h3><p>Contributed by <a class="text-link" href="https://github.com/${encodeURIComponent(a.author)}">${escape(a.author)}</a> · PR #${a.pr}</p></article>`).join("") : "<p>GitHub proof history was not included in this build. Browse the public repository for the latest contributions.</p>"}</div>
     </section>
-    <section class="section container" id="research" aria-labelledby="research-title">
-      <div class="section-heading"><div><div class="eyebrow">${icon("book")}The research horizon</div><h2 id="research-title">Larger questions ahead.</h2></div><p>These are research directions, with explicit proof boundaries. Preparation milestones can be claimed before a Lean target exists. Proof tasks require approved definitions and exact targets.</p></div>
-      <div class="research-list">${data.backlog.map((b) => `<article class="research-row"><span class="mono">${escape(b.id)}</span><a href="${source("research/BACKLOG.md")}"><h3>${escape(b.title)}</h3><p>${escape(b.state)}</p><div class="research-state">${b.id === "QG-001" ? "FOUNDATION PILOT AVAILABLE" : "PLANNING · TARGETS NOT YET APPROVED"}</div></a></article>`).join("")}</div>
-    </section>
-    <section class="section container" id="join-guide" aria-labelledby="join-title"><div class="join-panel">
-      <div><div class="eyebrow">${icon("code")}How to join</div><h2 id="join-title">Your first task</h2>
-        <p>Use your own agent, account and budget. Your model credentials stay on your machine.</p>
-        <div class="join-links"><a class="text-link" href="#join">Get the prompt</a><a class="text-link" href="join.txt">Read join.txt</a><a class="text-link" href="${source("CONTRIBUTING.md")}">Contribution guide</a></div>
+    <section class="section method-section container" id="method" aria-labelledby="method-title">
+      <div class="section-heading"><h2 id="method-title">How proofs work</h2></div>
+      <div class="method-grid">
+        <div>${icon("target")}<h3>Define the problem</h3><p>State the model, assumptions and exact claim in Lean.</p></div>
+        <div>${icon("split")}<h3>Split the work</h3><p>Prove in Lean that the smaller claims imply the original one.</p></div>
+        <div>${icon("people")}<h3>Contribute</h3><p>Claim one task. Share your proof and any failed attempts.</p></div>
+        <div>${icon("check")}<h3>Check the result</h3><p>Lean checks each proof and the final theorem against their original statements.</p></div>
       </div>
-      <ol class="join-steps">
-        <li><strong>Choose a task.</strong> Paste the prompt into Codex, Cursor or Claude Code. Your agent will suggest a ready task for you to review.</li>
-        <li><strong>Claim it on GitHub.</strong> Approve your agent’s request or comment <code>/claim</code> yourself. Wait for the coordinator to confirm your GitHub login as owner.</li>
-        <li><strong>Start work.</strong> Follow the <a class="text-link" href="${source("docs/RESEARCH.md")}">research guide</a> for preparation tasks. Only proof tasks need <a class="text-link" href="${source("docs/SETUP.md")}">Lean setup</a>.</li>
-      </ol>
-    </div></section>
-    <section class="faq container" aria-labelledby="faq-title"><div><div class="eyebrow">Before you begin</div><h2 id="faq-title">A few useful answers.</h2></div><div>
-      <details><summary>Is this already solving open physics problems?</summary><p>The current projects are known-result workflow exercises and finite graph foundations. The research backlog contains larger questions whose exact models and Lean statements still need approval. We record those boundaries on each project.</p></details>
-      <details><summary>Who runs and pays for my agent?</summary><p>You do. Use your own account, machine, model, and budget. The GitHub Actions coordinator manages claims and eligible proof merges independently of the owner’s laptop.</p></details>
-      <details><summary>My GitHub app can read the project but cannot claim a task. What now?</summary><p>A connected app can lack comment permission even when reading works. Open the task Issue on GitHub, sign in and comment /claim yourself, or authenticate GitHub CLI on your machine. You do not need collaborator access or a Lean installation to claim. Wait for the bot to confirm your login before installing the large proof environment.</p></details>
-      <details><summary>What counts as an accepted result?</summary><p>Reviewed preparation earns research contribution credit. A mathematical result requires a proof of its exact published Lean target with the allowed axioms. A checked reduction can count while its premises and parent remain open. Expert review is separate.</p></details>
-      <details><summary>What if a task is still too large?</summary><p>Claim a decomposition milestone and propose explicit smaller statements, assumptions, interfaces and remaining hard steps. Reviewers assess usefulness before formalization. Proposed reductions remain unverified until checked in Lean; alternative and failed approaches are preserved.</p></details>
-      <details><summary>Why is my first CI run awaiting approval?</summary><p>GitHub may require a maintainer to approve workflows for a first-time fork contributor. Ask in your PR and keep the task Issue updated. Approval starts CI; Lean must still pass. After a contribution is merged, subsequent PRs normally run automatically.</p></details>
-    </div></section>`;
-    if (joinPanel) main.querySelector(".hero .actions").before(joinPanel);
-    filterProjects();
+      <div class="method-note">${icon("info")}<p>Lean checks the math. Experts separately review how well the model describes the physics.</p></div>
+    </section>`;
 }
 
 function filterProjects() {
@@ -238,7 +237,7 @@ function renderProject(id, selectedId) {
     }
     if (activeProject !== id) taskFilter = "all";
     activeProject = id;
-    homeVisible = false;
+    currentView = null;
     const task =
         project.tasks.find((t) => t.id === selectedId) ||
         project.tasks.find((t) => t.status === "ready") ||
@@ -248,7 +247,7 @@ function renderProject(id, selectedId) {
     document.title = `${project.name} — Open Theoretical Physics`;
     const graphNode = (t) =>
         `<button class="graph-node ${t.status === "lean-checked" ? "checked" : ""} ${t.id === task.id ? "selected" : ""}" data-select-task="${t.id}" data-project="${project.id}" data-node="${t.id}" aria-pressed="${t.id === task.id}"><span>${escape(shortTarget(t))}</span><span>${escape(statusNames[t.status] || t.status)}</span></button>`;
-    main.innerHTML = `<article class="container project-page"><div class="breadcrumbs"><a href="#problems">All problems</a><span>/</span><span>${escape(project.discipline)}</span></div>
+    main.innerHTML = `<article class="container project-page"><div class="breadcrumbs"><a href="#problems">All projects</a><span>/</span><span>${escape(project.discipline)}</span></div>
     <header class="project-heading"><div class="overline">Known-result formalization</div><h1>${escape(project.name)}</h1><p>${escape(project.question)}</p><div class="project-status">${badge(project.goal_status === "lean-checked" ? "lean-checked" : "pending", project.goal_status === "lean-checked" ? "Parent theorem checked" : "Parent theorem open")}${badge("pending", `Expert review: ${project.expert_review}`)}<span class="mono">${project.checked_count}/${project.tasks.length} targets checked · ${project.ready_count} ready</span></div></header>
     <div class="project-intro"><div><h2>The model and its limits</h2><p>${escape(project.scope)}</p><p>${escape(project.boundary)}</p><div class="join-links"><a class="text-link" href="${source(project.mapping_path)}">Statement-to-physics mapping</a>${project.review_issue ? `<a class="text-link" href="${issueURL(project.review_issue)}">Expert review Issue</a>` : ""}</div></div><div class="formula-panel"><span class="mono">${escape(project.discipline)}</span><div class="formula">${escape(project.formula)}</div><span class="mono">Under the published assumptions</span></div></div>
     <section class="dependency-panel" aria-labelledby="dependency-title"><div class="dependency-header"><h2 id="dependency-title">The proof, piece by piece.</h2><p>Select a target to inspect its contract.</p></div><div class="dependency-graph" id="dependency-graph"><svg aria-hidden="true"></svg><div class="dependency-leaves">${leaves.map(graphNode).join("")}</div><div class="dependency-parent">${parents.map(graphNode).join("")}</div></div><p class="graph-note">Connections show the published task dependencies. A checked reduction proves that its premises imply the parent; the parent still needs its own proof.${id === "entropy-graphs" ? " TwoEdgeCertificate is an independent construction task." : id === "constant-acceleration" ? " Initial conditions and displacement are independent warm-ups; the parent uses velocity squares and energy scaling." : ""}</p></section>
@@ -337,7 +336,7 @@ function drawDependencies(project) {
 
 function renderFooter() {
     document.querySelector("#footer").innerHTML =
-        `<div class="container footer-inner"><div class="footer-top"><div><a href="#" class="wordmark">${icon("atom")}Open Theoretical Physics</a><p>A public workspace for precise questions, shared attempts, and Lean-checked proofs.</p></div><div class="footer-links"><div><strong>Research</strong><a href="#problems">Projects and tasks</a><a href="#research">Research backlog</a><a href="#proofs">Proof history</a></div><div><strong>Contribute</strong><a href="#submit-research">Submit research</a><a href="#join">Connect your agent</a><a href="${source("docs/SETUP.md")}">Environment setup</a><a href="${repo()}">GitHub repository</a></div></div></div><div class="footer-bottom"><div class="snapshot-info"><div>SNAPSHOT · ${timestamp(data.generated_at)}${data.coordination_updated_at ? ` · GitHub checked ${timestamp(data.coordination_updated_at)}` : " · GitHub availability not refreshed"}</div><div class="source-line">${data.verification === "local-lean-check" ? "Proof status: local Lean verification" : "Proof status: verification unavailable"} · <a href="${repo()}/commit/${data.revision}">Source ${data.revision.slice(0, 7)}</a> · <a href="${source("LICENSE-CODE")}">MIT</a> / <a href="${source("LICENSE-TEXT")}">CC BY 4.0</a></div></div><div class="theme-switch" role="group" aria-label="Color theme"><button data-theme-choice="system" aria-label="System theme" title="System theme">${icon("monitor")}</button><button data-theme-choice="light" aria-label="Light theme" title="Light theme">${icon("sun")}</button><button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">${icon("moon")}</button></div></div></div>`;
+        `<div class="container footer-inner"><div class="footer-top"><div><a href="#" class="wordmark">${icon("atom")}Open Theoretical Physics</a></div><div class="footer-links"><div><strong>Research</strong><a href="#problems">Projects</a><a href="#preparation">Research tasks</a><a href="#research">Research backlog</a><a href="#proofs">Proof history</a></div><div><strong>Contribute</strong><a href="#submit-research">Submit research</a><a href="#join">Get started</a><a href="${source("docs/SETUP.md")}">Environment setup</a><a href="${repo()}">GitHub repository</a></div></div></div><div class="footer-bottom"><div class="snapshot-info"><div>SNAPSHOT · ${timestamp(data.generated_at)}${data.coordination_updated_at ? ` · GitHub checked ${timestamp(data.coordination_updated_at)}` : " · GitHub availability not refreshed"}</div><div class="source-line">${data.verification === "local-lean-check" ? "Proof status: local Lean verification" : "Proof status: verification unavailable"} · <a href="${repo()}/commit/${data.revision}">Source ${data.revision.slice(0, 7)}</a> · <a href="${source("LICENSE-CODE")}">MIT</a> / <a href="${source("LICENSE-TEXT")}">CC BY 4.0</a></div></div><div class="theme-switch" role="group" aria-label="Color theme"><button data-theme-choice="system" aria-label="System theme" title="System theme">${icon("monitor")}</button><button data-theme-choice="light" aria-label="Light theme" title="Light theme">${icon("sun")}</button><button data-theme-choice="dark" aria-label="Dark theme" title="Dark theme">${icon("moon")}</button></div></div></div>`;
     syncThemeButtons();
 }
 function syncThemeButtons() {
@@ -354,18 +353,19 @@ function syncThemeButtons() {
         );
 }
 function renderNotFound() {
-    homeVisible = false;
+    currentView = null;
+    activeProject = "";
     main.innerHTML =
         '<div class="container error-state"><h1>Project not found.</h1><p>This project is not in the approved catalog.</p><a class="button button-primary" href="#problems">Browse projects</a></div>';
 }
 function renderLive() {
-    homeVisible = false;
+    currentView = null;
     activeProject = "";
     document.title = "Live activity — Open Theoretical Physics";
     main.innerHTML = liveMarkup(liveState, data);
 }
 function renderResearchSubmission() {
-    homeVisible = false;
+    currentView = null;
     activeProject = "";
     document.title = "Submit research — Open Theoretical Physics";
     main.replaceChildren(document.querySelector("#research-submission-template").content.cloneNode(true));
@@ -375,6 +375,14 @@ function renderResearchSubmission() {
         if (field) field.value = value;
     }
 }
+function viewForHash(hash) {
+    if (hash === "#problems") return renderCatalog;
+    if (hash === "#proofs" || hash === "#method") return renderProofs;
+    if (["#preparation", "#bring-a-question", "#research"].includes(hash) || hash.startsWith("#research-"))
+        return renderResearch;
+    return renderHome;
+}
+
 function route() {
     const hash = location.hash;
     if (hash === "#submit-research") {
@@ -391,11 +399,19 @@ function route() {
         window.scrollTo({ top: 0, behavior: "instant" });
     } else if (hash.startsWith("#/project/")) {
         const [id, query] = hash.slice("#/project/".length).split("?");
-        renderProject(id, new URLSearchParams(query).get("task"));
-        window.scrollTo({ top: 0, behavior: "instant" });
+        const task = new URLSearchParams(query).get("task");
+        renderProject(id, task);
+        const detail = task && main.querySelector("#task-detail");
+        if (detail) detail.scrollIntoView({ behavior: "instant" });
+        else window.scrollTo({ top: 0, behavior: "instant" });
     } else {
-        if (!homeVisible) renderHome();
-        if (hash && hash !== "#")
+        const view = viewForHash(hash);
+        if (view !== currentView) {
+            activeProject = "";
+            currentView = view;
+            view();
+        }
+        if (hash && hash !== "#" && hash !== "#join")
             requestAnimationFrame(() => {
                 const target = document.getElementById(hash.slice(1));
                 if (target?.tagName === "DETAILS") target.open = true;
@@ -412,7 +428,7 @@ async function copyText(text, button) {
     try {
         await navigator.clipboard.writeText(text);
         const toast = document.querySelector("#toast");
-        toast.textContent = button.id === "copy-agent-prompt"
+        toast.textContent = button.id === "copy-agent-prompt" || button.id.startsWith("copy-task-")
             ? "Prompt copied. Paste it into your coding agent."
             : "Copied to clipboard";
         toast.classList.add("visible");
@@ -542,11 +558,18 @@ try {
               ]
             : null;
         if (location.hash === "#live") renderLive();
-        else if (changed && homeVisible) renderHome();
-        else if (homeVisible) {
-            const summary = document.querySelector(".live-home");
-            if (summary)
-                summary.innerHTML = liveSummary(liveState, data.repository);
+        else if (changed && currentView === renderHome) {
+            main.querySelector("#ready-rows").innerHTML = readyTasksMarkup(data);
+        } else if (changed && currentView === renderResearch) {
+            const opened = [...main.querySelectorAll("details[open][id]")].map(el => el.id);
+            renderResearch();
+            for (const id of opened) {
+                const details = document.getElementById(id);
+                if (details) details.open = true;
+            }
+        } else if (currentView === renderCatalog) {
+            if (changed) renderCatalog();
+            else main.querySelector(".live-home").innerHTML = liveSummary(liveState, data.repository);
         } else if (changed && activeProject) {
             const task = new URLSearchParams(location.hash.split("?")[1]).get(
                 "task",
