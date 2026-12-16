@@ -134,21 +134,22 @@ def render_static_catalog(snapshot: dict) -> str:
         )
     return (
         '<section class="section container"><h1>Open Theoretical Physics</h1>'
-        "<p>Precise physics questions, shared proof tasks, and Lean-checked results.</p>"
+        "<p>Paste this prompt into your coding agent to find a physics task.</p>"
         '<div class="agent-prompt" id="join">'
-        '<div class="prompt-header"><span>Paste into your coding agent</span></div>'
+        "<details open><summary>View prompt</summary>"
         "<code>Help me contribute to Open Theoretical Physics. "
         "Suggest one ready task and ask before claiming it. Read and follow "
-        f'<a href="{instructions}">{instructions}</a></code></div>'
+        f'<a href="{instructions}">{instructions}</a></code></details></div>'
         '<p><a href="#join-guide">How to join</a> · '
         '<a href="join.txt">Read the agent instructions</a> · '
         '<a href="data.json">Machine-readable catalog</a></p></section>'
         '<section class="section container" id="problems"><h2>All projects</h2>'
         + overview
-        + "<h2>Ready to contribute</h2>"
+        + '<div id="ready-tasks"><h2>Ready to contribute</h2>'
         f"<p>Snapshot: {escape(snapshot['generated_at'])}. "
         "Availability can change; wait for a confirmed GitHub claim before working.</p>"
         + availability
+        + "</div>"
         + f'<div id="live"><h2>Being worked on · build snapshot</h2>{current}'
         + f'<p><a href="https://raw.githubusercontent.com/{escape(snapshot["repository"])}'
         + '/site-state/activity.json">Latest public coordination data</a> · '

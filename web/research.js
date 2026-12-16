@@ -21,7 +21,7 @@ export function taskInstruction(repository, issue, track = "proof") {
     const prompt = `Help me claim ${preparation ? "research " : ""}Issue #${issue} only. ` +
         `Read ${instructions} and follow it. Check availability on GitHub. ` +
         "If unavailable, report that and stop without choosing another task. " +
-        "Wait for the coordinator to confirm ownership before starting.";
+        "Ask before posting a claim. Wait for the coordinator to confirm ownership before starting.";
     return preparation
         ? prompt + " Follow docs/RESEARCH.md and the preparation brief. Keep the scientific question open."
         : prompt;
@@ -54,11 +54,31 @@ export function catalogProjects(data, filter = "all", search = "") {
 export function catalogReadyTasks(data) {
     const priority = {starter: 0, standard: 1, advanced: 2};
     return catalogProjects(data).flatMap(project => project.tasks
-        .filter(task => task.status === "ready" && task.issue)
+        .filter(task => task.status === "ready" && Number.isSafeInteger(task.issue) && task.issue > 0)
         .map(task => ({...task, project, href: project.track === "proof"
             ? `${project.href}?task=${encodeURIComponent(task.id)}`
             : `#research-${encodeURIComponent(project.id)}-${encodeURIComponent(task.id)}`})))
         .sort((a, b) => (priority[a.difficulty] ?? 3) - (priority[b.difficulty] ?? 3) || a.issue - b.issue);
+}
+
+export function readyTasksMarkup(data) {
+    const tasks = catalogReadyTasks(data);
+    if (!tasks.length) {
+        return `<p>No tasks are confirmed available. <a class="text-link" href="https://github.com/${escape(data.repository)}/issues">Check GitHub</a></p>`;
+    }
+    return tasks.map(task => {
+        const research = task.project.track === "preparation";
+        const label = research ? "Research" : task.difficulty === "starter" ? "Starter proof" : "Proof";
+        const prompt = taskInstruction(data.repository, task.issue, task.project.track);
+        const title = escape(task.title);
+        return `<div class="ready-row">
+          <a class="task-preview" href="${escape(task.href)}">
+            <span class="task-type">${label}</span><span>${title}</span>
+          </a>
+          <button class="button button-small button-secondary" id="copy-task-${task.issue}"
+              data-copy="${escape(prompt)}" aria-label="Copy prompt for ${title}">Copy prompt</button>
+        </div>`;
+    }).join("");
 }
 
 export function buildResearchSubmission(repository, fields) {
@@ -90,16 +110,17 @@ export function researchMarkup(data) {
     const repo = `https://github.com/${data.repository}`;
     const source = (path) => `${repo}/blob/${data.revision}/${path}`;
     return `<section class="section container preparation-section" id="preparation" aria-labelledby="preparation-title">
-      <div class="section-heading"><div><div class="eyebrow">Research preparation</div><h2 id="preparation-title">Help find the right<br>smaller questions.</h2></div><p>Claim deep research, formulation, investigation or decomposition work. No Lean installation is needed. Useful research receives review and attribution while the scientific question stays open.</p></div>
-      <p class="method-note">Reviewed preparation, Lean-checked reductions and proved parent theorems have separate records. Proposed dependencies describe a plan; only a checked Lean implication certifies a reduction.</p>
-      <div class="preparation-program" id="bring-a-question">
-        <h3>Bring your research question</h3>
+      <div class="section-heading"><h1 id="preparation-title">Research tasks</h1><p>Investigate an open question or break it into smaller tasks. No Lean setup needed.</p></div>
+      <details class="source-details" id="bring-a-question">
+        <summary>How to submit a research question</summary>
+        <div class="static-task">
         <p><strong>Provide your own plan.</strong> Submit a high-level decomposition. For each stage, state its question, expected output, review criteria, dependencies and assumptions, and why it helps. Explain how the stages fit together and identify the hardest gap. Plain language is enough to start.</p>
         <p><strong>Ask for help drafting it.</strong> Share the question, evidence, constraints and where you are stuck. Contributors propose a plan for your approval before it unlocks follow-up work. You can request changes.</p>
         <p><strong>Research needed first?</strong> Request a deep-research task before planning. A contributor investigates a bounded question, checks sources and competing explanations, and recommends what can happen next. A supported obstruction or inconclusive outcome can earn review credit.</p>
         <p class="subtle">Author agreement confirms scope. Independent review grants contribution credit, including useful negative findings. Neither establishes a proof. Unknowns and alternative approaches are welcome.</p>
         <div class="actions"><a class="button button-primary" href="#submit-research">Submit a question or your plan</a><a class="text-link" href="${source("docs/RESEARCH.md")}#bring-a-research-question">Requirements and example</a></div>
-      </div>
+        </div>
+      </details>
       ${(data.preparation || []).map((program) => `<article class="preparation-program" id="research-program-${escape(program.id)}">
         <div class="small-heading"><h3>${escape(program.title)}</h3><span class="badge pending">Scientific question open</span></div>
         <p>${escape(program.question)}</p><p class="subtle">${escape(program.scope)}</p>
@@ -116,6 +137,6 @@ export function researchMarkup(data) {
         </div></details>`).join("")}
       </article>`).join("")}
       <div class="actions"><a class="button button-secondary" href="#submit-research">Propose a research question</a><a class="text-link" href="${source("docs/RESEARCH.md")}">Preparation and review guide</a></div>
-      <p class="graph-note">Research claims: a structured progress update every 72 hours, up to 14 days per milestone. Accepted artifacts receive credit by contribution type; task counts do not measure distance to a discovery.</p>
+      <p class="graph-note">Post a progress update every 72 hours. Each task allows up to 14 days. Reviewed research earns credit. Proposed proof steps still need Lean verification.</p>
     </section>`;
 }
