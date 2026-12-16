@@ -201,6 +201,19 @@ def test_checked_starter_warmups_do_not_mark_the_parent_checked(projects):
     assert project["tasks"][0]["guidance"]
 
 
+def test_homepage_prompt_is_readable_before_the_catalog_without_javascript(projects):
+    template = (ROOT / "web/index.html").read_text()
+    html = render_static_index(template, snapshot(projects, None))
+    intro, _, _ = html.partition('id="problems"')
+    url = "https://raw.githubusercontent.com/owner/research/main/AGENTS.md"
+    assert html.count('id="join"') == 1
+    assert 'id="join"' in intro
+    assert 'href="#join-guide"' in intro and 'id="join-guide"' in html
+    assert "Suggest one ready task and ask before claiming it" in intro
+    assert f'<a href="{url}">{url}</a></code>' in intro
+    assert "/claim" not in intro
+
+
 def test_static_page_exposes_exact_contracts_and_claim_without_javascript(projects):
     publications = {
         "tasks": {"constant-acceleration:initial-conditions": {"status": "ready", "issue": 18}}

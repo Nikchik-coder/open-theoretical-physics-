@@ -15,6 +15,18 @@ const approvalLabels = {
 };
 const list = (items) => `<ul>${items.map(x => `<li>${escape(x)}</li>`).join("")}</ul>`;
 
+export function taskInstruction(repository, issue, track = "proof") {
+    const preparation = track === "preparation";
+    const instructions = `https://raw.githubusercontent.com/${repository}/main/AGENTS.md`;
+    const prompt = `Help me claim ${preparation ? "research " : ""}Issue #${issue} only. ` +
+        `Read ${instructions} and follow it. Check availability on GitHub. ` +
+        "If unavailable, report that and stop without choosing another task. " +
+        "Wait for the coordinator to confirm ownership before starting.";
+    return preparation
+        ? prompt + " Follow docs/RESEARCH.md and the preparation brief. Keep the scientific question open."
+        : prompt;
+}
+
 // Discovery combines both tracks; formal verification records remain separate.
 export function catalogProjects(data, filter = "all", search = "") {
     const projects = [
@@ -99,7 +111,7 @@ export function researchMarkup(data) {
           ${task.research_brief ? `<div class="method-note"><h4>Deep research brief</h4><p><strong>Question:</strong> ${escape(task.research_brief.question)}</p><p><strong>Decision to inform:</strong> ${escape(task.research_brief.decision_to_inform)}</p>${list(task.research_brief.search_scope)}<p><strong>Stopping rule:</strong> ${escape(task.research_brief.stopping_rule)}</p><p>Deliver a search/method log, source-linked findings with applicability and limitations, a synthesis and a next-step recommendation. <a class="text-link" href="${source("docs/RESEARCH.md")}#deep-research-before-further-progress">Deep-research requirements</a></p></div>` : ""}
           <p><strong>Preparation dependencies:</strong> ${escape(task.depends_on.join(", ") || "None")}</p>
           <h4>Review criteria</h4>${list(task.acceptance_criteria)}<pre><code>${escape(task.brief_command)}</code></pre>
-          <div class="actions">${task.issue ? `<a class="button button-secondary" href="${repo}/issues/${task.issue}">Open task #${task.issue}</a>` : `<p class="subtle">This milestone has not been published as a claimable Issue.</p>`}${task.status === "ready" && task.issue ? `<button class="button button-primary" data-copy="${escape(`Read https://raw.githubusercontent.com/${data.repository}/main/join.txt and docs/RESEARCH.md. Request research Issue #${task.issue}; wait for confirmed ownership. Follow its preparation brief. Keep the scientific question open.`)}">Copy task for your agent</button>` : ""}</div>
+          <div class="actions">${task.issue ? `<a class="button button-secondary" href="${repo}/issues/${task.issue}">Open task #${task.issue}</a>` : `<p class="subtle">This milestone has not been published as a claimable Issue.</p>`}${task.status === "ready" && task.issue ? `<button class="button button-primary" data-copy="${escape(taskInstruction(data.repository, task.issue, "preparation"))}">Copy task for your agent</button>` : ""}</div>
           <h4>Contribution record</h4>${task.contributions.length ? task.contributions.map((r)=>`<p><a class="text-link" href="${source(r.path)}">@${escape(r.submission.author)} · attempt ${r.submission.attempt}</a> · ${escape(r.review ? r.review.decision : "awaiting review")}${r.review ? ` · <a class="text-link" href="${escape(r.review.reference)}">Review by @${escape(r.review.reviewer)}</a>` : ""}${approvalLabels[r.author_approval_status] ? `<br>${escape(approvalLabels[r.author_approval_status])}${r.author_approval ? ` · <a class="text-link" href="${escape(r.author_approval.reference)}">Author’s response</a>` : ""}` : ""}<br>${escape(r.submission.summary)}</p>`).join("") : `<p class="subtle">No submitted artifacts in this build. Alternative approaches and substantiated negative findings are welcome.</p>`}
         </div></details>`).join("")}
       </article>`).join("")}
