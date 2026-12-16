@@ -1,20 +1,20 @@
 {
   "schema_version": "site-release/1",
   "repository": "Nikchik-coder/open-theoretical-physics-",
-  "revision": "208c280b66407d08095a4d0d1e47453134cf5265",
+  "revision": "53df5b828df026252223efe14c0ff46483b4c3d6",
   "files": {
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "activity.js": "f1fe301c1c9b673067a840235d7cae76e6303b368dd595448bde9bff7b2a138b",
-    "app.js": "04b36ab5b7f3aaf8e2cadb48cee115cd032ad068f92e70bd5867fce6f1b5413f",
+    "activity.js": "d07171b1e2c39cf8665d4626062966e3b87cbed515f9ab52422fccb578fb7beb",
+    "app.js": "35ca2d645e5403309333e1beee4cf53f4f3d4839706cdd7799fb27c1ce762cd2",
     "assets/fonts/OFL-Geist-Mono.txt": "f12f59163d92084b0473315ae4566cde0c1233d940ae464f5225a69c347cc691",
     "assets/fonts/OFL-Geist.txt": "f12f59163d92084b0473315ae4566cde0c1233d940ae464f5225a69c347cc691",
     "assets/fonts/geist-mono.ttf": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
     "assets/fonts/geist.ttf": "73894e0448cae90a92b6c2f8732b7bb9acb7b94c418bff559dad4a18e1de9659",
     "assets/mark.svg": "7b7c86680c5b3ece82938235e50f26499beb30b56ef661b51ea4e22342b93e83",
-    "data.json": "34d627438f768acb9ee55f41ee933a11f1b2db80e73639a27b3c663a6c28968a",
-    "index.html": "412c551191589b16c976c5a8eea470b76e1032e8d0c9eb4d6444cd0f156e3766",
+    "data.json": "6124abe5e4b9a64b980273f2046fb1b6f82977dd471ec327dca74b5efa186256",
+    "index.html": "9f78c1369cdf7757995aa06ba0cea0e7b2b1a7b743bdc22cf1a994235ca095ae",
     "join.txt": "49c02b60a09f31e4822d052d7fe41f9cde846d21775b48c707f714430e57e164",
-    "research.js": "9d27b80ed7c70b75f5a9fc673510a840bd5cae34053964ef5fbdfbf1e559f143",
-    "styles.css": "c7e0f6385eca41f0d3d9145f5c62e0d060e7f4dca1fe16fd5fc61577a725bb4a"
+    "research.js": "d74cd8471e1fa6c4aed4e026b5463af42b8d0174ce45fed8d104bbbbb76d29ec",
+    "styles.css": "c2f63c7b11a103519d7825d92e771be10e22fd7444b78bcaa2e3f6d8bec4f373"
   }
 }

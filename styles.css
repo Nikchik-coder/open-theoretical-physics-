@@ -455,15 +455,11 @@ pre {
     background: var(--hover);
 }
 .hero {
-    padding-top: 72px;
-    padding-bottom: 72px;
+    padding-block: 36px 48px;
     display: grid;
     grid-template-columns: 1.12fr 1fr;
     align-items: center;
     gap: 64px;
-}
-.hero .eyebrow {
-    margin-bottom: 28px;
 }
 .hero h1 span {
     color: var(--muted);
@@ -484,27 +480,35 @@ pre {
     min-width: 0;
 }
 .agent-prompt {
-    max-width: 560px;
-    margin-block: 28px 20px;
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    box-shadow: 0 2px 6px var(--alpha);
+    max-width: 520px;
+    margin-block: 26px 20px;
 }
-.prompt-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px 12px 18px;
-    border-bottom: 1px solid var(--line);
+.agent-prompt .button {
+    float: left;
+    min-height: 46px;
+    padding-inline: 22px;
+}
+.agent-prompt summary {
+    cursor: pointer;
+    width: fit-content;
+    min-height: 46px;
+    padding: 12px 0;
     font-size: 14px;
-    font-weight: 500;
-    line-height: 1.35;
-    text-wrap: balance;
+    color: var(--muted);
+}
+.agent-prompt .button + details summary {
+    margin-left: 180px;
+}
+.agent-prompt summary:hover {
+    color: var(--text);
 }
 .agent-prompt code {
     display: block;
+    clear: both;
+    margin-top: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
     padding: 16px 18px;
     font-size: 13px;
     line-height: 1.65;
@@ -519,9 +523,9 @@ pre {
 .orbit-figure {
     --orbit-duration: 72s;
     margin: 0;
-    max-width: 480px;
+    max-width: 420px;
     width: 100%;
-    justify-self: end;
+    justify-self: center;
 }
 .orbit-stage {
     position: relative;
@@ -613,7 +617,7 @@ pre {
     to { transform: translate(-50%, -50%) rotate(calc(-1turn - var(--orbit-start))); }
 }
 .orbit-figure figcaption {
-    margin-top: 12px;
+    margin-top: 0;
     text-align: center;
     font-size: 12px;
     color: var(--faint);
@@ -621,7 +625,7 @@ pre {
 }
 .orbit-toggle {
     display: block;
-    margin: 12px auto 0;
+    margin: 0 auto;
     padding: 6px 10px;
     min-height: 36px;
     border: 1px solid var(--line-strong);
@@ -632,34 +636,6 @@ pre {
     cursor: pointer;
 }
 .orbit-toggle:hover { background: var(--hover); }
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding-block: 32px 64px;
-    gap: 40px;
-}
-.metric {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    gap: 20px;
-}
-.metric strong {
-    font-size: 48px;
-    line-height: 1;
-    font-weight: 450;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-}
-.metric p {
-    font-size: 14px;
-    line-height: 21px;
-    max-width: 175px;
-}
-.metric small {
-    font-size: 12px;
-    color: var(--faint);
-}
 .sponsor-section {
     background: var(--surface);
     box-shadow:
@@ -1312,7 +1288,48 @@ body.support-open {
     margin-bottom: 16px;
 }
 .ready-list {
-    margin-top: 40px;
+    border-top: 1px solid var(--line);
+    padding-top: 36px;
+}
+.ready-heading, .ready-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.ready-heading {
+    margin-bottom: 20px;
+}
+.ready-heading h2 {
+    font-size: 36px;
+}
+.ready-heading a {
+    flex-shrink: 0;
+    font-size: 14px;
+}
+.ready-row {
+    border-bottom: 1px solid var(--line);
+}
+.task-preview {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 24px;
+    padding: 19px 0;
+    font-weight: 500;
+}
+.task-preview:hover {
+    color: var(--blue);
+}
+.task-type {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+    flex: 0 0 108px;
+}
+.ready-row .button {
+    min-height: 36px;
+    font-size: 13px;
 }
 .small-heading {
     display: flex;
@@ -1325,34 +1342,6 @@ body.support-open {
     font-size: 17px;
     letter-spacing: -0.02em;
     font-weight: 500;
-}
-.task-preview {
-    display: grid;
-    grid-template-columns: 56px minmax(0, 1fr) auto;
-    gap: 16px;
-    padding: 20px 0;
-    align-items: center;
-    box-shadow: 0 1px var(--line);
-}
-.task-preview:first-child {
-    box-shadow:
-        0 -1px var(--line),
-        0 1px var(--line);
-}
-.task-preview .mono {
-    font-size: 12px;
-    color: var(--faint);
-}
-.task-preview h4 {
-    font-size: 15px;
-    font-weight: 450;
-}
-.task-preview p {
-    font-size: 13px;
-    margin-top: 4px;
-}
-.task-preview:hover h4 {
-    color: var(--blue);
 }
 .method-section {
     padding-bottom: 88px;
@@ -1473,24 +1462,6 @@ body.support-open {
     color: var(--faint);
     margin-top: 10px;
 }
-.join-panel {
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    border-radius: 8px;
-    padding: 64px;
-    display: grid;
-    grid-template-columns: 0.9fr 1fr;
-    gap: 72px;
-    align-items: center;
-}
-.join-panel h2 {
-    font-size: 44px;
-}
-.join-panel p {
-    margin-top: 24px;
-    font-size: 16px;
-    line-height: 26px;
-}
 .terminal {
     background: var(--bg);
     border-radius: 8px;
@@ -1532,19 +1503,6 @@ body.support-open {
     margin-top: 20px;
     font-size: 14px;
     flex-wrap: wrap;
-}
-.join-steps {
-    margin: 0;
-    padding-left: 1.25rem;
-    line-height: 1.6;
-    color: var(--muted);
-}
-.join-steps li + li {
-    margin-top: 16px;
-}
-.join-steps strong {
-    font-weight: 550;
-    color: var(--text);
 }
 .faq {
     display: grid;
@@ -2140,7 +2098,7 @@ dialog textarea {
         max-width: 500px;
     }
     .orbit-figure {
-        max-width: 500px;
+        max-width: 450px;
     }
     .section {
         padding-block: 120px;
@@ -2154,7 +2112,9 @@ dialog textarea {
         gap: 20px;
     }
     .wordmark-sub {
-        display: none;
+        display: block;
+        font-size: 12px;
+        line-height: 1.2;
     }
     .hero {
         gap: 32px;
@@ -2191,13 +2151,6 @@ dialog textarea {
     }
     .project-side {
         min-width: 110px;
-    }
-    .join-panel {
-        padding: 40px;
-        gap: 40px;
-    }
-    .join-panel h2 {
-        font-size: 38px;
     }
     .task-workspace {
         grid-template-columns: 280px minmax(0, 1fr);
@@ -2241,7 +2194,7 @@ dialog textarea {
         display: block;
     }
     .hero {
-        padding-top: 72px;
+        padding-top: 44px;
         padding-bottom: 48px;
         grid-template-columns: 1fr;
         gap: 20px;
@@ -2254,7 +2207,7 @@ dialog textarea {
         line-height: 26px;
     }
     .orbit-figure {
-        max-width: 340px;
+        max-width: 260px;
         justify-self: center;
         margin-top: 12px;
     }
@@ -2263,27 +2216,6 @@ dialog textarea {
     }
     .hero .actions {
         gap: 12px 18px;
-    }
-    .hero .button {
-        font-size: 13px;
-        padding: 8px 14px;
-        min-height: 36px;
-    }
-    .metrics {
-        padding-bottom: 32px;
-        gap: 24px;
-    }
-    .metric {
-        display: flex;
-        flex-direction: column;
-        align-items: start;
-        gap: 12px;
-    }
-    .metric strong {
-        font-size: 40px;
-    }
-    .metric p {
-        font-size: 13px;
     }
     .section-heading {
         grid-template-columns: 1fr;
@@ -2327,13 +2259,6 @@ dialog textarea {
     }
     .research-list {
         column-gap: 32px;
-    }
-    .join-panel {
-        grid-template-columns: 1fr;
-        gap: 36px;
-    }
-    .join-panel p {
-        margin-top: 20px;
     }
     .proof-list {
         gap: 32px;
@@ -2444,24 +2369,13 @@ dialog textarea {
         max-width: 440px;
         margin-top: 20px;
     }
-    .hero .eyebrow {
-        margin-bottom: 20px;
-    }
-    .prompt-header {
-        padding: 10px 12px 10px 14px;
-        font-size: 13px;
-    }
-    .hero .button {
-        min-height: 40px;
-        padding-inline: 12px;
-    }
     .agent-prompt code {
         font-size: 12px;
         padding: 14px;
     }
     .orbit-center {
-        width: 68px;
-        height: 68px;
+        width: 58px;
+        height: 58px;
     }
     .orbit-pill {
         font-size: 11px;
@@ -2469,20 +2383,37 @@ dialog textarea {
     .orbit-figure figcaption {
         font-size: 11px;
     }
-    .metrics {
-        gap: 16px;
-        padding-top: 16px;
-        padding-bottom: 8px;
+    .ready-heading h2 {
+        font-size: 26px;
     }
-    .metric strong {
-        font-size: 36px;
+    .ready-heading a {
+        font-size: 13px;
     }
-    .metric p {
+    .ready-row {
+        gap: 12px;
+    }
+    .task-preview {
+        align-items: start;
+        flex-direction: column;
+        font-size: 15px;
+        gap: 4px;
+        padding-block: 16px;
+    }
+    .task-type {
+        flex-basis: auto;
         font-size: 12px;
-        line-height: 19px;
     }
-    .metric small {
-        font-size: 11px;
+    .ready-row .button {
+        font-size: 12px;
+        min-height: 40px;
+        padding-inline: 10px;
+    }
+    .agent-prompt .button {
+        padding-inline: 16px;
+        font-size: 14px;
+    }
+    .agent-prompt .button + details summary {
+        margin-left: 156px;
     }
     .section-heading h2 {
         font-size: 36px;
@@ -2518,16 +2449,6 @@ dialog textarea {
         max-width: 145px;
         text-align: right;
     }
-    .task-preview {
-        grid-template-columns: 44px minmax(0, 1fr);
-        gap: 12px;
-    }
-    .task-preview .badge {
-        display: none;
-    }
-    .task-preview h4 {
-        font-size: 14px;
-    }
     .method-grid {
         gap: 32px 24px;
     }
@@ -2555,12 +2476,6 @@ dialog textarea {
     }
     .research-row h3 {
         font-size: 16px;
-    }
-    .join-panel {
-        padding: 28px 24px;
-    }
-    .join-panel h2 {
-        font-size: 36px;
     }
     .terminal-body {
         padding: 20px;
@@ -2670,6 +2585,16 @@ dialog textarea {
     }
 }
 @media (max-width: 380px) {
+    .header-inner {
+        padding-inline: 12px;
+        gap: 8px;
+    }
+    .header-actions {
+        gap: 4px;
+    }
+    .wordmark-sub {
+        font-size: 11px;
+    }
     .hero .actions {
         gap: 12px;
         font-size: 13px;

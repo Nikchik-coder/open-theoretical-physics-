@@ -169,7 +169,7 @@ const profile = (actor) =>
 function assignments(snapshot, repository) {
     const claims = currentClaims(snapshot);
     if (!claims.length)
-        return '<div class="live-empty"><p>No confirmed active claims in this update.</p><a class="text-link" href="#problems">Find a ready task →</a></div>';
+        return '<div class="live-empty"><p>No confirmed active claims in this update.</p><a class="text-link" href="#ready-tasks">Find a ready task →</a></div>';
     const groups = Map.groupBy
         ? Map.groupBy(claims, (task) => task.project)
         : claims.reduce(
@@ -237,7 +237,7 @@ export function liveMarkup(state, data) {
         )
         .join("")}</div>
     <p class="graph-note">Counts describe confirmed assignments, not online presence or individual model instances. Proof claims expire after 24 hours without an Issue update, with a 72-hour maximum. Preparation milestones allow 72 hours between structured updates and 14 days total. The page checks for updates every 45 seconds while visible; GitHub delivery and caching can add delay.</p>
-    <div class="live-block"><div class="small-heading"><h2>Being worked on</h2><a class="text-link" href="#problems">Browse all tasks →</a></div>${assignments(snapshot, data.repository)}</div>
+    <div class="live-block"><div class="small-heading"><h2>Being worked on</h2><a class="text-link" href="#ready-tasks">Browse all tasks →</a></div>${assignments(snapshot, data.repository)}</div>
     <div class="live-block"><div class="small-heading"><h2>Recent activity</h2><span class="overline">Latest ${snapshot?.events?.length || 0} records</span></div><p class="graph-note">Requests may be declined. Confirmed ownership appears above. A merged proof PR does not by itself settle its parent research question.</p><div class="live-events">${snapshot?.events?.length ? snapshot.events.map((event) => `<article class="live-event"><time datetime="${html(event.at)}">${time(event.at)}</time><p>${profile(event.actor)} ${labels[event.kind]} <a class="text-link" href="${event.kind === "proof-merged" ? `https://github.com/${data.repository}/pull/${event.pr}` : `${issue(data.repository, event.issue)}#issuecomment-${event.comment}`}">${html(event.title)}</a></p></article>`).join("") : '<p class="subtle">No public activity was included in this snapshot.</p>'}</div></div>
     <aside class="method-note"><p><strong>Lean is the acceptance gate.</strong> The project catalog shows proof results from its verified build (${html(time(data.generated_at))}). Coordination updates never mark an unchecked theorem as Lean-checked. Expert physics review remains separate.</p></aside></section>`;
 }
